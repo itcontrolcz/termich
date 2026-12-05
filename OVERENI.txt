@@ -1,0 +1,136 @@
+Termich 0.8.1
+2026-12-05: nová release sestava, 85 funkčních kontrol prošlo.
+
+PASS Keyboard protocol sequences do not move or save cursor
+PASS Legacy cursor save/restore still works
+PASS Actual fish renders long output
+PASS Fish keyboard negotiation preserves prompt cursor
+PASS Actual fish history pager renders
+PASS Fish pager does not overwrite previous output
+PASS Actual fish dismisses history pager cleanly
+PASS All themes apply complete ANSI palettes and foreground/background
+PASS Theme changes preserve terminal content and cursor
+PASS Theme choice persists
+PASS New sessions inherit chosen theme
+PASS Unknown theme falls back to Homebrew
+PASS iTerm2 XML imports exact RGB palette
+PASS Imported cursor and duplicate theme names are preserved
+PASS Imported theme and selection survive restart
+PASS Removing imported copy preserves original theme file
+PASS Binary iTerm2 property lists import
+PASS Invalid import leaves theme and library unchanged
+PASS Display P3 themes convert to sRGB
+PASS Actual free iTerm2-Color-Schemes file imports
+PASS Four panes hold distinct live sessions
+PASS Fourth pane can receive focus
+PASS New connection replaces focused fourth pane without ending previous session
+PASS Collapsing four panes preserves sessions
+PASS Three-pane layout uses distinct sessions
+PASS Closing third pane fills from available background session
+Less
+col=0 rgc=58 ROW R= (0.0, 263.5, 523.5, 17.0)
+Less
+col=0 rgc=58 ROW R= (0.0, 263.5, 523.5, 17.0)
+Less
+col=0 rgc=58 ROW R= (0.0, 263.5, 523.5, 17.0)
+Less
+col=0 rgc=58 ROW R= (0.0, 263.5, 523.5, 17.0)
+PASS Four rendered terminals form equal 2x2 grid
+Less
+col=0 rgc=37 ROW R= (0.0, 616.0, 339.5, 17.0)
+Less
+col=0 rgc=37 ROW R= (0.0, 616.0, 339.0, 17.0)
+Less
+col=0 rgc=37 ROW R= (0.0, 616.0, 339.5, 17.0)
+PASS Three rendered terminals form equal columns
+PASS Font size updates all open sessions
+PASS Profile editor starts with explicit effective font without saving changes
+PASS Saving profile stores its own font and size
+PASS Custom profile saves without modifying built-in theme
+PASS Profile font override applies to open sessions
+PASS Edited profile and default font persist without duplicate profiles
+PASS Czech and English catalogues have matching complete entries
+PASS Localized format placeholders match
+PASS Both bundled localization tables resolve correctly
+PASS Language choice persists for the next launch
+PASS System language selection removes application override
+PASS Linked histories move by equal rows; unselected pane stays still
+PASS History scrolling sends no input to shells
+PASS Unlink stops shared scrolling immediately
+PASS Typed input is never broadcast to linked panes
+PASS Editor without mouse uses one PageDown; shell receives no navigation bytes
+PASS Mouse-aware applications receive equal wheel events
+PASS Hidden linked sessions receive no wheel input
+PASS Closing session removes its scroll link
+Less
+col=0 rgc=27 ROW R= (0.0, 602.0, 339.5, 24.0)
+Less
+col=0 rgc=27 ROW R= (0.0, 602.0, 339.0, 24.0)
+Less
+col=0 rgc=27 ROW R= (0.0, 602.0, 339.5, 24.0)
+Less
+col=0 rgc=27 ROW R= (0.0, 602.0, 339.5, 24.0)
+Less
+col=0 rgc=27 ROW R= (0.0, 602.0, 339.0, 24.0)
+Less
+col=0 rgc=27 ROW R= (0.0, 602.0, 339.5, 24.0)
+PASS Actual Vim: both configurations page down together
+PASS Actual Vim: linked wheel scrolls both configurations
+PASS Actual Vim: linked PageUp moves both back
+PASS Actual macOS nano/Pico: both configurations page down together
+PASS Actual macOS nano/Pico: linked wheel scrolls both configurations
+PASS Actual macOS nano/Pico: linked PageUp moves both back
+PASS Actual mc viewer: both configurations page down together
+PASS Actual mc viewer: linked wheel scrolls both configurations
+PASS Actual mc viewer: linked PageUp moves both back
+PASS Linked editor navigation leaves files unchanged
+PASS Default shell follows system until configured
+PASS New local terminal uses selected shell
+PASS New split pane uses selected shell
+PASS Shell preference persists and applies at startup
+PASS Unavailable configured shell falls back safely
+PASS Settings catalog includes requested shells
+PASS SSH aliases, glob Include, cyclic Include
+PASS Alias deduplication
+PASS History persistence and deduplication
+PASS Shell exit closes active tab and selects remaining session
+PASS Background exit preserves active tab
+PASS Last exit leaves empty session list
+PASS Duplicate termination callback is harmless
+PASS Sidebar and active-output searches are independent
+PASS Active-output search excludes background sessions
+PASS Split shows two distinct live sessions
+PASS Left pane focus
+PASS Right pane focus
+PASS Unsplit preserves both sessions
+PASS Exit in split closes only ended session
+PASS Last split session exits cleanly
+Less
+col=0 rgc=52 ROW R= (0.0, 316.0, 473.5, 17.0)
+Less
+col=0 rgc=52 ROW R= (0.0, 316.0, 473.5, 17.0)
+Less
+col=0 rgc=52 ROW R= (0.0, 316.0, 473.5, 17.0)
+Less
+col=0 rgc=52 ROW R= (0.0, 316.0, 473.5, 17.0)
+PASS Rendered terminals split 1000pt equally
+Less
+col=0 rgc=32 ROW R= (0.0, 316.0, 298.5, 17.0)
+Less
+col=0 rgc=32 ROW R= (0.0, 316.0, 298.5, 17.0)
+Less
+col=0 rgc=32 ROW R= (0.0, 316.0, 298.5, 17.0)
+Less
+col=0 rgc=32 ROW R= (0.0, 316.0, 298.5, 17.0)
+PASS Rendered terminals stay equal after resizing
+Less
+col=0 rgc=70 ROW R= (0.0, 316.0, 626.0, 17.0)
+PASS Switching single-pane session attaches selected terminal
+Less
+col=0 rgc=70 ROW R= (0.0, 316.0, 626.0, 17.0)
+PASS Switching back restores retained terminal
+PASS Actual shell PTY output
+PASS ANSI escape interpretation
+PASS Initial working directory
+
+Starší samostatné balíčkové kontroly lokalizace prošly u 0.8.0; nový balíček není v této sadě zahrnut.

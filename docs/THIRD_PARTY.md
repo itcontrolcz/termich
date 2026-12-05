@@ -1,0 +1,26 @@
+# Third-party notices and assets
+
+## SwiftTerm
+
+SwiftTerm 1.5.1 by Miguel de Icaza and contributors is vendored under its [MIT license](../Vendor/SwiftTerm/LICENSE). The source is included without the unused upstream CLI targets and dependencies.
+
+Local integration changes include process termination, startup directory forwarding, focus/scroll hooks, private keyboard-protocol cursor/SGR guards, and clamped legacy mouse coordinates. The cursor fix corresponds to [upstream PR #500](https://github.com/migueldeicaza/SwiftTerm/pull/500).
+
+## Theme palettes
+
+Built-in palettes are based on their published specifications; Homebrew is a project interpretation of the familiar black/green terminal style.
+
+- [Dracula](https://draculatheme.com/spec)
+- [Nord](https://www.nordtheme.com/docs/colors-and-palettes/)
+- [Solarized](https://ethanschoonover.com/solarized/)
+- [One Dark](https://github.com/atom/one-dark-syntax/blob/master/styles/colors.less)
+
+Users can obtain additional `.itermcolors` files from [iTerm2-Color-Schemes](https://github.com/mbadolato/iTerm2-Color-Schemes/tree/master/schemes). Theme files retain their authors' respective terms.
+
+## Termich icon
+
+The icon concept was generated with imagegen and approved by the project owner. The original PNG and generation prompt are in `Assets`; `Resources/AppIcon.icns` contains macOS icon sizes. The prompt mentions the earlier naming candidate MichTerm; the approved application name is Termich.
+
+## Original project code
+
+No license has yet been selected for Termich's original code. Do not imply that SwiftTerm's MIT license automatically licenses the entire application. Decide this before switching the repository to public/open-source distribution.

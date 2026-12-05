@@ -1,0 +1,72 @@
+Termich 0.8.1
+
+Native macOS terminal with a searchable left session list, 1–4 live panes,
+SSH suggestions from history and ~/.ssh/config, configurable shell, editable
+color/font profiles, iTerm2 .itermcolors import, and linked scrolling.
+
+STATUS
+This source currently builds for macOS 13+ only. Linux and Windows ports are
+planned; this repository does not yet contain working builds for those systems.
+No Node.js, Java, Python, Homebrew, or other application runtime is required to
+run Termich. Shells such as fish are optional and must be available if selected.
+The default shell uses the existing system shell.
+
+BUILD (developers only)
+Requires Xcode or Command Line Tools with Swift 5.9+.
+Run ./SESTAVIT.command to build a standalone .app and ZIP, or swift build -c release.
+SwiftTerm is vendored; no package downloads are needed.
+The build script signs locally with an ad-hoc signature, without Apple notarization.
+
+SHORTCUTS
+Command-N: new local shell
+Command-T: choose a connection
+Command-D: toggle 1/2 panes; toolbar layout menu offers 1–4 panes
+Command-F: search the active terminal
+Command-comma: settings
+
+PROFILES
+Settings > Profiles: import .itermcolors and edit profile colors, font and size.
+Built-in profiles are copied when edited; custom/imported profiles can be updated.
+Font controls are always visible in the profile editor, with a live font preview.
+SSH keys, agent and host-key checks are handled by the system OpenSSH client.
+History stores connection targets, never passwords or command/output history.
+
+VERIFICATION
+After building, run .build/release/Termich --self-test.
+Tests use isolated preferences and temporary history files. The fish integration
+check is skipped when fish is not installed. An optional upstream import fixture
+may be provided at work/Dracula.itermcolors.
+
+DEPENDENCIES AND LICENSING
+SwiftTerm 1.5.1 is included under its MIT license: Vendor/SwiftTerm/LICENSE.
+Local changes cover explicit process termination, working directory, focus hooks,
+and private keyboard-protocol cursor/SGR handling (upstream PR #500).
+A license for Termich's own source has not yet been selected. Choose it before
+advertising the project as open source. No repository has been published by this task.
+
+PLATFORM PLAN
+See docs/PLATFORM-PLAN.txt for the proposed native cross-platform direction.
+
+LINKED SCROLLING
+Use the chain icon in each pane header to select at least two visible panes,
+or use the toolbar chain menu to link all visible panes. Wheel/trackpad and
+Page Up/Down are linked; normal typing and commands are never broadcast.
+Scrollback moves by equal row deltas. Mouse-aware applications receive wheel
+reports; full-screen applications without mouse reporting receive page keys.
+Independent applications can wrap or page differently, so this is navigation
+linking, not a file-aware diff/alignment feature. Scrollback thumb dragging links
+only terminal history. Hidden/closed sessions receive no shared scroll input.
+Integration checks exercise Vim, macOS nano (Pico), and mc viewer when installed.
+FreeBSD ee is not available on the build host and has not been tested directly.
+
+LANGUAGE AND HELP
+Settings > General > Language offers system default, Czech and English.
+Restart after changing the language. All translations are bundled in Resources;
+SESTAVIT.command copies them into the standalone app before signing.
+Hover tooltips describe toolbar icons, pane links, session selection and profile
+font/color controls. Font, size and live preview are inside the profile editor.
+
+BRANDING AND COMPATIBILITY
+App name: Termich. Approved icon source is in Assets, with AppIcon.icns in Resources.
+The original bundle ID local.greenterm.app and Application Support/GreenTerm
+storage path remain unchanged to preserve existing user data.

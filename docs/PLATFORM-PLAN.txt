@@ -1,0 +1,57 @@
+Termich – platform and settings plan
+
+Priorities
+1. Native macOS experience and fast startup.
+2. Standalone end-user packages; no separately installed Node, Java or Rust.
+3. Bounded scrollback, no repeated redraw at idle, incremental screen updates.
+4. Public source with reproducible builds and accurate platform support claims.
+
+Current implementation
+SwiftUI/AppKit + a statically linked vendored SwiftTerm library. The delivered
+0.8.1 application runs on macOS only. Settings, rendering and PTY integration are
+still macOS-specific. Linux and Windows are not implemented or tested here.
+
+Proposed cross-platform architecture (not implemented)
+Keep the native macOS interface. Introduce a Rust core for session/workspace
+state, versioned JSON profiles, configuration and a portable PTY abstraction.
+Evaluate portable-pty and an existing terminal parser such as alacritty_terminal.
+Provide native compiled Linux/Windows frontends; evaluate egui for those systems
+without bundling a browser engine. Rust is a build dependency for contributors,
+not an end-user installation. Validate IME, accessibility, Unicode/emoji, clipboard,
+clipboard shortcuts, GPU/driver support and idle resource use before committing
+to the renderer. Shared behavior must be tested with the same terminal recordings.
+
+Packaging
+macOS: .app / .dmg, Apple Silicon first; Intel build separately or universal later.
+Windows: standalone .exe or installer with all application libraries included;
+PowerShell/CMD by default, WSL only as an optional existing shell.
+Linux: standalone distribution packages or a portable archive for documented
+baseline distributions. Bundle application libraries and state the actual system
+library baseline; do not promise one binary for every Linux distribution.
+Build and run integration tests on each supported OS. No Windows/Linux binaries
+or performance measurements for the proposed Rust port are available yet.
+
+SSH
+Use native OpenSSH/agent integration for macOS and Linux. Do not copy users'
+private keys into app settings. Store identity paths, user/host and profile choices.
+For Windows, distribution must include a tested SSH client if relying on one not
+already supplied by the OS; SSH must not silently require an extra installation.
+Preserve host-key verification. Keep key creation/rotation in the system tools.
+
+Settings worth adapting from macOS Terminal
+Appearance: font, size, colors, cursor shape and blink.
+Session: default shell, working directory, startup behavior and exit behavior.
+Workspace: pane layout and keyboard navigation; saved layouts later.
+Advanced: scrollback bound, keyboard mappings, UTF-8 by default.
+Encoding belongs to terminal decoding/encoding; legacy CP1250/ISO-8859 encodings
+would be an explicit per-profile feature and are not implemented in 0.8.1.
+Do not add a generic plugin engine before the terminal core is stable.
+Useful later additions: connection profiles, SSH config viewer, SFTP integration,
+port-forward configuration and opt-in session logging with clear ownership.
+
+Sources
+https://support.apple.com/en-ca/guide/terminal/trml789a1819/mac
+https://support.apple.com/en-mide/guide/terminal/trmladvn/mac
+https://github.com/wezterm/wezterm/tree/main/pty
+https://github.com/emilk/egui
+https://github.com/alacritty/alacritty

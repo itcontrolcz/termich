@@ -1,0 +1,43 @@
+# User guide
+
+## Sessions and panes
+
+Use **Command-T** or the plus button to choose a local shell or SSH target. Suggestions combine application connection history, installed shells, and aliases from `~/.ssh/config`. A new `user@host` can be entered directly. Double-click a suggestion or select it and press Enter.
+
+**Command-N** opens the default local shell. The layout menu offers 1–4 panes; **Command-D** toggles one and two. Three panes use columns; four use a 2×2 grid. Reducing the pane count keeps hidden sessions running. Selecting a session replaces the focused pane, or focuses it if already visible. New connections open in the focused pane.
+
+Click anywhere in a session row to select it; the separate cross closes it. Running-session closure asks for confirmation. A shell or SSH exit automatically removes its session.
+
+## Sidebar and search
+
+Right-click the sidebar icon for always visible, show on click, or auto-hide. In click mode selecting a session keeps the list open. Auto-hide opens at the left edge and closes when leaving the list.
+
+The sidebar search matches session names, targets and retained output. The top field, next to the magnifier, searches only the focused terminal. **Command-F** opens its result panel. Results are matching lines from retained output, with up to 200 lines displayed; it is not an unlimited output archive.
+
+## Linked scrolling
+
+Select at least two visible panes using the chain icons in their headers, or use the toolbar chain menu to link all visible panes. Wheel, trackpad and Page Up/Down navigation are shared with selected visible panes. The menu also provides page navigation and unlink actions.
+
+- Ordinary output such as `cat` uses equal row deltas in terminal history.
+- Applications reporting mouse support receive wheel reports at corresponding relative positions.
+- Full-screen applications without mouse reporting receive Page Up/Down. Wheel fallback is rate-limited to avoid excessive paging.
+- Dragging a terminal scrollbar links only scrollback history, not editor file positions.
+- Normal typing, commands, and other keys are not broadcast. Hidden and closed sessions receive no shared scroll input.
+
+This is navigation linking, not a file-aware diff. Wrapping, headers, document boundaries and application bindings can affect alignment. Vim, macOS nano/Pico and mc viewer were tested on temporary files without changing contents. FreeBSD ee is expected to use standard page keys, but was not tested directly. Programs using neither mouse reporting nor an alternate screen are treated as ordinary terminal history.
+
+## Profiles, fonts and themes
+
+Open settings with **Command-comma** or the gear. Under **Profiles**, choose a theme, import an `.itermcolors` file, or open **Edit profile**. Font and size are always visible at the top of the editor and saved in the profile. A font preview updates while editing. Saving applies the profile; Cancel discards the draft.
+
+Built-in profiles are copied when edited. Custom/imported profiles are updated. The editor exposes foreground, background, sidebar, accent, cursor, selection and 16 ANSI colors. Changing profiles preserves running processes and retained output.
+
+Import accepts complete iTerm2 RGB palettes in XML or binary plist form. sRGB, Calibrated and Display P3 are supported; P3 is converted to sRGB. Fonts, background images, transparency and iTerm2 application preferences are not imported. Removing an imported profile preserves its original file.
+
+## Shell, language and credentials
+
+**Shell** selects the installed default shell for startup and new local panes. Missing shells are disabled; a saved unavailable shell falls back to the system shell. Existing sessions keep their shell. Existing zsh/Oh My Zsh configuration is loaded by the actual shell; the app does not install plugins or shells.
+
+**General → Language** offers system default, Czech and English. Restart after changing it. Hover over controls for help.
+
+SSH uses system OpenSSH, including its identity paths, agent, ProxyJump and host-key checks. Remote shells are selected by the server. Termich does not store SSH passwords or copy private keys into profiles.

@@ -1,0 +1,10 @@
+.DS_Store
+.build/
+.swiftpm/
+*.app/
+*.zip
+*.dmg
+work/
+.env
+*.pem
+*.key

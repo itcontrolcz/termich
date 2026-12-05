@@ -1,0 +1,596 @@
+import SwiftUI
+import AppKit
+import SwiftTerm
+
+
+struct Connection: Identifiable, Codable, Hashable {
+    var id: String { kind + ":" + target }
+    let kind: String
+    let target: String
+    var label: String { kind == "ssh" ? target : URL(fileURLWithPath: target).lastPathComponent }
+    var detail: String { kind == "ssh" ? "SSH · \(target)" : tr("Místní shell") + " · " + target }
+}
+
+final class TerminalSurface: LocalProcessTerminalView {
+    var onFocus: (() -> Void)?
+    var onScrollRequest: ((ScrollRequest) -> Void)?
+    var inputSink: ((ArraySlice<UInt8>) -> Void)?
+    private var wheelRemainder: CGFloat = 0
+    override func send(source: SwiftTerm.TerminalView, data: ArraySlice<UInt8>) {
+        if let inputSink { inputSink(data) } else { super.send(source: source, data: data) }
+    }
+    override func scrollWheel(with event: NSEvent) {
+        guard event.scrollingDeltaY != 0 else { return }
+        var amount: Int
+        if event.hasPreciseScrollingDeltas {
+            if event.phase == .began { wheelRemainder = 0 }
+            wheelRemainder += event.scrollingDeltaY / max(10, font.pointSize * 1.2)
+            let whole = Int(wheelRemainder)
+            guard whole != 0 else { return }
+            wheelRemainder -= CGFloat(whole)
+            amount = -whole
+        } else {
+            let delta = abs(event.scrollingDeltaY)
+            let velocity = delta > 9 ? min(getTerminal().rows, 20) : delta > 5 ? 10 : delta > 1 ? 3 : 1
+            amount = event.scrollingDeltaY > 0 ? -velocity : velocity
+        }
+        let point = convert(event.locationInWindow, from: nil)
+        let x = min(max(Double(point.x / max(bounds.width, 1)), 0), 0.999)
+        let y = min(max(1 - Double(point.y / max(bounds.height, 1)), 0), 0.999)
+        let request = ScrollRequest(amount: amount, fromWheel: true, x: x, y: y)
+        if let onScrollRequest { onScrollRequest(request) } else { performScroll(request) }
+    }
+    override func keyDown(with event: NSEvent) {
+        if (event.keyCode == 116 || event.keyCode == 121) && event.modifierFlags.intersection([.command, .control, .option, .shift]).isEmpty {
+            let request = ScrollRequest(amount: event.keyCode == 116 ? -1 : 1, page: true)
+            if let onScrollRequest { onScrollRequest(request) } else { performScroll(request) }
+            return
+        }
+        super.keyDown(with: event)
+    }
+    override func mouseDown(with event: NSEvent) {
+        onFocus?()
+        super.mouseDown(with: event)
+    }
+}
+
+final class Session: NSObject, ObservableObject, Identifiable, LocalProcessTerminalViewDelegate {
+    let id = UUID()
+    let connection: Connection
+    let terminal = TerminalSurface(frame: NSRect(x: 0, y: 0, width: 900, height: 650))
+    @Published var title: String
+    @Published var ended = false
+    var started = false
+    var onTermination: (() -> Void)?
+    init(_ connection: Connection, theme: TerminalTheme = ThemeCatalog.all[0]) {
+        self.connection = connection
+        title = connection.label
+        super.init()
+        terminal.font = .monospacedSystemFont(ofSize: 14, weight: .regular)
+        applyTheme(theme)
+        terminal.processDelegate = self
+    }
+    func applyTheme(_ theme: TerminalTheme) {
+        terminal.installColors(theme.palette)
+        terminal.nativeBackgroundColor = themeNSColor(theme.background)
+        terminal.nativeForegroundColor = themeNSColor(theme.foreground)
+        terminal.caretColor = themeNSColor(theme.cursor ?? theme.accent)
+        terminal.selectedTextBackgroundColor = themeNSColor(theme.selection)
+        terminal.needsDisplay = true
+    }
+    func start() {
+        guard !started else { return }; started = true
+        var env = ProcessInfo.processInfo.environment
+        env.removeValue(forKey: "COLUMNS")
+        env.removeValue(forKey: "LINES")
+        env["TERM"] = "xterm-256color"
+        env["COLORTERM"] = "truecolor"
+        let base = "/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin"
+        env["PATH"] = env["PATH"].map { base + ":" + $0 } ?? base
+        env["HOME"] = FileManager.default.homeDirectoryForCurrentUser.path
+        let remote = connection.kind == "ssh"
+        terminal.startProcess(executable: remote ? "/usr/bin/ssh" : connection.target,
+                              args: remote ? ["--", connection.target] : ["-l"],
+                              environment: env.map { "\($0.key)=\($0.value)" }, currentDirectory: FileManager.default.homeDirectoryForCurrentUser.path)
+    }
+    var text: String { String(decoding: terminal.getTerminal().getBufferAsData(), as: UTF8.self) }
+    func sizeChanged(source: LocalProcessTerminalView, newCols: Int, newRows: Int) {}
+    func setTerminalTitle(source: LocalProcessTerminalView, title: String) { DispatchQueue.main.async { self.title = title } }
+    func hostCurrentDirectoryUpdate(source: TerminalView, directory: String?) {}
+    func processTerminated(source: TerminalView, exitCode: Int32?) {
+        DispatchQueue.main.async {
+            guard !self.ended else { return }
+            self.ended = true
+            self.onTermination?()
+        }
+    }
+    func stop() { if started && !ended { terminal.terminateProcess() } }
+}
+
+final class Store: ObservableObject {
+    @Published var sessions: [Session] = []
+    @Published var selected: UUID?
+    @Published var secondary: UUID?
+    @Published var focusedRight = false
+    @Published var additionalPanes: [UUID] = []
+    @Published var extraFocus: UUID?
+    @Published var linkedScrollIDs: Set<UUID> = [] { didSet { lastLinkedPageTimes.removeAll() } }
+    var lastLinkedPageTimes: [UUID: TimeInterval] = [:]
+    var visibleIDs: [UUID] { [selected, secondary].compactMap { $0 } + additionalPanes }
+    var visibleSessions: [Session] { visibleIDs.compactMap { id in sessions.first { $0.id == id } } }
+    @Published var showNew = false
+    @Published var showSettings = false
+    @Published var languageChoice: String {
+        didSet {
+            preferences.set(languageChoice, forKey: "appLanguage")
+            if languageChoice.isEmpty { preferences.removeObject(forKey: "AppleLanguages") }
+            else { preferences.set([languageChoice], forKey: "AppleLanguages") }
+        }
+    }
+    @Published var preferredShell: String {
+        didSet { preferences.set(preferredShell, forKey: "defaultShell") }
+    }
+    @Published var themeID: String {
+        didSet {
+            preferences.set(themeID, forKey: "themeID")
+            sessions.forEach { $0.applyTheme(theme) }
+            applyFonts()
+        }
+    }
+    @Published var fontName: String { didSet { preferences.set(fontName, forKey: "fontName"); applyFonts() } }
+    @Published var fontSize: Double { didSet { preferences.set(fontSize, forKey: "fontSize"); applyFonts() } }
+    @Published var importedThemes: [TerminalTheme]
+    var themes: [TerminalTheme] { ThemeCatalog.all + importedThemes }
+    var theme: TerminalTheme { themes.first { $0.id == themeID } ?? ThemeCatalog.all[0] }
+    let preferences: UserDefaults
+    var defaultShell: String {
+        !preferredShell.isEmpty && FileManager.default.isExecutableFile(atPath: preferredShell) ? preferredShell : ShellCatalog.systemDefault
+    }
+    func openDefaultShell() { open(Connection(kind: "shell", target: defaultShell)) }
+    @Published var findShown = false
+    @Published var pendingClose: Session?
+    @Published var query = ""
+    @Published var outputQuery = ""
+    @Published var history: [Connection] = []
+    let historyURL: URL
+    init(historyLocation: URL? = nil, startInitial: Bool = true, preferences: UserDefaults = .standard) {
+        self.preferences = preferences
+        self.languageChoice = preferences.string(forKey: "appLanguage") ?? ""
+        self.fontName = preferences.string(forKey: "fontName") ?? ""
+        let storedSize = preferences.double(forKey: "fontSize")
+        self.fontSize = storedSize >= 8 && storedSize <= 40 ? storedSize : 14
+        self.preferredShell = preferences.string(forKey: "defaultShell") ?? ""
+        self.themeID = preferences.string(forKey: "themeID") ?? "homebrew"
+        self.importedThemes = (preferences.data(forKey: "importedThemes").flatMap { try? JSONDecoder().decode([TerminalTheme].self, from: $0) } ?? []).filter { $0.ansi.count == 16 && $0.id.hasPrefix("imported-") }
+        // Preserve the original storage location so existing connections stay available.
+        let dir = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0].appendingPathComponent("GreenTerm")
+        historyURL = historyLocation ?? dir.appendingPathComponent("connections.json")
+        if let data = try? Data(contentsOf: historyURL), let saved = try? JSONDecoder().decode([Connection].self, from: data) { history = saved }
+        if startInitial { openDefaultShell() }
+    }
+    var matchingSessions: [Session] {
+        sessions.filter { query.isEmpty || $0.title.localizedCaseInsensitiveContains(query) || $0.connection.detail.localizedCaseInsensitiveContains(query) || $0.text.localizedCaseInsensitiveContains(query) }
+    }
+    var matchingOutputLines: [String] {
+        guard !outputQuery.isEmpty else { return [] }
+        return (active?.text ?? "").components(separatedBy: .newlines).filter { $0.localizedCaseInsensitiveContains(outputQuery) }
+    }
+    var activeID: UUID? { extraFocus ?? (focusedRight ? secondary : selected) }
+    var active: Session? { sessions.first { $0.id == activeID } }
+    var primarySession: Session? { sessions.first { $0.id == selected } }
+    var secondarySession: Session? { sessions.first { $0.id == secondary } }
+    func focus(_ id: UUID) {
+        guard visibleIDs.contains(id) else { return }
+        extraFocus = additionalPanes.contains(id) ? id : nil
+        focusedRight = id == secondary
+    }
+    func select(_ id: UUID) {
+        guard sessions.contains(where: { $0.id == id }) else { return }
+        if visibleIDs.contains(id) { focus(id) }
+        else if let extraFocus, let index = additionalPanes.firstIndex(of: extraFocus) {
+            additionalPanes[index] = id; self.extraFocus = id
+        } else if focusedRight && secondary != nil { secondary = id }
+        else { selected = id; focusedRight = false; extraFocus = nil }
+        focusTerminal()
+    }
+    func focusTerminal() {
+        guard let terminal = active?.terminal else { return }
+        DispatchQueue.main.async { terminal.window?.makeFirstResponder(terminal) }
+    }
+    private func assignPanes(_ ids: [UUID]) {
+        selected = ids.first
+        secondary = ids.count > 1 ? ids[1] : nil
+        additionalPanes = Array(ids.dropFirst(2))
+        extraFocus = nil; focusedRight = false
+    }
+    func setPaneCount(_ count: Int) {
+        let count = min(max(count, 1), 4)
+        var ids = Array(visibleIDs.prefix(count))
+        if ids.isEmpty && sessions.isEmpty { openDefaultShell(); ids = visibleIDs }
+        for session in sessions where ids.count < count && !ids.contains(session.id) { ids.append(session.id) }
+        while ids.count < count {
+            openDefaultShell()
+            if let id = activeID { ids.append(id) }
+        }
+        assignPanes(ids)
+        if let last = ids.last { focus(last) }
+        focusTerminal()
+    }
+    func toggleSplit() { setPaneCount(visibleIDs.count > 1 ? 1 : 2) }
+    func open(_ c: Connection) {
+        let s = Session(c, theme: theme)
+        s.terminal.font = TerminalFonts.resolve(theme.fontName ?? fontName, theme.fontSize ?? fontSize)
+        s.onTermination = { [weak self, weak s] in
+            guard let self, let s else { return }
+            self.close(s)
+        }
+        s.terminal.onFocus = { [weak self, weak s] in
+            guard let self, let s else { return }
+            self.focus(s.id)
+        }
+        s.terminal.onScrollRequest = { [weak self, weak s] request in
+            guard let self, let s else { return }; self.handleScroll(from: s, request: request)
+        }
+        s.terminal.userScrollbarScrolled = { [weak self, weak s] delta in
+            guard let self, let s else { return }; self.handleScrollbar(from: s, delta: delta)
+        }
+        sessions.append(s)
+        if let extraFocus, let index = additionalPanes.firstIndex(of: extraFocus) {
+            additionalPanes[index] = s.id; self.extraFocus = s.id
+        } else if focusedRight && secondary != nil { secondary = s.id } else { selected = s.id }
+        showNew = false
+        history.removeAll { $0 == c }; history.insert(c, at: 0); history = Array(history.prefix(100))
+        do {
+            try FileManager.default.createDirectory(at: historyURL.deletingLastPathComponent(), withIntermediateDirectories: true)
+            try JSONEncoder().encode(history).write(to: historyURL, options: .atomic)
+        } catch { NSLog("Cannot save connection history: %@", error.localizedDescription) }
+    }
+    func close(_ s: Session) {
+        let previousFocus = activeID
+        var ids = visibleIDs
+        s.stop(); sessions.removeAll { $0.id == s.id }
+        linkedScrollIDs.remove(s.id)
+        if let index = ids.firstIndex(of: s.id) {
+            if let replacement = sessions.last(where: { !ids.contains($0.id) }) { ids[index] = replacement.id }
+            else { ids.remove(at: index) }
+        }
+        assignPanes(ids)
+        if let previousFocus, ids.contains(previousFocus) { focus(previousFocus) }
+        else if let first = ids.first { focus(first) }
+        if pendingClose?.id == s.id { pendingClose = nil }
+    }
+    func candidates(configURL: URL? = nil) -> [Connection] {
+        var result = history
+        for shell in [defaultShell] + ShellCatalog.choices.filter(\.available).map(\.path) {
+            result.append(Connection(kind: "shell", target: shell))
+        }
+        let root = configURL ?? FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent(".ssh/config")
+        var visited = Set<String>()
+        func read(_ url: URL, depth: Int) {
+            guard depth < 8, visited.insert(url.path).inserted, let text = try? String(contentsOf: url) else { return }
+            for raw in text.components(separatedBy: .newlines) {
+                let parts = raw.split(separator: "#", maxSplits: 1, omittingEmptySubsequences: false)[0].replacingOccurrences(of: "=", with: " ").split(whereSeparator: { $0.isWhitespace }).map(String.init)
+                guard let key = parts.first?.lowercased() else { continue }
+                if key == "host" {
+                    for host in parts.dropFirst() where !host.contains("*") && !host.contains("?") && !host.hasPrefix("!") {
+                        result.append(Connection(kind: "ssh", target: host))
+                    }
+                } else if key == "include" {
+                    for pattern in parts.dropFirst() {
+                        let expanded = (pattern as NSString).expandingTildeInPath
+                        let path = expanded.hasPrefix("/") ? expanded : root.deletingLastPathComponent().appendingPathComponent(expanded).path
+                        let directory = URL(fileURLWithPath: path).deletingLastPathComponent()
+                        let filename = URL(fileURLWithPath: path).lastPathComponent
+                        if filename.contains("*") || filename.contains("?") {
+                            let matcher = NSPredicate(format: "SELF LIKE %@", filename)
+                            for file in (try? FileManager.default.contentsOfDirectory(atPath: directory.path)) ?? [] where matcher.evaluate(with: file) { read(directory.appendingPathComponent(file), depth: depth + 1) }
+                        } else { read(URL(fileURLWithPath: path), depth: depth + 1) }
+                    }
+                }
+            }
+        }
+        read(root, depth: 0)
+        var seen = Set<String>()
+        return result.filter { seen.insert($0.id).inserted }
+    }
+}
+
+final class TerminalMount: NSView {
+    private func fitTerminal() {
+        guard bounds.width > 0, bounds.height > 0, let terminal = subviews.first else { return }
+        if terminal.frame != bounds { terminal.frame = bounds }
+    }
+    override func layout() { super.layout(); fitTerminal() }
+    override func resizeSubviews(withOldSize oldSize: NSSize) { super.resizeSubviews(withOldSize: oldSize); fitTerminal() }
+    func install(_ terminal: LocalProcessTerminalView) {
+        guard terminal.superview !== self else { return }
+        subviews.forEach { $0.removeFromSuperview() }
+        terminal.removeFromSuperview()
+        terminal.autoresizingMask = []
+        addSubview(terminal)
+        fitTerminal()
+    }
+}
+
+struct TerminalHost: NSViewRepresentable {
+    let session: Session
+    let initiallyFocused: Bool
+    func makeNSView(context: Context) -> TerminalMount {
+        let mount = TerminalMount(frame: .zero)
+        mount.install(session.terminal)
+        DispatchQueue.main.async { [weak mount] in
+            guard let mount, session.terminal.superview === mount else { return }
+            session.start()
+            if initiallyFocused { mount.window?.makeFirstResponder(session.terminal) }
+        }
+        return mount
+    }
+    func updateNSView(_ nsView: TerminalMount, context: Context) { nsView.install(session.terminal) }
+}
+
+struct TerminalPane: View {
+    @Environment(\.terminalTheme) private var theme
+    private var green: SwiftUI.Color { theme.accentColor }
+    private var ink: SwiftUI.Color { theme.sidebarColor }
+    @ObservedObject var session: Session
+    let focused: Bool
+    let focus: () -> Void
+    var linked = false
+    var toggleLink: () -> Void = {}
+    var body: some View {
+        VStack(spacing: 0) {
+            HStack(spacing: 0) {
+              Button(action: focus) {
+                HStack {
+                    Circle().fill(focused ? green : green.opacity(0.25)).frame(width: 6, height: 6)
+                    Text(session.title).font(.system(size: 11, weight: .medium, design: .monospaced)).lineLimit(1)
+                    Spacer()
+                    Text(focused ? tr("AKTIVNÍ") : "").font(.system(size: 9)).foregroundStyle(green.opacity(0.6))
+                }.padding(.horizontal, 14).frame(height: 34).contentShape(Rectangle())
+              }.buttonStyle(.plain).help("Aktivovat tento terminál pro psaní.")
+              Button(action: toggleLink) {
+                  Image(systemName: linked ? "link.circle.fill" : "link")
+                      .foregroundStyle(linked ? green : theme.foregroundColor.opacity(0.35))
+                      .frame(width: 34, height: 34).contentShape(Rectangle())
+              }.buttonStyle(.plain).help(linked ? tr("Odpojit posouvání tohoto panelu") : tr("Připojit panel ke společnému posouvání"))
+            }.background(theme.backgroundColor)
+                .overlay(alignment: .bottom) {
+                    Rectangle().fill(theme.foregroundColor.opacity(0.08)).frame(height: 1).allowsHitTesting(false)
+                }
+            TerminalHost(session: session, initiallyFocused: focused).id(session.id)
+                .padding(.horizontal, 12).padding(.top, 6).padding(.bottom, 10)
+                .background(theme.backgroundColor)
+        }.frame(minWidth: 200, maxWidth: .infinity, maxHeight: .infinity)
+            .background(theme.backgroundColor)
+    }
+}
+
+struct SessionRow: View {
+    @Environment(\.terminalTheme) private var theme
+    private var green: SwiftUI.Color { theme.accentColor }
+    private var ink: SwiftUI.Color { theme.sidebarColor }
+    @ObservedObject var session: Session
+    let selected: Bool
+    let select: () -> Void
+    let close: () -> Void
+    var body: some View {
+        HStack(spacing: 0) {
+            Button(action: select) {
+                HStack(spacing: 10) {
+                    Circle().fill(session.ended ? Color.gray : green).frame(width: 6, height: 6)
+                    VStack(alignment: .leading, spacing: 5) {
+                        Text(session.title).lineLimit(1).font(.system(size: 13, weight: .medium, design: .monospaced))
+                        Text(session.ended ? tr("Ukončeno") : session.connection.detail).font(.system(size: 10)).foregroundStyle(.secondary).lineLimit(1)
+                    }
+                    Spacer(minLength: 0)
+                }
+                .padding(.leading, 14).padding(.trailing, 4)
+                .frame(maxWidth: .infinity).frame(height: 62)
+                .contentShape(Rectangle())
+            }.buttonStyle(.plain).help(String(format: tr("Přepnout na %@"), session.connection.detail))
+            Button(action: close) {
+                Image(systemName: "xmark").font(.system(size: 10))
+                    .frame(width: 36, height: 62).contentShape(Rectangle())
+            }.buttonStyle(.plain).help("Zavřít spojení")
+        }
+        .background(RoundedRectangle(cornerRadius: 8).fill(selected ? green.opacity(0.10) : Color.clear))
+        .overlay(RoundedRectangle(cornerRadius: 8).stroke(selected ? green.opacity(0.20) : Color.clear, lineWidth: 1).allowsHitTesting(false))
+        .overlay(alignment: .leading) {
+            if selected { Capsule().fill(green).frame(width: 3, height: 18).padding(.leading, 4).allowsHitTesting(false) }
+        }
+        .clipShape(RoundedRectangle(cornerRadius: 8))
+        .padding(.horizontal, 8)
+    }
+}
+
+struct NewConnection: View {
+    @ObservedObject var store: Store
+    @Environment(\.dismiss) var dismiss
+    @State private var query = ""
+    @State private var selection: String?
+    @State private var candidates: [Connection] = []
+    @FocusState private var searchFocused: Bool
+    var matches: [Connection] {
+        let q = query.trimmingCharacters(in: .whitespacesAndNewlines)
+        var list = candidates.filter { q.isEmpty || $0.label.localizedCaseInsensitiveContains(q) || $0.detail.localizedCaseInsensitiveContains(q) }
+        if !q.isEmpty && !q.hasPrefix("-") && !q.contains(where: { $0.isWhitespace }) && !list.contains(where: { $0.kind == "ssh" && $0.target == q }) {
+            list.append(Connection(kind: "ssh", target: q))
+        }
+        return list
+    }
+    func connect() { if let c = matches.first(where: { $0.id == selection }) ?? matches.first { store.open(c) } }
+    var body: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            HStack { Text("Nové spojení").font(.title2.bold()); Spacer(); Button("Zrušit") { dismiss() }.keyboardShortcut(.cancelAction) }
+            Button { store.openDefaultShell() } label: {
+                Label(tr("Nový místní terminál") + " — " + URL(fileURLWithPath: store.defaultShell).lastPathComponent, systemImage: "terminal")
+                    .frame(maxWidth: .infinity, alignment: .leading).padding(10).contentShape(Rectangle())
+            }.buttonStyle(.bordered)
+            TextField("Hledat shell, SSH alias nebo user@host…", text: $query).textFieldStyle(.roundedBorder).focused($searchFocused).onSubmit { connect() }
+            Text("Historie a ~/.ssh/config · ↑ ↓ pro výběr · Enter pro otevření").font(.caption).foregroundStyle(.secondary)
+            List(matches, selection: $selection) { c in
+                VStack(alignment: .leading, spacing: 4) { Text(c.label).font(.system(.body, design: .monospaced)); Text(c.detail).font(.caption).foregroundStyle(.secondary) }
+                    .padding(.vertical, 5).tag(c.id)
+                    .onTapGesture(count: 2) { store.open(c) }
+            }
+            HStack { Spacer(); Button("Otevřít spojení") { connect() }.keyboardShortcut(.defaultAction).disabled(matches.isEmpty) }
+        }.padding(24).frame(width: 590, height: 460).onAppear { candidates = store.candidates(); selection = matches.first?.id; searchFocused = true }
+            .onChange(of: query) { _ in selection = matches.first?.id }
+            .onMoveCommand { direction in
+                let list = matches
+                guard !list.isEmpty else { return }
+                let index = list.firstIndex(where: { $0.id == selection }) ?? 0
+                if direction == .down { selection = list[min(index + 1, list.count - 1)].id }
+                if direction == .up { selection = list[max(index - 1, 0)].id }
+            }
+    }
+}
+
+struct ContentView: View {
+    @Environment(\.terminalTheme) private var theme
+    private var green: SwiftUI.Color { theme.accentColor }
+    private var ink: SwiftUI.Color { theme.sidebarColor }
+    @ObservedObject var store: Store
+    @AppStorage("sidebarMode") var mode = "Trvale"
+    @State private var expanded = true
+    @FocusState private var searchFocused: Bool
+    @State private var revision = 0
+    private let ticker = Timer.publish(every: 1, on: .main, in: .common).autoconnect()
+    var visible: Bool { mode == "Trvale" || expanded }
+    var filtered: [Session] {
+        let _ = revision
+        return store.matchingSessions
+    }
+    var results: [String] { store.matchingOutputLines }
+    var body: some View {
+        VStack(spacing: 0) {
+            HStack(spacing: 16) {
+                Button { expanded.toggle() } label: { Image(systemName: "sidebar.left") }
+                    .help("Levý panel · pravým kliknutím nastavit chování")
+                    .contextMenu {
+                        Button { mode = "Trvale" } label: { Text((mode == "Trvale" ? "✓ " : "") + tr("Trvale viditelný")) }
+                        Button { mode = "Kliknutí" } label: { Text((mode == "Kliknutí" ? "✓ " : "") + tr("Zobrazit kliknutím")) }
+                        Button { mode = "Automaticky" } label: { Text((mode == "Automaticky" ? "✓ " : "") + tr("Automaticky skrývat")) }
+                    }
+                Text("TERMICH").font(.system(size: 11, weight: .bold, design: .monospaced)).tracking(3)
+                Spacer()
+                LinkedScrollMenu(store: store)
+                Menu {
+                    ForEach(1...4, id: \.self) { count in
+                        Button(paneLabel(count) + (count == 4 ? " · 2×2" : "")) { store.setPaneCount(count) }
+                    }
+                } label: { Image(systemName: "rectangle.split.2x1") }
+                    .help("Rozložení 1–4 panelů · ⌘D přepíná jeden a dva")
+                    .disabled(store.sessions.isEmpty)
+                HStack(spacing: 8) {
+                    Button { store.findShown.toggle(); searchFocused = true } label: { Image(systemName: "magnifyingglass") }
+                        .help("Hledat v aktivním terminálu (⌘F)")
+                    TextField("Hledat v aktivním terminálu…", text: $store.outputQuery)
+                        .textFieldStyle(.plain).focused($searchFocused).frame(minWidth: 140, idealWidth: 230, maxWidth: 280)
+                    if !store.outputQuery.isEmpty {
+                        Button { store.outputQuery = ""; store.findShown = false } label: { Image(systemName: "xmark.circle.fill").foregroundStyle(green.opacity(0.5)) }
+                            .help("Vymazat hledání")
+                    }
+                }.padding(.horizontal, 10).frame(height: 30).background(Color.white.opacity(0.06)).clipShape(RoundedRectangle(cornerRadius: 6))
+                Button { store.showSettings = true } label: { Image(systemName: "gearshape") }.help("Nastavení shellu a vzhledu (⌘,)")
+                Button { store.showNew = true } label: { Image(systemName: "plus") }.help("Otevřít nové spojení (⌘T)").keyboardShortcut("t", modifiers: .command)
+            }.buttonStyle(.plain).padding(.horizontal, 18).frame(height: 48).background(ink)
+            Rectangle().fill(theme.foregroundColor.opacity(0.10)).frame(height: 1)
+            HStack(spacing: 0) {
+                if visible {
+                    VStack(alignment: .leading, spacing: 12) {
+                        HStack { Text("OTEVŘENÁ SPOJENÍ").font(.system(size: 10, weight: .semibold)).tracking(1); Spacer(); Text("\(store.sessions.count)").font(.caption) }.foregroundStyle(green.opacity(0.65)).padding(.horizontal, 14).padding(.top, 18)
+                        TextField("Hledat otevřená spojení…", text: $store.query)
+                            .textFieldStyle(.roundedBorder).padding(.horizontal, 12)
+                            .help("Hledat v názvech, cílech a obsahu otevřených spojení")
+                        ScrollView {
+                            LazyVStack(spacing: 3) {
+                                ForEach(filtered) { s in
+                                    SessionRow(session: s, selected: s.id == store.activeID, select: { store.select(s.id) }, close: { if s.ended { store.close(s) } else { store.pendingClose = s } })
+                                }
+                            }
+                        }
+                        Button { store.showNew = true } label: {
+                            HStack { Label("Nové spojení", systemImage: "plus"); Spacer(minLength: 0) }
+                                .padding(.horizontal, 16).frame(maxWidth: .infinity).frame(height: 50)
+                                .contentShape(Rectangle())
+                        }.buttonStyle(.plain).help("Otevřít výběr místního shellu nebo SSH spojení.")
+                    }.frame(width: 255).background(ink)
+                        .overlay(alignment: .trailing) {
+                            Rectangle().fill(theme.foregroundColor.opacity(0.12)).frame(width: 1).allowsHitTesting(false)
+                        }.onHover { over in if mode == "Automaticky" { expanded = over } }
+                } else {
+                    Rectangle().fill(ink).frame(width: 7).onHover { over in if over && mode == "Automaticky" { expanded = true } }
+                }
+                VStack(spacing: 0) {
+                    if store.primarySession != nil {
+                        TerminalSplit(store: store)
+                    } else {
+                        VStack(spacing: 20) { Text(">_").font(.system(size: 48, design: .monospaced)); Text("Otevři nové spojení"); Button("Nové spojení ⌘T") { store.showNew = true } }.frame(maxWidth: .infinity, maxHeight: .infinity)
+                    }
+                    if store.findShown {
+                        VStack(alignment: .leading, spacing: 8) {
+                            HStack { Text("VÝSLEDKY V AKTIVNÍM TERMINÁLU").font(.system(size: 10, weight: .semibold)); Spacer(); Text(String(format: tr("%d řádků"), results.count)).font(.caption); Button { store.findShown = false } label: { Image(systemName: "xmark") }.buttonStyle(.plain).help("Zavřít výsledky hledání.") }
+                            ScrollView { VStack(alignment: .leading, spacing: 4) { ForEach(Array(results.prefix(200).enumerated()), id: \.offset) { _, line in Text(line).font(.system(size: 12, design: .monospaced)).textSelection(.enabled).frame(maxWidth: .infinity, alignment: .leading) } } }.frame(height: 140)
+                        }.padding(12).background(ink)
+                    }
+                }.frame(maxWidth: .infinity, maxHeight: .infinity)
+            }
+        }.foregroundStyle(theme.foregroundColor).background(theme.backgroundColor).preferredColorScheme(theme.light ? .light : .dark).frame(minWidth: store.visibleIDs.count == 3 ? 1000 : 800, minHeight: 480)
+            .sheet(isPresented: $store.showNew) { NewConnection(store: store) }
+            .sheet(isPresented: $store.showSettings) { ShellSettings(store: store) }
+            .alert("Zavřít běžící spojení?", isPresented: Binding(get: { store.pendingClose != nil }, set: { if !$0 { store.pendingClose = nil } })) {
+                Button("Zavřít", role: .destructive) { if let s = store.pendingClose { store.close(s) } }
+                Button("Zrušit", role: .cancel) { store.pendingClose = nil }
+            } message: { Text("Procesy v této relaci budou ukončeny.") }
+            .onReceive(NotificationCenter.default.publisher(for: Notification.Name("GreenTermStop"))) { _ in store.sessions.forEach { $0.stop() } }
+            .onChange(of: store.activeID) { _ in store.focusTerminal() }
+            .onChange(of: store.findShown) { shown in if shown { searchFocused = true } }
+            .onChange(of: store.outputQuery) { query in if !query.isEmpty { store.findShown = true } }
+            .onChange(of: mode) { _ in expanded = mode == "Trvale" }
+            .onReceive(ticker) { _ in if !store.query.isEmpty || store.findShown { revision += 1 } }
+    }
+}
+
+final class AppDelegate: NSObject, NSApplicationDelegate {
+    func applicationDidFinishLaunching(_ notification: Notification) {
+        NSApp.setActivationPolicy(.regular)
+        NSApp.activate(ignoringOtherApps: true)
+    }
+    func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
+        let alert = NSAlert(); alert.messageText = tr("Ukončit Termich?"); alert.informativeText = tr("Otevřené terminálové relace budou ukončeny."); alert.addButton(withTitle: tr("Ukončit")); alert.addButton(withTitle: tr("Zrušit"))
+        return alert.runModal() == .alertFirstButtonReturn ? .terminateNow : .terminateCancel
+    }
+    func applicationWillTerminate(_ notification: Notification) { NotificationCenter.default.post(name: Notification.Name("GreenTermStop"), object: nil) }
+    func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { true }
+}
+
+@main struct TermichApp: App {
+    @NSApplicationDelegateAdaptor(AppDelegate.self) var delegate
+    @StateObject private var store = Store()
+    init() {
+        if CommandLine.arguments.contains("--localization-check") { runLocalizationSmokeCheck() }
+        if CommandLine.arguments.contains("--self-test") { runChecks() }
+    }
+    var body: some Scene {
+        Window("Termich", id: "main") { ContentView(store: store).environment(\.terminalTheme, store.theme).environment(\.locale, Locale(identifier: Bundle.main.preferredLocalizations.first ?? "en")) }.defaultSize(width: 1150, height: 740)
+            .commands {
+                CommandGroup(replacing: .appSettings) {
+                    Button("Nastavení…") { store.showSettings = true }.keyboardShortcut(",", modifiers: .command)
+                }
+                CommandGroup(replacing: .newItem) {
+                    Button("Nový místní terminál") { store.openDefaultShell() }.keyboardShortcut("n", modifiers: .command)
+                    Button("Nové spojení") { store.showNew = true }.keyboardShortcut("t", modifiers: .command)
+                }
+                CommandGroup(after: .toolbar) {
+                    ForEach(1...4, id: \.self) { count in
+                        Button(paneLabel(count)) { store.setPaneCount(count) }
+                    }
+                    Button(store.secondary == nil ? tr("Dvě spojení vedle sebe") : tr("Zrušit rozdělení")) { store.toggleSplit() }
+                        .keyboardShortcut("d", modifiers: .command).disabled(store.sessions.isEmpty)
+                }
+                CommandGroup(after: .textEditing) { Button("Hledat ve výstupu") { store.findShown.toggle() }.keyboardShortcut("f", modifiers: .command) }
+                CommandGroup(after: .newItem) { Button("Zavřít spojení") { if let s = store.active { if s.ended { store.close(s) } else { store.pendingClose = s } } }.keyboardShortcut("w", modifiers: .command) }
+            }
+    }
+}

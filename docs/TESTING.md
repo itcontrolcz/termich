@@ -1,0 +1,11 @@
+# Testing
+
+The latest verified macOS source build uses the `--self-test` entry point. Checks use temporary files and isolated preference suites; normal user's shell history and profiles are not used as fixtures.
+
+Coverage includes shell selection and persistence, SSH alias parsing, connection history, pane focus/closure/layout, retained terminal content, font/profile persistence, colors, XML/binary iTerm2 imports, language catalogues, keyboard-protocol cursor regressions, and actual PTY output.
+
+Optional integrations exercise installed fish, Vim, macOS nano/Pico and mc viewer. Fish history uses an isolated fixture. Editor navigation checks compare two temporary configurations and verify unchanged file contents. ee was not installed on the test host.
+
+The optional real upstream color fixture is `work/Dracula.itermcolors` from the iTerm2-Color-Schemes repository. It is not bundled as a dependency. Checks available on a clean machine can differ from the local report because optional editors/fixtures may be absent.
+
+The prior 0.8.0 baseline passed 85 functional checks plus packaged Czech/English/fallback checks. The 0.8.1 branding build is rechecked separately; the current local report is [OVERENI.txt](../OVERENI.txt). Reports are evidence of the tested environment, not claims about Windows/Linux or all shell plugins.

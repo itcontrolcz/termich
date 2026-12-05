@@ -1,0 +1,36 @@
+# Changelog
+
+## 0.8.1 — Termich branding
+
+- Approved name Termich and custom macOS icon.
+- Updated app/window/quit-dialog names and source package.
+- Preserved the original bundle ID and data location for compatibility.
+- Added repository documentation describing actual support and future work.
+
+## 0.8.0
+
+- Bundled Czech/English interface and language selection for next launch.
+- Hover help for principal controls.
+- Font, size and preview always visible in profile editor.
+
+## 0.7.0
+
+- Linked wheel/trackpad and page navigation for selected visible panes.
+- Separate handling for terminal history, mouse-aware applications and full-screen page fallback.
+
+## 0.6.0
+
+- Up to four panes, font selection and custom profile editor.
+
+## 0.5.0
+
+- iTerm2 `.itermcolors` import and refined sidebar/terminal boundary.
+
+## 0.4.0
+
+- Fixed fish keyboard-protocol cursor corruption.
+- Built-in color themes and previews.
+
+## Earlier prototypes
+
+- Native shell/SSH terminal, left-side tabs, search, connection suggestions, auto-close on exit and usability fixes.

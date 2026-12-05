@@ -1,0 +1,126 @@
+Termich 0.8.1 – první verze pro macOS 13+ (Apple Silicon)
+
+Spuštění: otevřete Termich-0.8.1.app ve složce outputs. Aplikaci můžete přesunout do Applications.
+
+Otevřené terminálové karty jsou vlevo. Režimy: připnutý, na kliknutí, automaticky.
+Automaticky: najeďte k levému okraji; opuštěním panelu se seznam skryje.
+⌘T otevře výběr nového spojení, ⌘W zavře aktivní spojení, ⌘F hledá ve výstupu.
+Hledání vlevo prohledává názvy, cíle a dostupný text všech otevřených relací.
+Hledání výstupu ukazuje odpovídající řádky v dolním panelu (max. 200 řádků).
+
+Nová spojení: místní shelly, historie aplikace, SSH aliasy z ~/.ssh/config a Include.
+Lze napsat i nový user@host. Připojení používá systémový ssh včetně jeho nastavení,
+klíčů, agenta, ověření hostitele, portů a ProxyJump. Hesla obsluhuje přímo ssh.
+Historie spojení je v ~/Library/Application Support/GreenTerm/connections.json.
+Aplikace neimportuje historii shellových příkazů a neukládá výstup relací.
+
+Zsh, bash, csh a tcsh se spouštějí jako přihlašovací shelly. Výchozí shell vyberete v nastavení (ozubené kolečko nebo ⌘,).
+Bez uložené volby se použije SHELL; není-li dostupný, /bin/sh. Existující Oh My Zsh se načítá z konfigurace
+zsh. Aplikace sama Oh My Zsh ani pluginy neinstaluje. Vzdálený shell určuje SSH server.
+
+Rozsah první verze: bez obnovy relací po restartu a synchronizace.
+Hledání pracuje s uchovaným bufferem, ne s neomezeným archivem. SSH parser podporuje
+Host a jednoduché Include včetně * a ?. Složitě citované cesty a podmíněné Match bloky
+nevyhodnocuje. Samotné připojení vždy interpretuje systémový ssh.
+Plná kompatibilita se všemi pluginy Oh My Zsh není ověřena.
+
+Zdrojový projekt: Package.swift a Sources. Sestavení: dvojklik na SESTAVIT.command
+nebo swift build -c release. Potřebujete Xcode / Command Line Tools se Swift 5.9+.
+SwiftTerm 1.5.1 je přiložen lokálně, proto sestavení nepotřebuje síť.
+Knihovna: https://github.com/migueldeicaza/SwiftTerm (MIT, licence ve Vendor/SwiftTerm).
+Přiložená knihovna má zjednodušený manifest bez nepoužitých CLI nástrojů a závislostí.
+Aplikace je lokálně podepsaná, bez Apple notarizace.
+Lokální úprava SwiftTerm: veřejná metoda terminateProcess pro zavírání relací.
+
+Ověření: vestavěný test spusťte binárkou Termich --self-test.
+Lokální úpravy SwiftTerm: předání počáteční složky a ukončení relace signálem SIGHUP.
+
+Verze 0.1.1: Po ukončení shellu nebo SSH se karta automaticky zavře.
+
+Verze 0.2: Dvě přihlášení vedle sebe přes tlačítko rozdělení nebo ⌘D.
+Pokud je otevřená jen jedna relace, druhý panel vytvoří nový místní shell.
+Kliknutí do terminálu nebo jeho záhlaví vybere aktivní panel.
+Výběr jiné karty vlevo nahradí obsah aktivního panelu; běžící relace zůstane v seznamu.
+Nové spojení se otevře v aktivním panelu. Posuvný předěl mění šířku panelů.
+Opětovné ⌘D skryje pravý panel a zachová jeho spojení v levém seznamu.
+Po exit/logout karta zmizí; zbývající relace zůstávají běžet.
+Lokální úprava SwiftTerm: povolené přepsání mouseDown pro výběr aktivního panelu.
+
+Režim levého panelu nastavíte pravým kliknutím na jeho ikonku vlevo nahoře.
+
+Hledání je oddělené: vlevo filtrujete otevřená spojení, nahoře vedle lupy
+hledáte pouze ve výstupu aktivního terminálu. Pole se vzájemně neovlivňují.
+
+Rozdělení má vždy výchozí poměr 50:50 a zachovává poměr při změně
+velikosti okna i při skrytí levého panelu. Dvojklik na předěl obnoví 50:50.
+
+Verze 0.8.1: Výběr spojení nezavírá levý panel v režimu na kliknutí.
+Přepínání terminálů zachovává proces a znovu připojí jeho pohled do okna.
+
+Ovládání okna zajišťují pouze standardní tlačítka macOS v titulku.
+
+Verze 0.8.1: Výběr spojení funguje na celé ploše řádku kromě oddělené
+plochy pro zavření. Tlačítko Nové spojení reaguje na celou šířku včetně textu.
+
+Verze 0.8.1: Nastavení výchozího místního shellu (csh, sh, bash, zsh, fish, tcsh)
+přes ozubené kolečko nebo ⌘,. Volba se ukládá. Nenainstalované shelly nelze
+vybrat. ⌘N otevře místní terminál s výchozím shellem. Nové spojení nabízí
+samostatné tlačítko pro výchozí shell. SSH přihlášení změna neovlivní.
+
+Verze 0.8.1: Oprava zpracování řídicích sekvencí fish 4: privátní CSI u/s/m
+se nezaměňují za příkazy pro kurzor a barvy. Ověřeno na fish 4.0.2 s izolovanou
+historií, dlouhým výpisem a hledáním přes Ctrl-R. Nemění konfiguraci fish.
+Nastavení → Vzhled nabízí Homebrew, Dracula, Nord, Solarized Dark,
+Solarized Light a One Dark s náhledem. Změna se aplikuje na otevřené relace,
+rozhraní a další spuštění; nezahazuje obsah ani neukončuje procesy.
+Aplikace nepřepisuje barvy nastavené samotnými programy přes truecolor.
+Zdroje palet: https://draculatheme.com/spec
+https://www.nordtheme.com/docs/colors-and-palettes/
+https://ethanschoonover.com/solarized/
+https://github.com/atom/one-dark-syntax/blob/master/styles/colors.less
+Oprava emulátoru: https://github.com/migueldeicaza/SwiftTerm/pull/500
+
+Verze 0.8.1: Jemný předěl mezi seznamem a terminálem, odsazené zaoblené
+aktivní karty a vnitřní okraj výstupu. Záhlaví terminálu navazuje na jeho pozadí.
+
+Verze 0.8.1: Nastavení → Vzhled → Importovat .itermcolors.
+Podpora RGB palet iTerm2 včetně 16 ANSI barev, pozadí, textu, kurzoru a výběru.
+Importovaná témata mají náhled, ukládají se mezi spuštěními a lze je odebrat.
+Původní soubor zůstává beze změny. Fonty, obrázky na pozadí a průhlednost
+z jiných aplikací se neimportují. Podporovány jsou barevné prostory sRGB,
+Calibrated a Display P3 (převod do sRGB).
+Bezplatná sbírka: https://github.com/mbadolato/iTerm2-Color-Schemes/tree/master/schemes
+Stačí stáhnout soubor .itermcolors a vybrat jej v importu.
+
+Verze 0.8.1: Nabídka rozdělení podporuje 1–4 panely: tři sloupce nebo
+čtyři panely 2×2. Skryté relace zůstávají spuštěné. Každý panel má vlastní vstup.
+Nastavení → Písmo nabízí nainstalovaná monospace písma a velikost 8–40 bodů.
+Nastavení → Vzhled → Upravit profil umožňuje uložit vlastní barvy včetně
+16 ANSI barev, kurzoru, výběru a případně písma profilu.
+Vestavěné profily se při úpravě kopírují. Vlastní/importované se upravují.
+Tato distribuce zůstává pouze pro macOS. Linux/Windows vyžadují nové
+společné jádro; port ani instalátory pro tyto platformy zatím nejsou hotové.
+
+Verze 0.8.1: Propojené posouvání přes řetízek v záhlaví vybraných panelů
+nebo nabídku řetízku nahoře. Vyberte alespoň dva viditelné panely.
+Propojuje kolečko/trackpad, Page Up/Down a příkazy stránky v nabídce.
+U cat/výpisů posouvá historii po stejném počtu řádků; v aplikacích s podporou
+myši předává kolečko, v alternativní obrazovce bez myši předává Page Up/Down.
+Psaní, příkazy a ostatní klávesy se nepropojují. Skryté panely se neposouvají.
+Táhlo posuvníku propojuje pouze historii terminálu. Skutečné řádkové zarovnání
+různých souborů/programů není garantováno (zalamování, záhlaví, konce souborů).
+U editorů bez alternativní obrazovky a bez hlášení myši se bezpečně posouvá
+jen historie; aplikace se nesnaží hádat režim editoru z názvu procesu.
+
+Verze 0.8.1: Písmo a velikost jsou vždy viditelné nahoře v editoru profilu
+(Nastavení → Profily → Upravit profil). Ukládají se přímo s profilem.
+Samostatná karta Písmo a podmiňující přepínač byly odstraněny. Náhled písma
+se aktualizuje ihned; změna terminálů proběhne po Uložit profil.
+
+Verze 0.8.1: Popisky ovládacích prvků po najetí ukazatelem. Čeština a
+angličtina v Nastavení → Obecné → Jazyk. Změna jazyka se projeví po restartu.
+Písmo a velikost jsou přímo v editoru profilu včetně okamžitého náhledu.
+
+Verze 0.8.1: Název Termich a vlastní ikona. Původní identifikátor
+local.greenterm.app a složka Application Support/GreenTerm jsou zachovány
+kvůli kompatibilitě profilů, historie a nastavení.
