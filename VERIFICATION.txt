@@ -1,7 +1,11 @@
-Termich 0.8.2 — macOS Apple Silicon
-Verified 2026-12-05
-85 functional checks passed.
+Termich 0.8.4 — macOS Apple Silicon
+90 functional checks passed.
 
+PASS New connection list installs a native double-click action
+PASS Selecting a connection does not open it
+PASS Native double-click action opens the selected connection and dismisses picker
+PASS Enter opens the highlighted connection from the native list
+PASS Empty connection selection opens no session
 PASS Keyboard protocol sequences do not move or save cursor
 PASS Legacy cursor save/restore still works
 PASS Actual fish renders long output
@@ -88,9 +92,7 @@ PASS Actual shell PTY output
 PASS ANSI escape interpretation
 PASS Initial working directory
 
-Packaged localization checks:
 PASS packaged language en: ["en", "en"], Settings
 PASS packaged language cs: ["cs", "cs"], Nastavení
-PASS packaged language en: ["en", "en"], Settings
 
-Ad-hoc code signature verified. App executable scanned for obsolete branding: no matches. Bundle identifier: cz.itcontrol.termich. Data directory: Application Support/Termich. Apple notarization and other platforms were not verified.
+Ad-hoc code signature verified. The native connection list double action, single selection, Enter and empty selection were exercised with isolated sessions.

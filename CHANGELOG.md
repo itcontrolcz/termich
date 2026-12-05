@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.8.4
+
+- Fixed double-clicking a connection in the New Connection picker.
+- Connection rows use the full row width.
+
+
 ## 0.8.3
 
 - Updated app icon artwork to avoid the light surrounding frame on recent macOS versions.

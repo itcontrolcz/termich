@@ -428,10 +428,8 @@ struct NewConnection: View {
             }.buttonStyle(.bordered)
             TextField("Hledat shell, SSH alias nebo user@host…", text: $query).textFieldStyle(.roundedBorder).focused($searchFocused).onSubmit { connect() }
             Text("Historie a ~/.ssh/config · ↑ ↓ pro výběr · Enter pro otevření").font(.caption).foregroundStyle(.secondary)
-            List(matches, selection: $selection) { c in
-                VStack(alignment: .leading, spacing: 4) { Text(c.label).font(.system(.body, design: .monospaced)); Text(c.detail).font(.caption).foregroundStyle(.secondary) }
-                    .padding(.vertical, 5).tag(c.id)
-                    .onTapGesture(count: 2) { store.open(c) }
+            ConnectionPickerList(connections: matches, selection: $selection) { connection in
+                store.open(connection)
             }
             HStack { Spacer(); Button("Otevřít spojení") { connect() }.keyboardShortcut(.defaultAction).disabled(matches.isEmpty) }
         }.padding(24).frame(width: 590, height: 460).onAppear { candidates = store.candidates(); selection = matches.first?.id; searchFocused = true }
