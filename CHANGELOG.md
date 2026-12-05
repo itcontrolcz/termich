@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.8.3
+
+- Updated app icon artwork to avoid the light surrounding frame on recent macOS versions.
+
+
 ## 0.8.2
 
 - Unified application identity, storage, internal symbols and documentation under Termich.
