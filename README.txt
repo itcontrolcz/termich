@@ -13,7 +13,7 @@ The default shell uses the existing system shell.
 
 BUILD (developers only)
 Requires Xcode or Command Line Tools with Swift 5.9+.
-Run ./SESTAVIT.command to build a standalone .app and ZIP, or swift build -c release.
+Run ./build.command to build a standalone .app and ZIP, or swift build -c release.
 SwiftTerm is vendored; no package downloads are needed.
 The build script signs locally with an ad-hoc signature, without Apple notarization.
 
@@ -62,7 +62,7 @@ FreeBSD ee is not available on the build host and has not been tested directly.
 LANGUAGE AND HELP
 Settings > General > Language offers system default, Czech and English.
 Restart after changing the language. All translations are bundled in Resources;
-SESTAVIT.command copies them into the standalone app before signing.
+build.command copies them into the standalone app before signing.
 Hover tooltips describe toolbar icons, pane links, session selection and profile
 font/color controls. Font, size and live preview are inside the profile editor.
 

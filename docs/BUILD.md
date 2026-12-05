@@ -15,7 +15,7 @@ swift build -c release
 For a standalone application and ZIP:
 
 ```sh
-./SESTAVIT.command
+./build.command
 ```
 
 The script uses project-local build caches, compiles the executable, creates the app in a temporary directory, copies `Info.plist` and `Resources`, signs ad hoc, verifies the signature, and writes the app and ZIP next to the checkout. The icon and Czech/English localization tables must be included before signing.

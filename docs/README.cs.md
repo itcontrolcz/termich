@@ -15,7 +15,7 @@ Termich je nativní terminál od **ITcontrol** pro více místních a SSH relac�
 
 K používání hotové `.app` nejsou potřeba Node, Java, Python, Rust ani Homebrew. Volitelné shelly, například fish, musejí být nainstalované, pokud je chcete vybrat.
 
-Vývojář s Xcode nebo Command Line Tools spustí `./SESTAVIT.command`. Skript připraví aplikaci a ZIP vedle složky projektu. Lokální podpis není Apple notarizace pro veřejné vydání.
+Vývojář s Xcode nebo Command Line Tools spustí `./build.command`. Skript připraví aplikaci a ZIP vedle složky projektu. Lokální podpis není Apple notarizace pro veřejné vydání.
 
 ## Nastavení
 

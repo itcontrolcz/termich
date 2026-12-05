@@ -26,7 +26,7 @@ A fast, native terminal by **ITcontrol**, built for working with several local a
 For developers on macOS, with Xcode or Swift 5.9+ Command Line Tools installed:
 
 ```sh
-./SESTAVIT.command
+./build.command
 ```
 
 This creates a standalone `Termich-0.8.1.app` and ZIP next to the repository directory. The script uses the vendored SwiftTerm source and requires no package downloads. The local build has an ad-hoc signature; public distribution still needs Apple signing/notarization.

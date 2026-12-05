@@ -24,7 +24,7 @@ Host a jednoduché Include včetně * a ?. Složitě citované cesty a podmíně
 nevyhodnocuje. Samotné připojení vždy interpretuje systémový ssh.
 Plná kompatibilita se všemi pluginy Oh My Zsh není ověřena.
 
-Zdrojový projekt: Package.swift a Sources. Sestavení: dvojklik na SESTAVIT.command
+Zdrojový projekt: Package.swift a Sources. Sestavení: dvojklik na build.command
 nebo swift build -c release. Potřebujete Xcode / Command Line Tools se Swift 5.9+.
 SwiftTerm 1.5.1 je přiložen lokálně, proto sestavení nepotřebuje síť.
 Knihovna: https://github.com/migueldeicaza/SwiftTerm (MIT, licence ve Vendor/SwiftTerm).
