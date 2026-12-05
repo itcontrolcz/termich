@@ -41,3 +41,7 @@ Import accepts complete iTerm2 RGB palettes in XML or binary plist form. sRGB, C
 **General → Language** offers system default, Czech and English. Restart after changing it. Hover over controls for help.
 
 SSH uses system OpenSSH, including its identity paths, agent, ProxyJump and host-key checks. Remote shells are selected by the server. Termich does not store SSH passwords or copy private keys into profiles.
+
+## Free themes
+
+Termich imports free themes in the iTerm2 `.itermcolors` format, including the [iTerm2-Color-Schemes collection](https://github.com/mbadolato/iTerm2-Color-Schemes/tree/master/iterm2). Download the `.itermcolors` file and import it in Settings → Profiles. This is format compatibility, not support for every theme format or shell prompt plugin.

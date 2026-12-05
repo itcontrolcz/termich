@@ -17,9 +17,31 @@ A fast, native terminal by **ITcontrol**, built for working with several local a
 - Local shells and system OpenSSH; connection suggestions from app history and `~/.ssh/config`.
 - A configurable default shell: sh, bash, zsh, csh, tcsh, and fish when installed.
 - Editable color profiles, font family, size, cursor color, selection, and all 16 ANSI colors.
-- Six built-in themes and `.itermcolors` import, including sRGB and Display P3 conversion.
+- Six built-in themes and `.itermcolors` import, including sRGB and Display P3 conversion. Compatible with free themes distributed as `.itermcolors`, such as [iTerm2-Color-Schemes](https://github.com/mbadolato/iTerm2-Color-Schemes/tree/master/iterm2). Other theme formats are not currently supported.
 - Czech and English interfaces and hover help.
 - Automatic tab removal when a session exits.
+
+## Linked scrolling
+
+Lock scrolling across selected visible terminals using the chain icon. This is useful when comparing two configuration files or following the same section in several sessions: scrollback moves by the same number of rows; supported full-screen editors receive matching navigation events. Link two, three or four visible panes, and unlink them at any time.
+
+Typed commands are **never broadcast**. This links navigation, not file contents: different wrapping, file lengths and editor layouts can affect alignment. See [linked scrolling details](docs/USAGE.md).
+
+## Download
+
+[Download Termich 0.8.1 for macOS Apple Silicon](https://github.com/itcontrolcz/termich/releases/tag/v0.8.1) — a ready-to-run app ZIP; no development tools required. This is a preview release, ad-hoc signed and not Apple-notarized. Requires macOS 13 or later. Intel, Linux and Windows binaries are not available yet.
+
+## Screenshots
+
+Real application views with synthetic demo data; no real server details are shown.
+
+![Two sessions with linked scrolling](docs/screenshots/workspace.png)
+
+| Four-pane workspace | Profile and font editor |
+| --- | --- |
+| ![Four panes](docs/screenshots/four-panes.png) | ![Profile editor](docs/screenshots/profile-editor.png) |
+
+![Built-in theme previews](docs/screenshots/themes.png)
 
 ## Get started
 

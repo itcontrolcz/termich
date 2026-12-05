@@ -29,3 +29,11 @@ Pro propojené posouvání zapněte řetízek alespoň ve dvou viditelných pane
 Původní identifikátor `local.greenterm.app` a složka `Application Support/GreenTerm` jsou zachované kvůli nastavení a historii. Starou spuštěnou verzi nejdřív ukončete.
 
 [Návod](USAGE.md) · [Sestavení](BUILD.md) · [Plán](ROADMAP.md) · [English](../README.md)
+
+## Témata zdarma
+
+Termich podporuje bezplatná témata ve formátu iTerm2 `.itermcolors`, například z kolekce [iTerm2-Color-Schemes](https://github.com/mbadolato/iTerm2-Color-Schemes/tree/master/iterm2). Stažený soubor importuj v Nastavení → Profily.
+
+## Společné posouvání
+
+Ikonou řetězu propoj vybrané viditelné panely. Posun se potom přenáší mezi nimi, například pro porovnání konfigurací. Psané příkazy se nesdílí. Jiná délka souboru, zalamování nebo rozložení editoru mohou ovlivnit zarovnání.

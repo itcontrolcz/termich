@@ -1,5 +1,6 @@
-Termich 0.8.1
-2026-12-05: nová release sestava, 85 funkčních kontrol prošlo.
+Termich 0.8.1 — macOS Apple Silicon
+Verified 2026-12-05
+85 functional checks passed.
 
 PASS Keyboard protocol sequences do not move or save cursor
 PASS Legacy cursor save/restore still works
@@ -27,21 +28,7 @@ PASS New connection replaces focused fourth pane without ending previous session
 PASS Collapsing four panes preserves sessions
 PASS Three-pane layout uses distinct sessions
 PASS Closing third pane fills from available background session
-Less
-col=0 rgc=58 ROW R= (0.0, 263.5, 523.5, 17.0)
-Less
-col=0 rgc=58 ROW R= (0.0, 263.5, 523.5, 17.0)
-Less
-col=0 rgc=58 ROW R= (0.0, 263.5, 523.5, 17.0)
-Less
-col=0 rgc=58 ROW R= (0.0, 263.5, 523.5, 17.0)
 PASS Four rendered terminals form equal 2x2 grid
-Less
-col=0 rgc=37 ROW R= (0.0, 616.0, 339.5, 17.0)
-Less
-col=0 rgc=37 ROW R= (0.0, 616.0, 339.0, 17.0)
-Less
-col=0 rgc=37 ROW R= (0.0, 616.0, 339.5, 17.0)
 PASS Three rendered terminals form equal columns
 PASS Font size updates all open sessions
 PASS Profile editor starts with explicit effective font without saving changes
@@ -62,18 +49,6 @@ PASS Editor without mouse uses one PageDown; shell receives no navigation bytes
 PASS Mouse-aware applications receive equal wheel events
 PASS Hidden linked sessions receive no wheel input
 PASS Closing session removes its scroll link
-Less
-col=0 rgc=27 ROW R= (0.0, 602.0, 339.5, 24.0)
-Less
-col=0 rgc=27 ROW R= (0.0, 602.0, 339.0, 24.0)
-Less
-col=0 rgc=27 ROW R= (0.0, 602.0, 339.5, 24.0)
-Less
-col=0 rgc=27 ROW R= (0.0, 602.0, 339.5, 24.0)
-Less
-col=0 rgc=27 ROW R= (0.0, 602.0, 339.0, 24.0)
-Less
-col=0 rgc=27 ROW R= (0.0, 602.0, 339.5, 24.0)
 PASS Actual Vim: both configurations page down together
 PASS Actual Vim: linked wheel scrolls both configurations
 PASS Actual Vim: linked PageUp moves both back
@@ -105,32 +80,17 @@ PASS Right pane focus
 PASS Unsplit preserves both sessions
 PASS Exit in split closes only ended session
 PASS Last split session exits cleanly
-Less
-col=0 rgc=52 ROW R= (0.0, 316.0, 473.5, 17.0)
-Less
-col=0 rgc=52 ROW R= (0.0, 316.0, 473.5, 17.0)
-Less
-col=0 rgc=52 ROW R= (0.0, 316.0, 473.5, 17.0)
-Less
-col=0 rgc=52 ROW R= (0.0, 316.0, 473.5, 17.0)
 PASS Rendered terminals split 1000pt equally
-Less
-col=0 rgc=32 ROW R= (0.0, 316.0, 298.5, 17.0)
-Less
-col=0 rgc=32 ROW R= (0.0, 316.0, 298.5, 17.0)
-Less
-col=0 rgc=32 ROW R= (0.0, 316.0, 298.5, 17.0)
-Less
-col=0 rgc=32 ROW R= (0.0, 316.0, 298.5, 17.0)
 PASS Rendered terminals stay equal after resizing
-Less
-col=0 rgc=70 ROW R= (0.0, 316.0, 626.0, 17.0)
 PASS Switching single-pane session attaches selected terminal
-Less
-col=0 rgc=70 ROW R= (0.0, 316.0, 626.0, 17.0)
 PASS Switching back restores retained terminal
 PASS Actual shell PTY output
 PASS ANSI escape interpretation
 PASS Initial working directory
 
-Starší samostatné balíčkové kontroly lokalizace prošly u 0.8.0; nový balíček není v této sadě zahrnut.
+Packaged localization checks:
+PASS packaged language en: ["en", "en"], Settings
+PASS packaged language cs: ["cs", "cs"], Nastavení
+PASS packaged language en: ["en", "en"], Settings
+
+Ad-hoc code signature verified with codesign --verify --deep --strict. ZIP integrity verified with unzip -t. Executable architecture: arm64. Linked libraries are system libraries only. Apple notarization and other platforms were not verified.

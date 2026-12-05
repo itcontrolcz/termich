@@ -33,3 +33,15 @@ Run from the checkout so localization fixtures can be found. See [testing](TESTI
 ## Public release preparation
 
 The current script produces a local ad-hoc signature. A public macOS release still needs a chosen project license, Developer ID signing/notarization, release notes, and verification of the final downloaded archive. No Windows/Linux package is produced by this script. Intel macOS requires its own verified build or a future universal package.
+
+## Documentation screenshots
+
+The app can export real views using synthetic sessions without opening a shell or connecting to a server:
+
+```sh
+/path/to/Termich.app/Contents/MacOS/Termich --export-screenshots "$PWD/docs/screenshots" -AppleLanguages '(en)'
+```
+
+## Preview publishing
+
+The `v0.8.1` tag triggers `.github/workflows/release.yml`, which verifies and attaches the locally built macOS ZIP and checksum from `release-assets/v0.8.1`. It publishes a pre-release using the repository's built-in Actions token. The uploaded binary is a locally verified build, not a Linux-runner compilation. Future releases should use a macOS build/sign/notarize pipeline.

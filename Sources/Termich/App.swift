@@ -569,6 +569,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     @NSApplicationDelegateAdaptor(AppDelegate.self) var delegate
     @StateObject private var store = Store()
     init() {
+        if let index = CommandLine.arguments.firstIndex(of: "--export-screenshots"), CommandLine.arguments.count > index + 1 { exportScreenshots(to: CommandLine.arguments[index + 1]) }
         if CommandLine.arguments.contains("--localization-check") { runLocalizationSmokeCheck() }
         if CommandLine.arguments.contains("--self-test") { runChecks() }
     }
