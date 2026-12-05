@@ -8,4 +8,4 @@ Optional integrations exercise installed fish, Vim, macOS nano/Pico and mc viewe
 
 The optional real upstream color fixture is `work/Dracula.itermcolors` from the iTerm2-Color-Schemes repository. It is not bundled as a dependency. Checks available on a clean machine can differ from the local report because optional editors/fixtures may be absent.
 
-The prior 0.8.0 baseline passed 85 functional checks plus packaged Czech/English/fallback checks. The 0.8.1 branding build is rechecked separately; the current local report is [VERIFICATION.txt](../VERIFICATION.txt). Reports are evidence of the tested environment, not claims about Windows/Linux or all shell plugins.
+The prior 0.8.0 baseline passed 85 functional checks plus packaged Czech/English/fallback checks. The 0.8.2 branding build is rechecked separately; the current local report is [VERIFICATION.txt](../VERIFICATION.txt). Reports are evidence of the tested environment, not claims about Windows/Linux or all shell plugins.

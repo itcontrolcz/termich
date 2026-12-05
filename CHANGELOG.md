@@ -1,10 +1,14 @@
 # Changelog
 
+## 0.8.2
+
+- Unified application identity, storage, internal symbols and documentation under Termich.
+- Updated macOS preview package.
+
 ## 0.8.1 — Termich branding
 
 - Approved name Termich and custom macOS icon.
 - Updated app/window/quit-dialog names and source package.
-- Preserved the original bundle ID and data location for compatibility.
 - Added repository documentation describing actual support and future work.
 
 ## 0.8.0

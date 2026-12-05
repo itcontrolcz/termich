@@ -1,4 +1,4 @@
-Termich 0.8.1 — macOS Apple Silicon
+Termich 0.8.2 — macOS Apple Silicon
 Verified 2026-12-05
 85 functional checks passed.
 
@@ -93,4 +93,4 @@ PASS packaged language en: ["en", "en"], Settings
 PASS packaged language cs: ["cs", "cs"], Nastavení
 PASS packaged language en: ["en", "en"], Settings
 
-Ad-hoc code signature verified with codesign --verify --deep --strict. ZIP integrity verified with unzip -t. Executable architecture: arm64. Linked libraries are system libraries only. Apple notarization and other platforms were not verified.
+Ad-hoc code signature verified. App executable scanned for obsolete branding: no matches. Bundle identifier: cz.itcontrol.termich. Data directory: Application Support/Termich. Apple notarization and other platforms were not verified.

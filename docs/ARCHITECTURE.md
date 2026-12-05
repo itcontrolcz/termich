@@ -28,7 +28,7 @@
 
 ## Storage compatibility
 
-The public name is Termich. The original bundle ID `local.greenterm.app` and `~/Library/Application Support/GreenTerm/connections.json` deliberately remain stable. Application preferences store profiles, default shell, language and font compatibility defaults. No private-key or password database is created.
+The application is Termich, with bundle ID `cz.itcontrol.termich` and connection history at `~/Library/Application Support/Termich/connections.json`. Application preferences store profiles, default shell, language and font compatibility defaults. No private-key or password database is created.
 
 ## Multi-platform direction
 

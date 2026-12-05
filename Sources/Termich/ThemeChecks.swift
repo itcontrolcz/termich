@@ -4,7 +4,7 @@ import SwiftUI
 import SwiftTerm
 
 func checkThemes(in directory: URL, check: (Bool, String) -> Void) {
-    let suite = "GreenTermThemeChecks." + UUID().uuidString
+    let suite = "TermichThemeChecks." + UUID().uuidString
     let preferences = UserDefaults(suiteName: suite)!
     defer { preferences.removePersistentDomain(forName: suite) }
     let store = Store(historyLocation: directory.appendingPathComponent("theme-history.json"), startInitial: false, preferences: preferences)
@@ -45,7 +45,7 @@ func checkThemes(in directory: URL, check: (Bool, String) -> Void) {
     host.layoutSubtreeIfNeeded()
     RunLoop.current.run(until: Date().addingTimeInterval(0.1))
     host.layoutSubtreeIfNeeded()
-    let output = URL(fileURLWithPath: FileManager.default.currentDirectoryPath).appendingPathComponent("outputs/GreenTerm-temata.png")
+    let output = URL(fileURLWithPath: FileManager.default.currentDirectoryPath).appendingPathComponent("outputs/Termich-temata.png")
     if let bitmap = host.bitmapImageRepForCachingDisplay(in: host.bounds) {
         host.cacheDisplay(in: host.bounds, to: bitmap)
         if let png = bitmap.representation(using: .png, properties: [:]) { try? png.write(to: output) }

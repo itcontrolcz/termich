@@ -9,7 +9,7 @@ func checkThemeImports(in directory: URL, check: (Bool, String) -> Void) {
     var fixture: [String: Any] = ["Background Color": color(source.background), "Foreground Color": color(source.foreground),
         "Cursor Color": color(0xFFFFFF), "Selection Color": color(source.selection)]
     for i in 0..<16 { fixture["Ansi \(i) Color"] = color(source.ansi[i]) }
-    let suite = "GreenTermImportChecks." + UUID().uuidString
+    let suite = "TermichImportChecks." + UUID().uuidString
     let preferences = UserDefaults(suiteName: suite)!
     defer { preferences.removePersistentDomain(forName: suite) }
     do {

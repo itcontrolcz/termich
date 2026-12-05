@@ -1,8 +1,13 @@
 name: Publish verified preview
 on:
   workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing version tag
+        required: true
+        default: v0.8.2
   push:
-    tags: ['v0.8.1']
+    tags: ['v*']
 permissions:
   contents: read
 jobs:
@@ -10,18 +15,30 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
+    env:
+      RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          ref: ${{ inputs.tag || github.ref_name }}
       - name: Verify the locally built package
-        working-directory: release-assets/v0.8.1
-        run: sha256sum --check SHA256SUMS.txt
+        run: |
+          [[ "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          cd "release-assets/$RELEASE_TAG"
+          sha256sum --check SHA256SUMS.txt
       - name: Create downloadable preview release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create v0.8.1 \
+          version="${RELEASE_TAG#v}"
+          gh release create "$RELEASE_TAG" \
             --verify-tag --prerelease \
-            --title 'Termich 0.8.1 — macOS Preview' \
-            --notes-file docs/releases/v0.8.1.md \
-            release-assets/v0.8.1/Termich-0.8.1-macOS-arm64.zip \
-            release-assets/v0.8.1/SHA256SUMS.txt
+            --title "Termich $version — macOS Preview" \
+            --notes-file "docs/releases/$RELEASE_TAG.md" \
+            "release-assets/$RELEASE_TAG/Termich-$version-macOS-arm64.zip" \
+            "release-assets/$RELEASE_TAG/SHA256SUMS.txt"
+      - name: Withdraw superseded preview
+        if: env.RELEASE_TAG == 'v0.8.2'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release edit v0.8.1 --draft

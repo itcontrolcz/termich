@@ -1,6 +1,6 @@
 # Termich – česky
 
-Termich je nativní terminál od **ITcontrol** pro více místních a SSH relací. Aktuální verze **0.8.1** funguje na macOS 13+; ověřené sestavení je pro Apple Silicon. Linux a Windows jsou zatím plán, nikoli hotové verze.
+Termich je nativní terminál od **ITcontrol** pro více místních a SSH relací. Aktuální verze **0.8.2** funguje na macOS 13+; ověřené sestavení je pro Apple Silicon. Linux a Windows jsou zatím plán, nikoli hotové verze.
 
 ## Co umí
 
@@ -26,7 +26,6 @@ Vývojář s Xcode nebo Command Line Tools spustí `./build.command`. Skript př
 
 Pro propojené posouvání zapněte řetízek alespoň ve dvou viditelných panelech. Běžné psaní se nepropojuje. Odlišné zalamování souborů může způsobit rozdílné zarovnání řádků.
 
-Původní identifikátor `local.greenterm.app` a složka `Application Support/GreenTerm` jsou zachované kvůli nastavení a historii. Starou spuštěnou verzi nejdřív ukončete.
 
 [Návod](USAGE.md) · [Sestavení](BUILD.md) · [Plán](ROADMAP.md) · [English](../README.md)
 

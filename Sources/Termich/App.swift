@@ -162,8 +162,8 @@ final class Store: ObservableObject {
         self.preferredShell = preferences.string(forKey: "defaultShell") ?? ""
         self.themeID = preferences.string(forKey: "themeID") ?? "homebrew"
         self.importedThemes = (preferences.data(forKey: "importedThemes").flatMap { try? JSONDecoder().decode([TerminalTheme].self, from: $0) } ?? []).filter { $0.ansi.count == 16 && $0.id.hasPrefix("imported-") }
-        // Preserve the original storage location so existing connections stay available.
-        let dir = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0].appendingPathComponent("GreenTerm")
+        // Store connection history in the application support directory.
+        let dir = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0].appendingPathComponent("Termich")
         historyURL = historyLocation ?? dir.appendingPathComponent("connections.json")
         if let data = try? Data(contentsOf: historyURL), let saved = try? JSONDecoder().decode([Connection].self, from: data) { history = saved }
         if startInitial { openDefaultShell() }
@@ -543,7 +543,7 @@ struct ContentView: View {
                 Button("Zavřít", role: .destructive) { if let s = store.pendingClose { store.close(s) } }
                 Button("Zrušit", role: .cancel) { store.pendingClose = nil }
             } message: { Text("Procesy v této relaci budou ukončeny.") }
-            .onReceive(NotificationCenter.default.publisher(for: Notification.Name("GreenTermStop"))) { _ in store.sessions.forEach { $0.stop() } }
+            .onReceive(NotificationCenter.default.publisher(for: Notification.Name("TermichStop"))) { _ in store.sessions.forEach { $0.stop() } }
             .onChange(of: store.activeID) { _ in store.focusTerminal() }
             .onChange(of: store.findShown) { shown in if shown { searchFocused = true } }
             .onChange(of: store.outputQuery) { query in if !query.isEmpty { store.findShown = true } }
@@ -561,7 +561,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let alert = NSAlert(); alert.messageText = tr("Ukončit Termich?"); alert.informativeText = tr("Otevřené terminálové relace budou ukončeny."); alert.addButton(withTitle: tr("Ukončit")); alert.addButton(withTitle: tr("Zrušit"))
         return alert.runModal() == .alertFirstButtonReturn ? .terminateNow : .terminateCancel
     }
-    func applicationWillTerminate(_ notification: Notification) { NotificationCenter.default.post(name: Notification.Name("GreenTermStop"), object: nil) }
+    func applicationWillTerminate(_ notification: Notification) { NotificationCenter.default.post(name: Notification.Name("TermichStop"), object: nil) }
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { true }
 }
 

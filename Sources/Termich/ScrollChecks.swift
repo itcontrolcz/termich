@@ -2,7 +2,7 @@ import Foundation
 import AppKit
 
 func checkLinkedScroll(in directory: URL, check: (Bool, String) -> Void) {
-    let suite = "GreenTermScrollChecks." + UUID().uuidString
+    let suite = "TermichScrollChecks." + UUID().uuidString
     let preferences = UserDefaults(suiteName: suite)!
     defer { preferences.removePersistentDomain(forName: suite) }
     let store = Store(historyLocation: directory.appendingPathComponent("scroll-history.json"), startInitial: false, preferences: preferences)
@@ -52,7 +52,7 @@ func checkEditorScroll(in directory: URL, check: (Bool, String) -> Void) {
         ("mc viewer", "/opt/homebrew/bin/mc", ["--nosubshell", "-v", file.path], "\u{1B}[21~")
     ]
     for (name, executable, args, quit) in viewers where FileManager.default.isExecutableFile(atPath: executable) {
-        let suite = "GreenTermEditorScroll." + UUID().uuidString
+        let suite = "TermichEditorScroll." + UUID().uuidString
         let preferences = UserDefaults(suiteName: suite)!
         let home = directory.appendingPathComponent(UUID().uuidString)
         try? FileManager.default.createDirectory(at: home, withIntermediateDirectories: true)

@@ -8,7 +8,7 @@ Priorities
 
 Current implementation
 SwiftUI/AppKit + a statically linked vendored SwiftTerm library. The delivered
-0.8.1 application runs on macOS only. Settings, rendering and PTY integration are
+0.8.2 application runs on macOS only. Settings, rendering and PTY integration are
 still macOS-specific. Linux and Windows are not implemented or tested here.
 
 Proposed cross-platform architecture (not implemented)
@@ -44,7 +44,7 @@ Session: default shell, working directory, startup behavior and exit behavior.
 Workspace: pane layout and keyboard navigation; saved layouts later.
 Advanced: scrollback bound, keyboard mappings, UTF-8 by default.
 Encoding belongs to terminal decoding/encoding; legacy CP1250/ISO-8859 encodings
-would be an explicit per-profile feature and are not implemented in 0.8.1.
+would be an explicit per-profile feature and are not implemented in 0.8.2.
 Do not add a generic plugin engine before the terminal core is stable.
 Useful later additions: connection profiles, SSH config viewer, SFTP integration,
 port-forward configuration and opt-in session logging with clear ownership.

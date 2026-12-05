@@ -3,7 +3,7 @@ import AppKit
 import SwiftUI
 
 func checkWorkspaceProfiles(in directory: URL, check: (Bool, String) -> Void) {
-    let suite = "GreenTermWorkspaceChecks." + UUID().uuidString
+    let suite = "TermichWorkspaceChecks." + UUID().uuidString
     let preferences = UserDefaults(suiteName: suite)!
     defer { preferences.removePersistentDomain(forName: suite) }
     let store = Store(historyLocation: directory.appendingPathComponent("workspace-history.json"), startInitial: false, preferences: preferences)

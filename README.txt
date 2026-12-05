@@ -1,4 +1,4 @@
-Termich 0.8.1
+Termich 0.8.2
 
 Native macOS terminal with a searchable left session list, 1–4 live panes,
 SSH suggestions from history and ~/.ssh/config, configurable shell, editable
@@ -66,7 +66,5 @@ build.command copies them into the standalone app before signing.
 Hover tooltips describe toolbar icons, pane links, session selection and profile
 font/color controls. Font, size and live preview are inside the profile editor.
 
-BRANDING AND COMPATIBILITY
+BRANDING
 App name: Termich. Approved icon source is in Assets, with AppIcon.icns in Resources.
-The original bundle ID local.greenterm.app and Application Support/GreenTerm
-storage path remain unchanged to preserve existing user data.

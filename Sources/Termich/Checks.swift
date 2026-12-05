@@ -22,7 +22,7 @@ func runChecks() -> Never {
         checkLocalization(in: dir, check: check)
         checkLinkedScroll(in: dir, check: check)
         checkEditorScroll(in: dir, check: check)
-        let suite = "GreenTermChecks." + UUID().uuidString
+        let suite = "TermichChecks." + UUID().uuidString
         let preferences = UserDefaults(suiteName: suite)!
         defer { preferences.removePersistentDomain(forName: suite) }
         let shellStore = Store(historyLocation: dir.appendingPathComponent("shell-history.json"), startInitial: false, preferences: preferences)
@@ -34,7 +34,7 @@ func runChecks() -> Never {
         check(shellStore.secondarySession?.connection.target == "/bin/sh", "New split pane uses selected shell")
         let reloaded = Store(historyLocation: dir.appendingPathComponent("shell-history.json"), preferences: preferences)
         check(reloaded.preferredShell == "/bin/sh" && reloaded.active?.connection.target == "/bin/sh", "Shell preference persists and applies at startup")
-        shellStore.preferredShell = "/nonexistent/greenterm-shell"
+        shellStore.preferredShell = "/nonexistent/termich-shell"
         check(shellStore.defaultShell == ShellCatalog.systemDefault, "Unavailable configured shell falls back safely")
         check(Set(ShellCatalog.choices.map(\.name)).isSuperset(of: ["csh", "sh", "bash", "zsh", "fish"]), "Settings catalog includes requested shells")
         try "Host prod staging\nHost * !disabled\nInclude *.conf\n".write(to: dir.appendingPathComponent("config"), atomically: true, encoding: .utf8)
@@ -131,14 +131,14 @@ func runChecks() -> Never {
         window.close()
     } catch { check(false, "Config fixture: \(error)") }
     let terminal = LocalProcessTerminalView(frame: NSRect(x: 0, y: 0, width: 800, height: 500))
-    terminal.startProcess(executable: "/bin/sh", args: ["-c", "printf '\\033[32mGREENTERM_PTY_OK\\033[0m\\n'; pwd; sleep 0.1"], currentDirectory: "/tmp")
+    terminal.startProcess(executable: "/bin/sh", args: ["-c", "printf '\\033[32mTERMICH_PTY_OK\\033[0m\\n'; pwd; sleep 0.1"], currentDirectory: "/tmp")
     let deadline = Date().addingTimeInterval(5)
     var text = ""
     repeat {
         RunLoop.current.run(until: Date().addingTimeInterval(0.05))
         text = String(decoding: terminal.getTerminal().getBufferAsData(), as: UTF8.self)
-    } while !text.contains("GREENTERM_PTY_OK") && Date() < deadline
-    check(text.contains("GREENTERM_PTY_OK"), "Actual shell PTY output")
+    } while !text.contains("TERMICH_PTY_OK") && Date() < deadline
+    check(text.contains("TERMICH_PTY_OK"), "Actual shell PTY output")
     check(!text.contains("\u{1B}[32m"), "ANSI escape interpretation")
     check(text.contains("/tmp"), "Initial working directory")
     fflush(stdout)

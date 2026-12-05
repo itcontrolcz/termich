@@ -20,7 +20,7 @@ func checkFish(in directory: URL, check: (Bool, String) -> Void) {
     do {
         try FileManager.default.createDirectory(at: data, withIntermediateDirectories: true)
         let history = (1...40).map { "- cmd: echo FISH_HISTORY_\($0)\n  when: \(1700000000 + $0)\n" }.joined()
-        try history.write(to: data.appendingPathComponent("GreenTermRegression_history"), atomically: true, encoding: .utf8)
+        try history.write(to: data.appendingPathComponent("TermichRegression_history"), atomically: true, encoding: .utf8)
     } catch { check(false, "Fish fixture creation"); return }
     var env = ProcessInfo.processInfo.environment
     for key in ["COLUMNS", "LINES"] { env.removeValue(forKey: key) }
@@ -28,7 +28,7 @@ func checkFish(in directory: URL, check: (Bool, String) -> Void) {
     env["XDG_CONFIG_HOME"] = home.appendingPathComponent("config").path
     env["XDG_DATA_HOME"] = home.appendingPathComponent("data").path
     env["XDG_CACHE_HOME"] = home.appendingPathComponent("cache").path
-    env["fish_history"] = "GreenTermRegression"
+    env["fish_history"] = "TermichRegression"
     env["TERM"] = "xterm-256color"
     env["LC_ALL"] = "en_US.UTF-8"
     let view = FishTestTerminal(frame: NSRect(x: 0, y: 0, width: 900, height: 500))

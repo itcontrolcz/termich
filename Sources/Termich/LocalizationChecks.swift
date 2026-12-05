@@ -22,7 +22,7 @@ func checkLocalization(in directory: URL, check: (Bool, String) -> Void) {
         let english = Bundle(url: root.appendingPathComponent("en.lproj"))!
         let czech = Bundle(url: root.appendingPathComponent("cs.lproj"))!
         check(english.localizedString(forKey: "Nastavení", value: nil, table: nil) == "Settings" && czech.localizedString(forKey: "Nastavení", value: nil, table: nil) == "Nastavení", "Both bundled localization tables resolve correctly")
-        let suite = "GreenTermLanguageChecks." + UUID().uuidString
+        let suite = "TermichLanguageChecks." + UUID().uuidString
         let preferences = UserDefaults(suiteName: suite)!
         defer { preferences.removePersistentDomain(forName: suite) }
         let store = Store(historyLocation: directory.appendingPathComponent("language-history.json"), startInitial: false, preferences: preferences)
