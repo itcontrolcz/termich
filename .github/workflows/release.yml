@@ -1,5 +1,6 @@
 name: Publish verified preview
 on:
+  workflow_dispatch:
   push:
     tags: ['v0.8.1']
 permissions:
@@ -18,7 +19,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$GITHUB_REF_NAME" \
+          gh release create v0.8.1 \
             --verify-tag --prerelease \
             --title 'Termich 0.8.1 — macOS Preview' \
             --notes-file docs/releases/v0.8.1.md \
