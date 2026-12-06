@@ -32,7 +32,6 @@ enum ShellCatalog {
 struct ShellSettings: View {
     @ObservedObject var store: Store
     @Environment(\.dismiss) private var dismiss
-    @AppStorage("highlightDirectories") private var highlightDirectories = true
     @State private var importError: String?
     @State private var showEditor = false
     var body: some View {
@@ -112,14 +111,7 @@ struct ShellSettings: View {
                 }.frame(width: 175, height: 230)
                 ThemePreview(theme: store.theme)
             }
-            Toggle("Automaticky zvýrazňovat složky v podrobném výpisu", isOn: $highlightDirectories)
-                .font(.caption)
-                .onChange(of: highlightDirectories) { enabled in
-                    for session in store.sessions {
-                        session.terminal.highlightDirectories = enabled
-                        session.terminal.needsDisplay = true
-                    }
-                }
+            Text("Automatické zvýrazňování a jeho barvy upravíte v editoru profilu.").font(.caption).foregroundStyle(.secondary)
             HStack {
                 Button("Upravit profil…") { showEditor = true }.help("Upravit název, písmo a barvy vybraného profilu.")
                 Button("Importovat .itermcolors…") { chooseTheme() }.help("Načíst barevné téma iTerm2 ze souboru.")

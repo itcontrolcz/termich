@@ -426,10 +426,24 @@ extension TerminalView {
         }
         res.append (NSAttributedString(string: str, attributes: getAttributes(attr, withUrl: hasUrl)))
         #if os(macOS)
-        if !terminal.isCurrentBufferAlternate,
-           (0..<cols).allSatisfy({ line[$0].attribute.fg == .defaultColor }),
-           let range = plainDirectoryNameRange?(res.string), NSMaxRange(range) <= res.length {
-            res.addAttribute(.foregroundColor, value: mapColor(color: .ansi256(code: 4), isFg: true, isBold: false), range: range)
+        if !terminal.isCurrentBufferAlternate, let outputHighlights {
+            var protected = IndexSet()
+            var offset = prefix.utf16.count
+            for col in 0..<cols {
+                let cell = line[col]
+                let length = cell.code == 0 ? 1 : String(cell.getCharacter()).utf16.count
+                if cell.attribute.fg != .defaultColor || cell.attribute.bg != .defaultColor || cell.attribute.style != .none || cell.hasPayload {
+                    protected.insert(integersIn: offset..<(offset + length))
+                }
+                offset += length
+            }
+            for (range, color) in outputHighlights(res.string) where range.location != NSNotFound && range.length > 0 && NSMaxRange(range) <= res.length {
+                var free = IndexSet(integersIn: range.location..<NSMaxRange(range))
+                free.subtract(protected)
+                for run in free.rangeView {
+                    res.addAttribute(.foregroundColor, value: color, range: NSRange(location: run.lowerBound, length: run.count))
+                }
+            }
         }
         #endif
         updateSelectionAttributesIfNeeded(attributedLine: res, row: row, cols: cols)

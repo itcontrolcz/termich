@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.10.0
+
+- Added local automatic output highlighting for statuses, network addresses, paths, URLs and timestamps.
+- Expanded long-listing highlighting to file types, permissions, owner/group, sizes and dates.
+- Added per-profile groups, colors and custom words/phrases with a real terminal preview.
+- Added a highlighter toolbar button and Command-Shift-H to pause highlighting.
+- Preserved application-provided colors and excluded alternate-screen applications.
+
+
 ## 0.9.1
 
 - Fixed Option keyboard layout input, including Czech @.

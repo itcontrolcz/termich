@@ -95,7 +95,8 @@ open class TerminalView: NSView, NSTextInputClient, NSUserInterfaceValidations, 
     var caretView: CaretView!
     public var terminal: Terminal!
 
-    public var plainDirectoryNameRange: ((String) -> NSRange?)?
+    /// Display-only highlights in UTF-16 ranges. Original SGR attributes remain authoritative.
+    public var outputHighlights: ((String) -> [(NSRange, NSColor)])?
     var selection: SelectionService!
     private var scroller: NSScroller!
     

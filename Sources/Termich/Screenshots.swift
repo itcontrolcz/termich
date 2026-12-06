@@ -34,8 +34,10 @@ func exportScreenshots(to path: String) -> Never {
             context.setTextDrawingMode(.fill)
             context.setAlpha(1)
             context.setBlendMode(.normal)
-            for session in store.visibleSessions where session.terminal.window === window {
-                let terminal = session.terminal
+            func terminals(in view: NSView) -> [TerminalSurface] {
+                (view as? TerminalSurface).map { [$0] } ?? view.subviews.flatMap { terminals(in: $0) }
+            }
+            for terminal in terminals(in: host) {
                 let rect = terminal.convert(terminal.bounds, to: host)
                 context.saveGState()
                 context.translateBy(x: rect.minX, y: host.bounds.height - rect.maxY)
@@ -79,6 +81,9 @@ func exportScreenshots(to path: String) -> Never {
             }
         }.padding(24).frame(width: 1100, height: 1040).background(themeColor(0x15181D)).preferredColorScheme(.dark)
         try capture(gallery, name: "themes.png", width: 1100, height: 1040)
+        let highlighting = HighlightProfileEditor(theme: .constant(ThemeCatalog.all[0]))
+            .padding(24).frame(width: 710, height: 700).background(Color(nsColor: .windowBackgroundColor)).preferredColorScheme(.dark)
+        try capture(highlighting, name: "highlighting-settings.png", width: 710, height: 700)
         store.promptStyle = "git"
         try capture(PromptSettings(store: store).foregroundStyle(Color.primary).background(Color(nsColor: .windowBackgroundColor)).preferredColorScheme(.dark), name: "prompt-settings.png", width: 710, height: 410)
         preferences.removePersistentDomain(forName: suite)

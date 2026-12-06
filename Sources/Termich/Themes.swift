@@ -16,6 +16,7 @@ struct TerminalTheme: Identifiable, Equatable, Codable {
     var sidebar: UInt32
     var selection: UInt32
     var ansi: [UInt32]
+    var highlighting: HighlightSettings? = nil
     var light = false
     var cursor: UInt32? = nil
     var fontName: String? = nil
@@ -68,21 +69,11 @@ struct ThemePreview: View {
                 Text("NÁHLED").font(.system(size: 9, weight: .medium)).tracking(1)
             }.foregroundStyle(theme.accentColor).padding(12).background(theme.sidebarColor)
             VStack(alignment: .leading, spacing: 7) {
-                (Text("me@mac ~ ❯ ").foregroundColor(theme.accentColor) + Text("ls -la").foregroundColor(theme.foregroundColor))
-                HStack(spacing: 20) {
-                    Text("Documents/").foregroundStyle(themeColor(theme.ansi[4]))
-                    Text("Projects/").foregroundStyle(themeColor(theme.ansi[4]))
-                    Text("start.sh*").foregroundStyle(themeColor(theme.ansi[2]))
-                }
-                Text("# Připraveno k práci").foregroundStyle(theme.foregroundColor.opacity(0.55))
-                HStack(spacing: 0) {
-                    Text("me@mac ~ ❯ ").foregroundStyle(theme.accentColor)
-                    Rectangle().fill(theme.accentColor).frame(width: 8, height: 15)
-                }
+                HighlightPreview(theme: theme, compact: true).frame(height: 62)
                 HStack(spacing: 3) {
                     ForEach(0..<16, id: \.self) { i in RoundedRectangle(cornerRadius: 2).fill(themeColor(theme.ansi[i])).frame(height: 13) }
                 }.padding(.top, 8)
-                Text("Termich umí zvýraznit složky v podrobném výpisu i bez barev ze serveru. Barvy poslané aplikací mají přednost.")
+                Text("Náhled používá skutečné zvýrazňování terminálu. Skupiny, barvy a vlastní pravidla upravíte v editoru profilu.")
                     .font(.system(size: 11)).foregroundStyle(theme.foregroundColor.opacity(0.75)).fixedSize(horizontal: false, vertical: true)
             }.font(.custom(TerminalFonts.resolve(theme.fontName ?? "", 12).fontName, size: 12)).padding(16).frame(maxWidth: .infinity, alignment: .leading)
         }.background(theme.backgroundColor).clipShape(RoundedRectangle(cornerRadius: 8))

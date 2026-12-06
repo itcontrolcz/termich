@@ -25,7 +25,7 @@ extension Store {
         let profile = TerminalTheme(id: isCustom ? draft.id : "imported-" + UUID().uuidString,
             name: draft.name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? tr("Vlastní profil") : draft.name,
             background: draft.background, foreground: draft.foreground, accent: draft.accent, sidebar: draft.sidebar,
-            selection: draft.selection, ansi: draft.ansi, light: draft.light, cursor: draft.cursor,
+            selection: draft.selection, ansi: draft.ansi, highlighting: draft.highlighting, light: draft.light, cursor: draft.cursor,
             fontName: draft.fontName ?? fontName, fontSize: draft.fontSize ?? fontSize)
         var updated = importedThemes.filter { $0.id != profile.id }
         updated.append(profile)
@@ -97,6 +97,7 @@ struct ProfileEditor: View {
                             ColorPicker("\(i)", selection: Binding(get: { themeColor(draft.ansi[i]) }, set: { draft.ansi[i] = hex($0) }), supportsOpacity: false).help(String(format: tr("ANSI barva %d pro barevný výstup programů."), i))
                         }
                     }
+                    HighlightProfileEditor(theme: $draft)
                     ThemePreview(theme: draft)
                     if let error { Text(error).foregroundStyle(.red) }
                 }.padding(4)

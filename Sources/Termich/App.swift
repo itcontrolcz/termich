@@ -15,7 +15,16 @@ final class TerminalSurface: LocalProcessTerminalView {
     var onFocus: (() -> Void)?
     var onScrollRequest: ((ScrollRequest) -> Void)?
     var inputSink: ((ArraySlice<UInt8>) -> Void)?
-    var highlightDirectories = UserDefaults.standard.object(forKey: "highlightDirectories") as? Bool ?? true
+    var highlightingPaused = false
+    private var highlighter: OutputHighlighter?
+    func configureHighlighting(_ theme: TerminalTheme) {
+        if let highlighter { highlighter.configure(theme) } else { highlighter = OutputHighlighter(theme: theme) }
+        outputHighlights = { [weak self] text in
+            guard let self, !self.highlightingPaused else { return [] }
+            return self.highlighter?.spans(in: text).map { ($0.range, themeNSColor($0.color)) } ?? []
+        }
+        needsDisplay = true
+    }
     private var wheelRemainder: CGFloat = 0
     override func send(source: SwiftTerm.TerminalView, data: ArraySlice<UInt8>) {
         if let inputSink { inputSink(data) } else { super.send(source: source, data: data) }
@@ -115,14 +124,13 @@ final class Session: NSObject, ObservableObject, Identifiable, LocalProcessTermi
         applyTheme(theme)
         terminal.processDelegate = self
         terminal.optionAsMetaKey = false
-        terminal.plainDirectoryNameRange = { [weak terminal] text in
-            guard terminal?.highlightDirectories == true else { return nil }
-            return DirectoryHighlight.nameRange(in: text)
-        }
+
     }
     func applyTheme(_ theme: TerminalTheme) {
+        terminal.configureHighlighting(theme)
         terminal.installColors(theme.palette)
         terminal.nativeBackgroundColor = themeNSColor(theme.background)
+        terminal.layer?.backgroundColor = themeNSColor(theme.background).cgColor
         terminal.nativeForegroundColor = themeNSColor(theme.foreground)
         terminal.caretColor = themeNSColor(theme.cursor ?? theme.accent)
         terminal.selectedTextBackgroundColor = themeNSColor(theme.selection)
@@ -172,6 +180,9 @@ final class Store: ObservableObject {
     var visibleSessions: [Session] { visibleIDs.compactMap { id in sessions.first { $0.id == id } } }
     @Published var showNew = false
     @Published var showSettings = false
+    @Published var highlightingPaused = false {
+        didSet { sessions.forEach { $0.terminal.highlightingPaused = highlightingPaused; $0.terminal.needsDisplay = true } }
+    }
     @Published var languageChoice: String {
         didSet {
             preferences.set(languageChoice, forKey: "appLanguage")
@@ -274,6 +285,7 @@ final class Store: ObservableObject {
     func open(_ c: Connection) {
         let s = Session(c, theme: theme)
         s.promptStyle = promptStyle
+        s.terminal.highlightingPaused = highlightingPaused
         s.terminal.font = TerminalFonts.resolve(theme.fontName ?? fontName, theme.fontSize ?? fontSize)
         s.onTermination = { [weak self, weak s] in
             guard let self, let s else { return }
@@ -527,6 +539,9 @@ struct ContentView: View {
                     }
                 Text("TERMICH").font(.system(size: 11, weight: .bold, design: .monospaced)).tracking(3)
                 Spacer()
+                Button { store.highlightingPaused.toggle() } label: {
+                    Image(systemName: "highlighter").opacity(store.highlightingPaused ? 0.4 : 1)
+                }.help("Pozastavit nebo obnovit automatické zvýrazňování (⌘⇧H).")
                 LinkedScrollMenu(store: store)
                 Menu {
                     ForEach(1...4, id: \.self) { count in
@@ -637,6 +652,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                     Button("Nové spojení") { store.showNew = true }.keyboardShortcut("t", modifiers: .command)
                 }
                 CommandGroup(after: .toolbar) {
+                    Toggle("Pozastavit automatické zvýrazňování", isOn: $store.highlightingPaused)
+                        .keyboardShortcut("h", modifiers: [.command, .shift])
+
                     ForEach(1...4, id: \.self) { count in
                         Button(paneLabel(count)) { store.setPaneCount(count) }
                     }

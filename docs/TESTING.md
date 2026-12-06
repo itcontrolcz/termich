@@ -15,3 +15,7 @@ Prompt integration checks cover real zsh startup order, preserved aliases/histor
 ## Keyboard, clipboard and directory rendering
 
 The self-test exercises Option and Option-Control Unicode input, Control-C, Command-C with a real selection, Unicode paste and bracketed paste. It restores the original pasteboard contents afterward. Directory tests cover BSD/GNU metadata, spaces and Unicode names, ambiguous text, the ANSI palette index, and native bitmap rendering with highlighting enabled and disabled. Highlighting changes display attributes only.
+
+## Automatic output highlighting
+
+The self-test covers status word boundaries, strict IPv4/IPv6 validation, MAC address formats, URLs, paths, timestamps, BSD/GNU listings and Unicode filename ranges. It verifies custom-phrase priority, profile switches and persistence, compatibility with earlier profiles and bounded cache eviction. Native bitmap checks exercise display colors, quick pause, mixed ANSI/plain output, application foreground/background priority, alternate-screen exclusion and unchanged copy text. Repeated rendering must reuse cached analysis.

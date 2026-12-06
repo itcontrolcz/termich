@@ -1,7 +1,28 @@
-Termich 0.9.1 — macOS Apple Silicon
+Termich 0.10.0 — macOS Apple Silicon
 Verified 2026-12-06
-117 functional checks passed.
+134 functional checks passed.
 
+PASS Highlights status groups across case and log formats
+PASS Status rules respect word boundaries
+PASS Validates IPv4 and IPv6 and recognizes MAC formats without coloring clock times as addresses
+PASS Recognizes timestamps, URLs and paths with stable priority
+PASS Long listings distinguish directories, executables, regular files and symlinks with Unicode and spaces
+PASS Long listings distinguish permissions, owner, group, size and date
+PASS Does not invent file types for ambiguous plain names
+PASS Custom phrases take priority and preserve UTF-16 ranges after emoji
+PASS Group switches disable only the selected category
+PASS Profile master switch disables all highlighting
+PASS Repeated rendering reuses cached line analysis
+PASS Highlight cache evicts old lines and oversized input is bounded
+PASS Native renderer highlights plain text and quick pause restores original appearance
+PASS Explicit program colors and backgrounds win while plain spans on mixed-color lines still highlight
+PASS Alternate screen editors are excluded from highlighting
+PASS Highlighting preserves original text, copy selection and terminal attributes
+PASS Actual preview refits the terminal grid after native layout and retains full sample lines
+PASS Preview background follows the profile and light-theme file names remain legible
+PASS Profile persists group switches, colors and custom phrases
+PASS Earlier and imported color profiles inherit automatic highlighting without losing compatibility
+PASS New sessions inherit the current quick-pause state
 PASS Option character uses macOS keyboard layout
 PASS Czech layout Option-Control character reaches terminal unchanged
 PASS Control-C remains terminal interrupt
@@ -37,10 +58,6 @@ PASS Actual fish history pager renders
 PASS Fish pager does not overwrite previous output
 PASS Actual fish dismisses history pager cleanly
 PASS ANSI blue directories retain palette index while plain output retains default text color
-PASS Client directory highlighting recognizes BSD and GNU long listings including Unicode names
-PASS Client directory highlighting leaves files, prompts and ambiguous output untouched
-PASS Native renderer highlights plain SSH-style directory names and honors disabling
-PASS Client highlighting never rewrites terminal contents or application attributes
 PASS All themes apply complete ANSI palettes and foreground/background
 PASS Theme changes preserve terminal content and cursor
 PASS Theme choice persists
@@ -120,4 +137,5 @@ PASS Actual shell PTY output
 PASS ANSI escape interpretation
 PASS Initial working directory
 
-Ad-hoc signature and ZIP integrity verified.
+Packaged English/Czech localization, ad-hoc signature and ZIP integrity verified.
+Native settings and theme screenshots visually reviewed.
