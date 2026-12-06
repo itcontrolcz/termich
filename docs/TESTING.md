@@ -11,3 +11,7 @@ The optional real upstream color fixture is `work/Dracula.itermcolors` from the 
 The prior 0.8.0 baseline passed 85 functional checks plus packaged Czech/English/fallback checks. The 0.8.2 branding build is rechecked separately; the current local report is [VERIFICATION.txt](../VERIFICATION.txt). Reports are evidence of the tested environment, not claims about Windows/Linux or all shell plugins.
 
 Prompt integration checks cover real zsh startup order, preserved aliases/history/custom ZDOTDIR, untouched user zshrc, safe Git branch expansion, status colors in an actual PTY, preference persistence, unchanged SSH/other shells, and optional official Oh My Zsh themes.
+
+## Keyboard, clipboard and directory rendering
+
+The self-test exercises Option and Option-Control Unicode input, Control-C, Command-C with a real selection, Unicode paste and bracketed paste. It restores the original pasteboard contents afterward. Directory tests cover BSD/GNU metadata, spaces and Unicode names, ambiguous text, the ANSI palette index, and native bitmap rendering with highlighting enabled and disabled. Highlighting changes display attributes only.

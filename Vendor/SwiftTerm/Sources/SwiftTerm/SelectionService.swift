@@ -533,9 +533,9 @@ class SelectionService: CustomDebugStringConvertible {
             end
         }
         let max = if Position.compare(start, end) == .after {
-            end
-        } else {
             start
+        } else {
+            end
         }
         let r = terminal.getText(start: min, end: max)
         return r

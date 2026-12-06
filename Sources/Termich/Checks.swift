@@ -14,6 +14,7 @@ func runChecks() -> Never {
     do {
         try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: dir) }
+        checkKeyboard(check: check)
         checkNewConnectionDoubleAction(in: dir, check: check)
         checkPrompts(in: dir, check: check)
         checkTerminalProtocols(check: check)

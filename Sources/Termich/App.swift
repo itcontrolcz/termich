@@ -15,6 +15,7 @@ final class TerminalSurface: LocalProcessTerminalView {
     var onFocus: (() -> Void)?
     var onScrollRequest: ((ScrollRequest) -> Void)?
     var inputSink: ((ArraySlice<UInt8>) -> Void)?
+    var highlightDirectories = UserDefaults.standard.object(forKey: "highlightDirectories") as? Bool ?? true
     private var wheelRemainder: CGFloat = 0
     override func send(source: SwiftTerm.TerminalView, data: ArraySlice<UInt8>) {
         if let inputSink { inputSink(data) } else { super.send(source: source, data: data) }
@@ -40,7 +41,50 @@ final class TerminalSurface: LocalProcessTerminalView {
         let request = ScrollRequest(amount: amount, fromWheel: true, x: x, y: y)
         if let onScrollRequest { onScrollRequest(request) } else { performScroll(request) }
     }
+    private func clipboardShortcut(_ event: NSEvent) -> Bool {
+        guard event.modifierFlags.intersection([.command, .control, .option, .shift]) == .command else { return false }
+        switch event.charactersIgnoringModifiers?.lowercased() {
+        case "c": copy(self)
+        case "v": paste(self)
+        case "a": selectAll(self)
+        default: return false
+        }
+        return true
+    }
+    override func performKeyEquivalent(with event: NSEvent) -> Bool {
+        if window?.firstResponder === self, clipboardShortcut(event) { return true }
+        return super.performKeyEquivalent(with: event)
+    }
+    override func copy(_ sender: Any) {
+        guard let text = getSelection(), !text.isEmpty else { return }
+        NSPasteboard.general.clearContents()
+        NSPasteboard.general.setString(text, forType: .string)
+    }
+    override func paste(_ sender: Any) {
+        guard let text = NSPasteboard.general.string(forType: .string) else { return }
+        send(txt: getTerminal().bracketedPasteMode ? "\u{1b}[200~" + text + "\u{1b}[201~" : text)
+    }
+    override func menu(for event: NSEvent) -> NSMenu? {
+        onFocus?()
+        window?.makeFirstResponder(self)
+        let menu = NSMenu()
+        for (title, action) in [(tr("Kopírovat"), #selector(copy(_:))), (tr("Vložit"), #selector(paste(_:))), (tr("Vybrat vše"), #selector(selectAll(_:)))] {
+            let item = menu.addItem(withTitle: title, action: action, keyEquivalent: "")
+            item.target = self
+        }
+        return menu
+    }
     override func keyDown(with event: NSEvent) {
+        if clipboardShortcut(event) { return }
+        if event.modifierFlags.contains(.command) { return }
+        optionAsMetaKey = false
+        // Printable characters produced by the keyboard layout take precedence
+        // over Control translation for combinations such as Czech Option+Control.
+        if event.modifierFlags.contains([.option, .control]), let text = event.characters,
+           !text.isEmpty, text.unicodeScalars.allSatisfy({ $0.value >= 32 && $0.value < 0xF700 }) {
+            send(txt: text)
+            return
+        }
         if (event.keyCode == 116 || event.keyCode == 121) && event.modifierFlags.intersection([.command, .control, .option, .shift]).isEmpty {
             let request = ScrollRequest(amount: event.keyCode == 116 ? -1 : 1, page: true)
             if let onScrollRequest { onScrollRequest(request) } else { performScroll(request) }
@@ -70,6 +114,11 @@ final class Session: NSObject, ObservableObject, Identifiable, LocalProcessTermi
         terminal.font = .monospacedSystemFont(ofSize: 14, weight: .regular)
         applyTheme(theme)
         terminal.processDelegate = self
+        terminal.optionAsMetaKey = false
+        terminal.plainDirectoryNameRange = { [weak terminal] text in
+            guard terminal?.highlightDirectories == true else { return nil }
+            return DirectoryHighlight.nameRange(in: text)
+        }
     }
     func applyTheme(_ theme: TerminalTheme) {
         terminal.installColors(theme.palette)

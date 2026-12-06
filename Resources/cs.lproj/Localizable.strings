@@ -157,3 +157,10 @@
 "Nastavit zsh pro nové místní terminály." = "Nastavit zsh pro nové místní terminály.";
 
 "Témata Oh My Zsh ↗" = "Témata Oh My Zsh ↗";
+
+"Kopírovat" = "Kopírovat";
+"Vložit" = "Vložit";
+"Vybrat vše" = "Vybrat vše";
+
+"Termich umí zvýraznit složky v podrobném výpisu i bez barev ze serveru. Barvy poslané aplikací mají přednost." = "Termich umí zvýraznit složky v podrobném výpisu i bez barev ze serveru. Barvy poslané aplikací mají přednost.";
+"Automaticky zvýrazňovat složky v podrobném výpisu" = "Automaticky zvýrazňovat složky v podrobném výpisu";

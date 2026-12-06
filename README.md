@@ -4,7 +4,7 @@
 
 A fast, native terminal by **ITcontrol**, built for working with several local and SSH sessions side by side.
 
-**Current version: 0.9.0 · macOS 13+ · Apple Silicon build verified.** Windows and Linux are planned, not implemented. End users do not need Node.js, Java, Python, Homebrew, or Rust to run the macOS app.
+**Current version: 0.9.1 · macOS 13+ · Apple Silicon build verified.** Windows and Linux are planned, not implemented. End users do not need Node.js, Java, Python, Homebrew, or Rust to run the macOS app.
 
 [Česky](docs/README.cs.md) · [User guide](docs/USAGE.md) · [Build](docs/BUILD.md) · [Architecture](docs/ARCHITECTURE.md) · [Roadmap](docs/ROADMAP.md)
 
@@ -40,7 +40,7 @@ Typed commands are **never broadcast**. This links navigation, not file contents
 
 ## Download
 
-[Download Termich 0.9.0 for macOS Apple Silicon](https://github.com/itcontrolcz/termich/releases/tag/v0.9.0) — a ready-to-run app ZIP; no development tools required. This is a preview release, ad-hoc signed and not Apple-notarized. Requires macOS 13 or later. Intel, Linux and Windows binaries are not available yet.
+[Download Termich 0.9.1 for macOS Apple Silicon](https://github.com/itcontrolcz/termich/releases/tag/v0.9.1) — a ready-to-run app ZIP; no development tools required. This is a preview release, ad-hoc signed and not Apple-notarized. Requires macOS 13 or later. Intel, Linux and Windows binaries are not available yet.
 
 ## Screenshots
 
@@ -62,7 +62,7 @@ For developers on macOS, with Xcode or Swift 5.9+ Command Line Tools installed:
 ./build.command
 ```
 
-This creates a standalone `Termich-0.9.0.app` and ZIP next to the repository directory. The script uses the vendored SwiftTerm source and requires no package downloads. The local build has an ad-hoc signature; public distribution still needs Apple signing/notarization.
+This creates a standalone `Termich-0.9.1.app` and ZIP next to the repository directory. The script uses the vendored SwiftTerm source and requires no package downloads. The local build has an ad-hoc signature; public distribution still needs Apple signing/notarization.
 
 For end users, extract the app ZIP and move the application to Applications. Optional shells such as fish must already be installed if selected. The default shell uses the existing system shell.
 
@@ -86,3 +86,7 @@ Linked scrolling mirrors navigation, not file contents. Different wrapping, edit
 This is an early development version. Review the [known limitations](docs/ROADMAP.md) before relying on unverified workflows. A license for Termich's own code has not been selected yet; choose one before opening the repository publicly. SwiftTerm retains its MIT license. See [third-party notices](docs/THIRD_PARTY.md).
 
 [Verification](docs/TESTING.md) · [Security notes](docs/SECURITY.md) · [Contributing](CONTRIBUTING.md) · [Changelog](CHANGELOG.md)
+
+### Directory highlighting
+
+Termich can color directory names blue in recognizable BSD/GNU long listings, even when an SSH server sends plain text. This runs locally and needs no server configuration. Enable or disable it in **Settings → Profiles**. Application-provided ANSI colors take priority; full-screen applications are excluded. Plain lists containing only names cannot be classified reliably.

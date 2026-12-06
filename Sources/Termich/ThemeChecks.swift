@@ -4,6 +4,47 @@ import SwiftUI
 import SwiftTerm
 
 func checkThemes(in directory: URL, check: (Bool, String) -> Void) {
+    let sample = Session(Connection(kind: "shell", target: "/bin/sh"))
+    sample.terminal.feed(text: "\u{1b}[34mDocuments/\u{1b}[0m plain")
+    check(sample.terminal.getTerminal().getCharData(col: 0, row: 0)?.attribute.fg == .ansi256(code: 4)
+          && sample.terminal.getTerminal().getCharData(col: 12, row: 0)?.attribute.fg == .defaultColor,
+          "ANSI blue directories retain palette index while plain output retains default text color")
+    let listings = [
+        "drwxr-xr-x  3 root wheel 512 Dec  6 12:35 .config",
+        "drwxr-xr-x@ 2 me staff 64 Mar 20 2026 Moje složky",
+        "drwxr-xr-x 2 me me 4096 2026-12-06 12:35 Projects",
+        "drwxr-xr-x 2 me me 4096 2026-12-06 12:35:10 +0100 Projects"
+    ]
+    let names = [".config", "Moje složky", "Projects", "Projects"]
+    check(zip(listings, names).allSatisfy { text, name in
+        guard let range = DirectoryHighlight.nameRange(in: text) else { return false }
+        return (text as NSString).substring(with: range) == name
+    }, "Client directory highlighting recognizes BSD and GNU long listings including Unicode names")
+    check(["-rw-r--r-- 1 root wheel 42 Dec 6 12:35 file", "Documents Projects", "root@host:~ # ls", "drwxr-xr-x incomplete"].allSatisfy { DirectoryHighlight.nameRange(in: $0) == nil }, "Client directory highlighting leaves files, prompts and ambiguous output untouched")
+    let rendered = Session(Connection(kind: "shell", target: "/bin/sh"))
+    rendered.terminal.feed(text: listings[0])
+    func bluePixels(_ enabled: Bool) -> Int {
+        let view = rendered.terminal
+        view.highlightDirectories = enabled
+        guard let bitmap = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: 900, pixelsHigh: 650, bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true, isPlanar: false, colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0) else { return 0 }
+        NSGraphicsContext.saveGraphicsState()
+        NSGraphicsContext.current = NSGraphicsContext(bitmapImageRep: bitmap)
+        NSGraphicsContext.current?.cgContext.textMatrix = .identity
+        view.draw(view.bounds)
+        NSGraphicsContext.restoreGraphicsState()
+        guard let data = bitmap.bitmapData else { return 0 }
+        var count = 0
+        for y in 0..<bitmap.pixelsHigh {
+            for x in 0..<bitmap.pixelsWide {
+                let offset = y * bitmap.bytesPerRow + x * 4
+                if data[offset + 2] > 170 && Int(data[offset + 2]) > Int(data[offset]) + 50 && Int(data[offset + 2]) > Int(data[offset + 1]) + 30 { count += 1 }
+            }
+        }
+        return count
+    }
+    check(bluePixels(true) > 5 && bluePixels(false) == 0, "Native renderer highlights plain SSH-style directory names and honors disabling")
+    check(rendered.terminal.getTerminal().getCharData(col: 0, row: 0)?.attribute.fg == .defaultColor,
+          "Client highlighting never rewrites terminal contents or application attributes")
     let suite = "TermichThemeChecks." + UUID().uuidString
     let preferences = UserDefaults(suiteName: suite)!
     defer { preferences.removePersistentDomain(forName: suite) }

@@ -1,7 +1,13 @@
-Termich 0.9.0 — macOS Apple Silicon
+Termich 0.9.1 — macOS Apple Silicon
 Verified 2026-12-06
-106 functional checks passed.
+117 functional checks passed.
 
+PASS Option character uses macOS keyboard layout
+PASS Czech layout Option-Control character reaches terminal unchanged
+PASS Control-C remains terminal interrupt
+PASS Command-C copies Unicode selection without clearing it or sending input
+PASS Command-V sends Unicode clipboard text
+PASS Paste respects shell bracketed paste mode
 PASS New connection list installs a native double-click action
 PASS Selecting a connection does not open it
 PASS Native double-click action opens the selected connection and dismisses picker
@@ -30,6 +36,11 @@ PASS Fish keyboard negotiation preserves prompt cursor
 PASS Actual fish history pager renders
 PASS Fish pager does not overwrite previous output
 PASS Actual fish dismisses history pager cleanly
+PASS ANSI blue directories retain palette index while plain output retains default text color
+PASS Client directory highlighting recognizes BSD and GNU long listings including Unicode names
+PASS Client directory highlighting leaves files, prompts and ambiguous output untouched
+PASS Native renderer highlights plain SSH-style directory names and honors disabling
+PASS Client highlighting never rewrites terminal contents or application attributes
 PASS All themes apply complete ANSI palettes and foreground/background
 PASS Theme changes preserve terminal content and cursor
 PASS Theme choice persists
@@ -109,7 +120,4 @@ PASS Actual shell PTY output
 PASS ANSI escape interpretation
 PASS Initial working directory
 
-PASS packaged language en: ["en", "en"], Settings
-PASS packaged language cs: ["cs", "cs"], Nastavení
-
-Native prompt settings screenshot reviewed. Shell integration tests use isolated HOME and ZDOTDIR. Official Oh My Zsh fixtures: robbyrussell, agnoster, and override of an existing configured theme. Ad-hoc signature and ZIP integrity verified.
+Ad-hoc signature and ZIP integrity verified.

@@ -95,6 +95,7 @@ open class TerminalView: NSView, NSTextInputClient, NSUserInterfaceValidations, 
     var caretView: CaretView!
     public var terminal: Terminal!
 
+    public var plainDirectoryNameRange: ((String) -> NSRange?)?
     var selection: SelectionService!
     private var scroller: NSScroller!
     

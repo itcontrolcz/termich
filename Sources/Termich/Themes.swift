@@ -71,7 +71,7 @@ struct ThemePreview: View {
                 (Text("me@mac ~ ❯ ").foregroundColor(theme.accentColor) + Text("ls -la").foregroundColor(theme.foregroundColor))
                 HStack(spacing: 20) {
                     Text("Documents/").foregroundStyle(themeColor(theme.ansi[4]))
-                    Text("Projects/").foregroundStyle(themeColor(theme.ansi[6]))
+                    Text("Projects/").foregroundStyle(themeColor(theme.ansi[4]))
                     Text("start.sh*").foregroundStyle(themeColor(theme.ansi[2]))
                 }
                 Text("# Připraveno k práci").foregroundStyle(theme.foregroundColor.opacity(0.55))
@@ -82,6 +82,8 @@ struct ThemePreview: View {
                 HStack(spacing: 3) {
                     ForEach(0..<16, id: \.self) { i in RoundedRectangle(cornerRadius: 2).fill(themeColor(theme.ansi[i])).frame(height: 13) }
                 }.padding(.top, 8)
+                Text("Termich umí zvýraznit složky v podrobném výpisu i bez barev ze serveru. Barvy poslané aplikací mají přednost.")
+                    .font(.system(size: 11)).foregroundStyle(theme.foregroundColor.opacity(0.75)).fixedSize(horizontal: false, vertical: true)
             }.font(.custom(TerminalFonts.resolve(theme.fontName ?? "", 12).fontName, size: 12)).padding(16).frame(maxWidth: .infinity, alignment: .leading)
         }.background(theme.backgroundColor).clipShape(RoundedRectangle(cornerRadius: 8))
             .overlay(RoundedRectangle(cornerRadius: 8).stroke(theme.accentColor.opacity(0.25), lineWidth: 1))

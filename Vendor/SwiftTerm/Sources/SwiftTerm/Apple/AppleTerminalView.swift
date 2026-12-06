@@ -425,6 +425,13 @@ extension TerminalView {
             str.append(ch.code == 0 ? " " : ch.getCharacter ())
         }
         res.append (NSAttributedString(string: str, attributes: getAttributes(attr, withUrl: hasUrl)))
+        #if os(macOS)
+        if !terminal.isCurrentBufferAlternate,
+           (0..<cols).allSatisfy({ line[$0].attribute.fg == .defaultColor }),
+           let range = plainDirectoryNameRange?(res.string), NSMaxRange(range) <= res.length {
+            res.addAttribute(.foregroundColor, value: mapColor(color: .ansi256(code: 4), isFg: true, isBold: false), range: range)
+        }
+        #endif
         updateSelectionAttributesIfNeeded(attributedLine: res, row: row, cols: cols)
         // This gives us a large chunk of our performance back, from 7.5 to 5.5 seconds on
         // time for x in 1 2 3 4 5 6; do cat UTF-8-demo.txt; done

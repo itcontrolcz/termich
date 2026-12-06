@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.9.1
+
+- Fixed Option keyboard layout input, including Czech @.
+- Fixed copying selected text and Command-C/Command-V handling.
+- Added a terminal context menu and bracketed paste support.
+- Added client-side blue directory names in recognizable BSD/GNU long listings, including SSH output without server colors.
+- Added a Profiles switch for directory highlighting; application colors take priority.
+
+
 ## 0.9.0
 
 - Added a separate zsh prompt picker with Classic, Git and Two lines presets.
