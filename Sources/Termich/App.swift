@@ -128,6 +128,7 @@ final class Session: NSObject, ObservableObject, Identifiable, LocalProcessTermi
     }
     func applyTheme(_ theme: TerminalTheme) {
         terminal.configureHighlighting(theme)
+        terminal.alternateScreenPalette = ThemeCatalog.applicationColors
         terminal.installColors(theme.palette)
         terminal.nativeBackgroundColor = themeNSColor(theme.background)
         terminal.layer?.backgroundColor = themeNSColor(theme.background).cgColor

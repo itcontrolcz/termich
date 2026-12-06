@@ -1,7 +1,12 @@
-Termich 0.10.0 — macOS Apple Silicon
+Termich 0.10.1 — macOS Apple Silicon
 Verified 2026-12-06
-134 functional checks passed.
+139 functional checks passed.
 
+PASS Alternate-screen application colors stay pixel-identical across every terminal profile
+PASS Leaving an application restores the selected shell palette and highlighting
+PASS Application palette caches do not leak into restored shell colors
+PASS Actual MC starts in alternate screen with isolated fixture files
+PASS Actual Midnight Commander remains pixel-identical when switching all terminal themes
 PASS Highlights status groups across case and log formats
 PASS Status rules respect word boundaries
 PASS Validates IPv4 and IPv6 and recognizes MAC formats without coloring clock times as addresses
@@ -137,5 +142,4 @@ PASS Actual shell PTY output
 PASS ANSI escape interpretation
 PASS Initial working directory
 
-Packaged English/Czech localization, ad-hoc signature and ZIP integrity verified.
-Native settings and theme screenshots visually reviewed.
+Ad-hoc signature and ZIP integrity verified.

@@ -168,6 +168,19 @@ extension TerminalView {
     
     func mapColor (color: Attribute.Color, isFg: Bool, isBold: Bool, useBrightColors: Bool = true) -> TTColor
     {
+        #if os(macOS)
+        let appPalette = terminal.isCurrentBufferAlternate ? alternateScreenPalette : nil
+        if let appPalette, appPalette.count == 16 {
+            switch color {
+            case .defaultColor: return TTColor.make(color: appPalette[isFg ? 7 : 0])
+            case .defaultInvertedColor: return TTColor.make(color: appPalette[isFg ? 0 : 7])
+            case .ansi256(let index) where index < 16:
+                let slot = Int(index) + (index < 8 && isBold && useBrightColors ? 8 : 0)
+                return TTColor.make(color: appPalette[slot])
+            default: break
+            }
+        }
+        #endif
         switch color {
         case .defaultColor:
             if isFg {
@@ -397,6 +410,13 @@ extension TerminalView {
     //
     func buildAttributedString (row: Int, line: BufferLine, cols: Int, prefix: String = "") -> ViewLineInfo
     {
+        #if os(macOS)
+        let alternate = terminal.isCurrentBufferAlternate && alternateScreenPalette?.count == 16
+        if alternate != renderedWithAlternatePalette {
+            resetCaches()
+            renderedWithAlternatePalette = alternate
+        }
+        #endif
         let res = NSMutableAttributedString ()
         var attr = Attribute.empty
         var hasUrl = false
@@ -792,7 +812,7 @@ extension TerminalView {
         // Fills gaps at the end with the default terminal background
         let box = CGRect (x: 0, y: 0, width: bounds.width, height: bounds.height.truncatingRemainder(dividingBy: cellHeight))
         if dirtyRect.intersects(box) {
-            nativeBackgroundColor.setFill()
+            mapColor(color: .defaultColor, isFg: false, isBold: false).setFill()
             context.fill ([box])
         }
 #elseif false
@@ -804,7 +824,7 @@ extension TerminalView {
 
         let inter = dirtyRect.intersection(CGRect (x: 0, y: lineOrigin.y, width: bounds.width, height: cellHeight))
         if !inter.isEmpty {
-            nativeBackgroundColor.setFill()
+            mapColor(color: .defaultColor, isFg: false, isBold: false).setFill()
             context.fill ([inter])
         }
 #endif

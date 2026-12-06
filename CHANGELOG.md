@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.10.1
+
+- Kept Midnight Commander and other alternate-screen application colors stable when switching terminal themes.
+- Separated their ANSI palette and default colors from shell profiles.
+- Restored the selected shell palette and highlighting after leaving the application.
+
+
 ## 0.10.0
 
 - Added local automatic output highlighting for statuses, network addresses, paths, URLs and timestamps.

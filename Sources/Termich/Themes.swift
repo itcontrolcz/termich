@@ -31,6 +31,16 @@ struct TerminalTheme: Identifiable, Equatable, Codable {
 }
 
 enum ThemeCatalog {
+    // Fixed xterm colors for applications such as MC. Normal shell output
+    // continues to use the chosen profile's palette.
+    static let applicationPalette: [UInt32] = [
+        0x000000, 0xCD0000, 0x00CD00, 0xCDCD00, 0x0000EE, 0xCD00CD, 0x00CDCD, 0xE5E5E5,
+        0x7F7F7F, 0xFF0000, 0x00FF00, 0xFFFF00, 0x5C5CFF, 0xFF00FF, 0x00FFFF, 0xFFFFFF
+    ]
+    static var applicationColors: [SwiftTerm.Color] {
+        applicationPalette.map { SwiftTerm.Color(red: UInt16(($0 >> 16) & 255) * 257, green: UInt16(($0 >> 8) & 255) * 257, blue: UInt16($0 & 255) * 257) }
+    }
+
     static let all: [TerminalTheme] = [
         TerminalTheme(id: "homebrew", name: "Homebrew", background: 0x000000, foreground: 0x40FF5C, accent: 0x40FF5C, sidebar: 0x06100A, selection: 0x214D30,
             ansi: [0x202020,0xFF5F56,0x40D96B,0xE5C76B,0x5C9DFF,0xC678DD,0x56B6C2,0xDADADA,0x707070,0xFF8080,0x64FF83,0xFFF08A,0x8AB9FF,0xE59AFF,0x80DFEB,0xFFFFFF]),

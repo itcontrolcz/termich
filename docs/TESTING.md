@@ -19,3 +19,7 @@ The self-test exercises Option and Option-Control Unicode input, Control-C, Comm
 ## Automatic output highlighting
 
 The self-test covers status word boundaries, strict IPv4/IPv6 validation, MAC address formats, URLs, paths, timestamps, BSD/GNU listings and Unicode filename ranges. It verifies custom-phrase priority, profile switches and persistence, compatibility with earlier profiles and bounded cache eviction. Native bitmap checks exercise display colors, quick pause, mixed ANSI/plain output, application foreground/background priority, alternate-screen exclusion and unchanged copy text. Repeated rendering must reuse cached analysis.
+
+## Stable application colors
+
+Native bitmap comparisons verify identical alternate-screen rendering across every built-in profile, including ANSI foreground/background, bold, default colors, truecolor and 256-color samples. A real locally installed MC runs with isolated configuration and fixture files; its full rendered screen must remain pixel-identical across profile switches. Returning to the normal screen must restore profile colors without cache leakage.

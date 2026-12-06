@@ -4,7 +4,7 @@
 
 A fast, native terminal by **ITcontrol**, built for working with several local and SSH sessions side by side.
 
-**Current version: 0.10.0 · macOS 13+ · Apple Silicon build verified.** Windows and Linux are planned, not implemented. End users do not need Node.js, Java, Python, Homebrew, or Rust to run the macOS app.
+**Current version: 0.10.1 · macOS 13+ · Apple Silicon build verified.** Windows and Linux are planned, not implemented. End users do not need Node.js, Java, Python, Homebrew, or Rust to run the macOS app.
 
 [Česky](docs/README.cs.md) · [User guide](docs/USAGE.md) · [Build](docs/BUILD.md) · [Architecture](docs/ARCHITECTURE.md) · [Roadmap](docs/ROADMAP.md)
 
@@ -40,7 +40,7 @@ Typed commands are **never broadcast**. This links navigation, not file contents
 
 ## Download
 
-[Download Termich 0.10.0 for macOS Apple Silicon](https://github.com/itcontrolcz/termich/releases/tag/v0.10.0) — a ready-to-run app ZIP; no development tools required. This is a preview release, ad-hoc signed and not Apple-notarized. Requires macOS 13 or later. Intel, Linux and Windows binaries are not available yet.
+[Download Termich 0.10.1 for macOS Apple Silicon](https://github.com/itcontrolcz/termich/releases/tag/v0.10.1) — a ready-to-run app ZIP; no development tools required. This is a preview release, ad-hoc signed and not Apple-notarized. Requires macOS 13 or later. Intel, Linux and Windows binaries are not available yet.
 
 ## Screenshots
 
@@ -62,7 +62,7 @@ For developers on macOS, with Xcode or Swift 5.9+ Command Line Tools installed:
 ./build.command
 ```
 
-This creates a standalone `Termich-0.10.0.app` and ZIP next to the repository directory. The script uses the vendored SwiftTerm source and requires no package downloads. The local build has an ad-hoc signature; public distribution still needs Apple signing/notarization.
+This creates a standalone `Termich-0.10.1.app` and ZIP next to the repository directory. The script uses the vendored SwiftTerm source and requires no package downloads. The local build has an ad-hoc signature; public distribution still needs Apple signing/notarization.
 
 For end users, extract the app ZIP and move the application to Applications. Optional shells such as fish must already be installed if selected. The default shell uses the existing system shell.
 
@@ -96,3 +96,5 @@ Termich highlights statuses, valid IP and MAC addresses, URLs, paths, timestamps
 Use **Settings → Profiles → Edit profile → Automatic highlighting** to enable groups, choose their colors and add up to 32 custom words or phrases. The live preview uses the same native renderer and rules as terminal sessions. Imported `.itermcolors` themes inherit highlighting colors from their ANSI palette.
 
 Application-provided colors, backgrounds and text styles take priority. Highlighting is disabled on the alternate screen used by many full-screen applications. Use the highlighter toolbar button or **⌘⇧H** to pause or resume highlighting. Plain lists of names cannot reliably distinguish directories from files. Custom rules match literal phrases, case-insensitively; they do not execute regular expressions or shell commands.
+
+Full-screen applications using the alternate screen, such as Midnight Commander, use a fixed xterm ANSI palette. Switching terminal profiles changes the shell appearance while keeping those application colors stable. Truecolor and extended indexed application colors remain unchanged.
