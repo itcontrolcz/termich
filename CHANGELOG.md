@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.8.5
+
+- Added Homebrew Soft, with muted green text on a near-black background.
+- Added Homebrew Blue, with soft blue text and matching interface colors.
+
+
 ## 0.8.4
 
 - Fixed double-clicking a connection in the New Connection picker.

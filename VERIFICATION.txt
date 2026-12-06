@@ -1,4 +1,5 @@
-Termich 0.8.4 — macOS Apple Silicon
+Termich 0.8.5 — macOS Apple Silicon
+Verified 2026-12-06
 90 functional checks passed.
 
 PASS New connection list installs a native double-click action
@@ -92,7 +93,4 @@ PASS Actual shell PTY output
 PASS ANSI escape interpretation
 PASS Initial working directory
 
-PASS packaged language en: ["en", "en"], Settings
-PASS packaged language cs: ["cs", "cs"], Nastavení
-
-Ad-hoc code signature verified. The native connection list double action, single selection, Enter and empty selection were exercised with isolated sessions.
+All eight built-in themes exercised by the palette checks. App signature verified. Preview screenshots regenerated from actual views with synthetic sessions.

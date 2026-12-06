@@ -1,6 +1,6 @@
 # Termich – česky
 
-Termich je nativní terminál od **ITcontrol** pro více místních a SSH relací. Aktuální verze **0.8.4** funguje na macOS 13+; ověřené sestavení je pro Apple Silicon. Linux a Windows jsou zatím plán, nikoli hotové verze.
+Termich je nativní terminál od **ITcontrol** pro více místních a SSH relací. Aktuální verze **0.8.5** funguje na macOS 13+; ověřené sestavení je pro Apple Silicon. Linux a Windows jsou zatím plán, nikoli hotové verze.
 
 ## Co umí
 
@@ -9,7 +9,7 @@ Termich je nativní terminál od **ITcontrol** pro více místních a SSH relac�
 - Až čtyři panely, propojené posouvání a nezávislé psaní.
 - Výběr shellu a SSH aliasů z historie a konfigurace.
 - Vlastní barevné profily, písmo a velikost přímo v editoru profilu.
-- Import `.itermcolors`, šest vestavěných témat, češtinu a angličtinu.
+- Import `.itermcolors`, osm vestavěných témat, češtinu a angličtinu.
 
 ## Spuštění a sestavení
 
@@ -36,3 +36,5 @@ Termich podporuje bezplatná témata ve formátu iTerm2 `.itermcolors`, napřík
 ## Společné posouvání
 
 Ikonou řetězu propoj vybrané viditelné panely. Posun se potom přenáší mezi nimi, například pro porovnání konfigurací. Psané příkazy se nesdílí. Jiná délka souboru, zalamování nebo rozložení editoru mohou ovlivnit zarovnání.
+
+Homebrew Soft nabízí tlumenější zelenou, Homebrew Blue modrou variantu na téměř černém pozadí. Obě najdeš v Nastavení → Profily.

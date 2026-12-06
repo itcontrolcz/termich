@@ -71,14 +71,14 @@ func exportScreenshots(to path: String) -> Never {
         store.themeID = "dracula"
         try capture(ProfileEditor(store: store).foregroundStyle(Color.primary).background(Color(nsColor: .windowBackgroundColor)).preferredColorScheme(.dark), name: "profile-editor.png", width: 710, height: 620)
         let gallery = VStack(spacing: 16) {
-            ForEach(0..<3, id: \.self) { row in
+            ForEach(0..<(ThemeCatalog.all.count / 2), id: \.self) { row in
                 HStack(spacing: 16) {
                     ThemePreview(theme: ThemeCatalog.all[row * 2])
                     ThemePreview(theme: ThemeCatalog.all[row * 2 + 1])
                 }
             }
-        }.padding(24).frame(width: 1100, height: 800).background(themeColor(0x15181D)).preferredColorScheme(.dark)
-        try capture(gallery, name: "themes.png", width: 1100, height: 800)
+        }.padding(24).frame(width: 1100, height: 1040).background(themeColor(0x15181D)).preferredColorScheme(.dark)
+        try capture(gallery, name: "themes.png", width: 1100, height: 1040)
         preferences.removePersistentDomain(forName: suite)
         print("Exported four application screenshots to \(output.path)")
         exit(0)
