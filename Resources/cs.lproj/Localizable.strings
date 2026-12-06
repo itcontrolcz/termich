@@ -125,3 +125,35 @@
 "Zvolit světlý nebo tmavý vzhled ovládacích prvků." = "Zvolit světlý nebo tmavý vzhled ovládacích prvků.";
 
 "Barvy profilu" = "Barvy profilu";
+
+"Konfigurace shellu" = "Konfigurace shellu";
+
+"Dva řádky" = "Dva řádky";
+
+"Vzhled příkazového řádku (zsh)" = "Vzhled příkazového řádku (zsh)";
+
+"Vzhled promptu" = "Vzhled promptu";
+
+"Vybrat vícebarevný prompt pro nová místní spojení zsh." = "Vybrat vícebarevný prompt pro nová místní spojení zsh.";
+
+"Použije se v nových místních relacích zsh. Otevřená spojení a vzdálené SSH relace pokračují beze změny. Soubor ~/.zshrc se nepřepisuje." = "Použije se v nových místních relacích zsh. Otevřená spojení a vzdálené SSH relace pokračují beze změny. Soubor ~/.zshrc se nepřepisuje.";
+
+"Oh My Zsh nebyl nalezen. Vestavěné prompty fungují i bez něj." = "Oh My Zsh nebyl nalezen. Vestavěné prompty fungují i bez něj.";
+
+"Některá témata Oh My Zsh vyžadují Nerd Font. Písmo zvolíš v editoru profilu." = "Některá témata Oh My Zsh vyžadují Nerd Font. Písmo zvolíš v editoru profilu.";
+
+"Barvy promptu vycházejí z vybraného barevného profilu terminálu." = "Barvy promptu vycházejí z vybraného barevného profilu terminálu.";
+
+"Zachovat prompt nastavený v shellu" = "Zachovat prompt nastavený v shellu";
+
+"Přesný vzhled určuje vybrané téma Oh My Zsh." = "Přesný vzhled určuje vybrané téma Oh My Zsh.";
+
+"Vzhled promptu nelze načíst. Použije se konfigurace shellu." = "Vzhled promptu nelze načíst. Použije se konfigurace shellu.";
+
+"Výchozí shell není zsh." = "Výchozí shell není zsh.";
+
+"Použít zsh" = "Použít zsh";
+
+"Nastavit zsh pro nové místní terminály." = "Nastavit zsh pro nové místní terminály.";
+
+"Témata Oh My Zsh ↗" = "Témata Oh My Zsh ↗";

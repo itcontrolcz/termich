@@ -9,3 +9,5 @@ Linked scrolling shares explicit navigation only. Ordinary typing and commands a
 Imported themes are parsed as color data, not executed. Invalid/incomplete palettes are rejected before replacing the selected theme. The original import file is preserved.
 
 Before reporting a problem, remove credentials, addresses and sensitive output from logs/screenshots. This private repository has no public security-reporting channel configured yet.
+
+Prompt styling writes only application-owned startup wrappers under Application Support/Termich. It does not rewrite user dotfiles. Installed Oh My Zsh themes remain executable shell scripts from the user’s installation; selecting one loads it in the new local zsh session. Built-in Git prompt text is passed through `psvar`, avoiding command substitution from branch names.

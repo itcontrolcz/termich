@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.9.0
+
+- Added a separate zsh prompt picker with Classic, Git and Two lines presets.
+- Added selection of installed Oh My Zsh themes.
+- Prompt previews use the selected terminal profile and font.
+- Prompt changes apply to new local zsh sessions without editing user startup files.
+
+
 ## 0.8.5
 
 - Added Homebrew Soft, with muted green text on a near-black background.

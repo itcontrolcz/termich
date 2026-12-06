@@ -61,6 +61,7 @@ final class Session: NSObject, ObservableObject, Identifiable, LocalProcessTermi
     @Published var title: String
     @Published var ended = false
     var started = false
+    var promptStyle = "system"
     var onTermination: (() -> Void)?
     init(_ connection: Connection, theme: TerminalTheme = ThemeCatalog.all[0]) {
         self.connection = connection
@@ -89,6 +90,8 @@ final class Session: NSObject, ObservableObject, Identifiable, LocalProcessTermi
         env["PATH"] = env["PATH"].map { base + ":" + $0 } ?? base
         env["HOME"] = FileManager.default.homeDirectoryForCurrentUser.path
         let remote = connection.kind == "ssh"
+        do { env = try PromptIntegration.environment(for: connection, style: promptStyle, environment: env) }
+        catch { terminal.feed(text: tr("Vzhled promptu nelze načíst. Použije se konfigurace shellu.") + "\r\n") }
         terminal.startProcess(executable: remote ? "/usr/bin/ssh" : connection.target,
                               args: remote ? ["--", connection.target] : ["-l"],
                               environment: env.map { "\($0.key)=\($0.value)" }, currentDirectory: FileManager.default.homeDirectoryForCurrentUser.path)
@@ -127,6 +130,7 @@ final class Store: ObservableObject {
             else { preferences.set([languageChoice], forKey: "AppleLanguages") }
         }
     }
+    @Published var promptStyle: String { didSet { preferences.set(promptStyle, forKey: "promptStyle") } }
     @Published var preferredShell: String {
         didSet { preferences.set(preferredShell, forKey: "defaultShell") }
     }
@@ -159,6 +163,7 @@ final class Store: ObservableObject {
         self.fontName = preferences.string(forKey: "fontName") ?? ""
         let storedSize = preferences.double(forKey: "fontSize")
         self.fontSize = storedSize >= 8 && storedSize <= 40 ? storedSize : 14
+        self.promptStyle = preferences.string(forKey: "promptStyle") ?? "system"
         self.preferredShell = preferences.string(forKey: "defaultShell") ?? ""
         self.themeID = preferences.string(forKey: "themeID") ?? "homebrew"
         self.importedThemes = (preferences.data(forKey: "importedThemes").flatMap { try? JSONDecoder().decode([TerminalTheme].self, from: $0) } ?? []).filter { $0.ansi.count == 16 && $0.id.hasPrefix("imported-") }
@@ -219,6 +224,7 @@ final class Store: ObservableObject {
     func toggleSplit() { setPaneCount(visibleIDs.count > 1 ? 1 : 2) }
     func open(_ c: Connection) {
         let s = Session(c, theme: theme)
+        s.promptStyle = promptStyle
         s.terminal.font = TerminalFonts.resolve(theme.fontName ?? fontName, theme.fontSize ?? fontSize)
         s.onTermination = { [weak self, weak s] in
             guard let self, let s else { return }

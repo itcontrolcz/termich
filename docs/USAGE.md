@@ -45,3 +45,13 @@ SSH uses system OpenSSH, including its identity paths, agent, ProxyJump and host
 ## Free themes
 
 Termich imports free themes in the iTerm2 `.itermcolors` format, including the [iTerm2-Color-Schemes collection](https://github.com/mbadolato/iTerm2-Color-Schemes/tree/master/iterm2). Download the `.itermcolors` file and import it in Settings → Profiles. This is format compatibility, not support for every theme format or shell prompt plugin.
+
+## Prompt styles
+
+**Settings → Prompt** selects the zsh prompt independently of the color profile. **Shell configuration** preserves your current setup. **Classic** colors the user and working directory. **Git** adds a branch name; **Two lines** moves the command to the next line. A failed command changes the prompt arrow to red. The built-in presets need no additional software; Git information is shown only when a usable Git installation is available.
+
+Choices apply to newly opened local zsh sessions. They do not change running sessions, SSH server settings, fish, bash or csh. A **Use zsh** button is shown if another local default shell is selected.
+
+Termich loads the user's startup files in the normal order and stores its own small startup wrappers in `~/Library/Application Support/Termich/ShellIntegration/v1`. It does not rewrite `~/.zshrc`. Custom `ZDOTDIR` locations are honored and restored before interactive work begins.
+
+If Oh My Zsh exists in `~/.oh-my-zsh` or the inherited `ZSH` directory, installed standard and custom themes appear in the picker. The theme is loaded for that Termich session only. Some themes need a Nerd Font, which can be chosen in the profile editor. Their exact appearance is controlled by the original theme rather than the built-in preview. Termich does not install or update Oh My Zsh.

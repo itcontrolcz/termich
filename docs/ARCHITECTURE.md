@@ -33,3 +33,5 @@ The application is Termich, with bundle ID `cz.itcontrol.termich` and connection
 ## Multi-platform direction
 
 macOS remains the priority. A future native Rust core could share workspace state, a versioned profile schema and portable PTY integration while preserving the native macOS interface. Windows/Linux would need their own verified frontend, packaging, shell/SSH integration and renderer tests. This is a proposal, not current functionality. See [the platform plan](PLATFORM-PLAN.txt).
+
+Prompt styles are stored in application preferences and copied to new sessions. `PromptIntegration.swift` prepares a private `ZDOTDIR` wrapper only for styled local zsh sessions. User startup files remain intact; their effective `ZDOTDIR` is restored after startup. Built-in prompt functions use ANSI palette indexes and safe zsh `psvar` expansion for branch text. Installed Oh My Zsh themes are sourced from their existing installation.

@@ -4,7 +4,7 @@
 
 A fast, native terminal by **ITcontrol**, built for working with several local and SSH sessions side by side.
 
-**Current version: 0.8.5 · macOS 13+ · Apple Silicon build verified.** Windows and Linux are planned, not implemented. End users do not need Node.js, Java, Python, Homebrew, or Rust to run the macOS app.
+**Current version: 0.9.0 · macOS 13+ · Apple Silicon build verified.** Windows and Linux are planned, not implemented. End users do not need Node.js, Java, Python, Homebrew, or Rust to run the macOS app.
 
 [Česky](docs/README.cs.md) · [User guide](docs/USAGE.md) · [Build](docs/BUILD.md) · [Architecture](docs/ARCHITECTURE.md) · [Roadmap](docs/ROADMAP.md)
 
@@ -16,12 +16,21 @@ A fast, native terminal by **ITcontrol**, built for working with several local a
 - Linked scrolling for selected visible panes, without broadcasting typed commands.
 - Local shells and system OpenSSH; connection suggestions from app history and `~/.ssh/config`.
 - A configurable default shell: sh, bash, zsh, csh, tcsh, and fish when installed.
+- Separate zsh prompt styles: Classic, Git, Two lines, or an installed Oh My Zsh theme.
 - Editable color profiles, font family, size, cursor color, selection, and all 16 ANSI colors.
 - Eight built-in themes and `.itermcolors` import, including sRGB and Display P3 conversion. Compatible with free themes distributed as `.itermcolors`, such as [iTerm2-Color-Schemes](https://github.com/mbadolato/iTerm2-Color-Schemes/tree/master/iterm2). Other theme formats are not currently supported.
 - Czech and English interfaces and hover help.
 - Automatic tab removal when a session exits.
 
 Homebrew Soft offers muted green text on a near-black background; Homebrew Blue uses a softer blue palette with the same minimal terminal style.
+
+## Colorful prompts
+
+Open **Settings → Prompt** to choose Classic, Git or Two lines. Each preset colors the user, working directory and prompt separately; Git variants also show the branch when Git is available. These presets need no Oh My Zsh installation. Installed Oh My Zsh themes are listed separately.
+
+Prompt styles and terminal color profiles can be combined independently. Choose **Shell configuration** to keep your existing prompt. A choice applies to new local zsh sessions; use the **Use zsh** button if your current default is another shell. Existing sessions and SSH targets keep their shell configuration.
+
+![Prompt settings](docs/screenshots/prompt-settings.png)
 
 ## Linked scrolling
 
@@ -31,7 +40,7 @@ Typed commands are **never broadcast**. This links navigation, not file contents
 
 ## Download
 
-[Download Termich 0.8.5 for macOS Apple Silicon](https://github.com/itcontrolcz/termich/releases/tag/v0.8.5) — a ready-to-run app ZIP; no development tools required. This is a preview release, ad-hoc signed and not Apple-notarized. Requires macOS 13 or later. Intel, Linux and Windows binaries are not available yet.
+[Download Termich 0.9.0 for macOS Apple Silicon](https://github.com/itcontrolcz/termich/releases/tag/v0.9.0) — a ready-to-run app ZIP; no development tools required. This is a preview release, ad-hoc signed and not Apple-notarized. Requires macOS 13 or later. Intel, Linux and Windows binaries are not available yet.
 
 ## Screenshots
 
@@ -53,7 +62,7 @@ For developers on macOS, with Xcode or Swift 5.9+ Command Line Tools installed:
 ./build.command
 ```
 
-This creates a standalone `Termich-0.8.5.app` and ZIP next to the repository directory. The script uses the vendored SwiftTerm source and requires no package downloads. The local build has an ad-hoc signature; public distribution still needs Apple signing/notarization.
+This creates a standalone `Termich-0.9.0.app` and ZIP next to the repository directory. The script uses the vendored SwiftTerm source and requires no package downloads. The local build has an ad-hoc signature; public distribution still needs Apple signing/notarization.
 
 For end users, extract the app ZIP and move the application to Applications. Optional shells such as fish must already be installed if selected. The default shell uses the existing system shell.
 

@@ -10,7 +10,7 @@ func exportScreenshots(to path: String) -> Never {
     defer { preferences.removePersistentDomain(forName: suite) }
     let store = Store(historyLocation: output.appendingPathComponent("unused-history.json"), startInitial: false, preferences: preferences)
     func capture<V: View>(_ view: V, name: String, width: CGFloat, height: CGFloat, feed: (() -> Void)? = nil) throws {
-        let host = NSHostingView(rootView: view.environment(\.locale, Locale(identifier: "en")))
+        let host = NSHostingView(rootView: view.environment(\.locale, Locale(identifier: "en")).frame(width: width, height: height))
         let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: width, height: height), styleMask: [.titled], backing: .buffered, defer: false)
         window.isReleasedWhenClosed = false
         window.appearance = NSAppearance(named: .darkAqua)
@@ -79,8 +79,10 @@ func exportScreenshots(to path: String) -> Never {
             }
         }.padding(24).frame(width: 1100, height: 1040).background(themeColor(0x15181D)).preferredColorScheme(.dark)
         try capture(gallery, name: "themes.png", width: 1100, height: 1040)
+        store.promptStyle = "git"
+        try capture(PromptSettings(store: store).foregroundStyle(Color.primary).background(Color(nsColor: .windowBackgroundColor)).preferredColorScheme(.dark), name: "prompt-settings.png", width: 710, height: 410)
         preferences.removePersistentDomain(forName: suite)
-        print("Exported four application screenshots to \(output.path)")
+        print("Exported application screenshots to \(output.path)")
         exit(0)
     } catch {
         preferences.removePersistentDomain(forName: suite)

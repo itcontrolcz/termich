@@ -1,12 +1,28 @@
-Termich 0.8.5 — macOS Apple Silicon
+Termich 0.9.0 — macOS Apple Silicon
 Verified 2026-12-06
-90 functional checks passed.
+106 functional checks passed.
 
 PASS New connection list installs a native double-click action
 PASS Selecting a connection does not open it
 PASS Native double-click action opens the selected connection and dismisses picker
 PASS Enter opens the highlighted connection from the native list
 PASS Empty connection selection opens no session
+PASS System prompt leaves shell environment and configuration untouched
+PASS Prompt integration preserves login startup file order
+PASS Prompt integration preserves globals, aliases, history and unset ZDOTDIR
+PASS Classic prompt renders distinct user and directory colors
+PASS Prompt choice never rewrites user zshrc
+PASS Non-login interactive zsh restores its startup location
+PASS Custom ZDOTDIR with spaces and quotes is preserved
+PASS ZDOTDIR redirected by user zshenv is honored
+PASS Git branch text is displayed without command substitution
+PASS Prompt styling does not change SSH or other shells
+PASS Prompt choice persists and is inherited by new sessions
+PASS Changing prompt choice preserves existing sessions
+PASS Actual interactive zsh prompt shows failed command status in red
+PASS Actual Oh My Zsh theme loads: robbyrussell
+PASS Actual Oh My Zsh theme loads: agnoster
+PASS Selected Oh My Zsh theme overrides the user's configured theme
 PASS Keyboard protocol sequences do not move or save cursor
 PASS Legacy cursor save/restore still works
 PASS Actual fish renders long output
@@ -93,4 +109,7 @@ PASS Actual shell PTY output
 PASS ANSI escape interpretation
 PASS Initial working directory
 
-All eight built-in themes exercised by the palette checks. App signature verified. Preview screenshots regenerated from actual views with synthetic sessions.
+PASS packaged language en: ["en", "en"], Settings
+PASS packaged language cs: ["cs", "cs"], Nastavení
+
+Native prompt settings screenshot reviewed. Shell integration tests use isolated HOME and ZDOTDIR. Official Oh My Zsh fixtures: robbyrussell, agnoster, and override of an existing configured theme. Ad-hoc signature and ZIP integrity verified.

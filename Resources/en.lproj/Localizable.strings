@@ -125,3 +125,35 @@
 "Zvolit světlý nebo tmavý vzhled ovládacích prvků." = "Choose light or dark interface controls.";
 
 "Barvy profilu" = "Profile colors";
+
+"Konfigurace shellu" = "Shell configuration";
+
+"Dva řádky" = "Two lines";
+
+"Vzhled příkazového řádku (zsh)" = "Command prompt appearance (zsh)";
+
+"Vzhled promptu" = "Prompt style";
+
+"Vybrat vícebarevný prompt pro nová místní spojení zsh." = "Choose a colorful prompt for new local zsh sessions.";
+
+"Použije se v nových místních relacích zsh. Otevřená spojení a vzdálené SSH relace pokračují beze změny. Soubor ~/.zshrc se nepřepisuje." = "Applies to new local zsh sessions. Running sessions and remote SSH sessions are unchanged. Your ~/.zshrc is not overwritten.";
+
+"Oh My Zsh nebyl nalezen. Vestavěné prompty fungují i bez něj." = "Oh My Zsh was not found. Built-in prompts work without it.";
+
+"Některá témata Oh My Zsh vyžadují Nerd Font. Písmo zvolíš v editoru profilu." = "Some Oh My Zsh themes require a Nerd Font. Choose a font in the profile editor.";
+
+"Barvy promptu vycházejí z vybraného barevného profilu terminálu." = "Prompt colors use the selected terminal color profile.";
+
+"Zachovat prompt nastavený v shellu" = "Keep the prompt configured in your shell";
+
+"Přesný vzhled určuje vybrané téma Oh My Zsh." = "The selected Oh My Zsh theme determines the actual appearance.";
+
+"Vzhled promptu nelze načíst. Použije se konfigurace shellu." = "Cannot load the prompt style. Using the shell configuration.";
+
+"Výchozí shell není zsh." = "The default shell is not zsh.";
+
+"Použít zsh" = "Use zsh";
+
+"Nastavit zsh pro nové místní terminály." = "Set zsh for new local terminals.";
+
+"Témata Oh My Zsh ↗" = "Oh My Zsh themes ↗";

@@ -44,6 +44,7 @@ struct ShellSettings: View {
             TabView {
                 GeneralSettings(store: store).tabItem { Label("Obecné", systemImage: "globe") }
                 shellSettings.tabItem { Label("Shell", systemImage: "terminal") }
+                PromptSettings(store: store).tabItem { Label("Prompt", systemImage: "text.cursor") }
                 appearanceSettings.tabItem { Label("Profily", systemImage: "paintpalette") }
             }
         }.padding(24).frame(width: 710, height: 490)
