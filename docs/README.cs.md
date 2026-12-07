@@ -85,3 +85,8 @@ termich
 U staršího Homebrew bez příkazu `brew trust` tento řádek vynechte. Před spuštěním ukončete starší ZIP variantu. Aplikace se sestaví na vašem Macu; nevypíná se Gatekeeper ani se nemaže karanténa.
 
 Aplikace rozpozná Homebrew instalaci. Tlačítko **Aktualizovat přes Homebrew** spustí na pozadí `brew update` a `brew upgrade --formula itcontrolcz/termich/termich`, zobrazí průběh a po dokončení nabídne restart s obnovou cílů spojení a rozložení. Do potvrzeného restartu zůstanou relace otevřené. Běžící programy a neuložené úpravy se při restartu neobnoví; SSH se připojí znovu. Podrobnosti jsou v [návodu Homebrew](HOMEBREW.md).
+
+Instalátor Homebrew umí zajistit chybějící Apple Command Line Tools. Celý Xcode
+není pro Termich potřeba. Pokud už jsou nástroje přítomné, ale zastaralé, aktualizují
+se přes systémovou Aktualizaci softwaru; plný Xcode přes App Store. Ruční stažení
+z webu Apple je pouze náhradní řešení při potížích. Viz [instalace Homebrew](HOMEBREW.md).

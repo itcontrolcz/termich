@@ -11,13 +11,17 @@ Neither option is currently Apple-notarized. The Homebrew option uses local comp
 
 ## Install
 
-Install Homebrew from [brew.sh](https://brew.sh/) if needed. Install Xcode Command Line Tools (`xcode-select --install`) or a compatible Xcode providing Swift 5.9 or newer. The tools must also support your installed macOS version; Homebrew rejects outdated Xcode/CLT even if a direct Swift build succeeds. Then:
+Install Homebrew using the official instructions at [brew.sh](https://brew.sh/) if needed. Its installer can install missing Apple Command Line Tools through Software Update. A full Xcode installation is not required for Termich; compatible Command Line Tools providing Swift 5.9+ are sufficient.
+
+If Homebrew is already installed and its development tools are current, run:
 
 ```sh
 brew tap itcontrolcz/termich https://github.com/itcontrolcz/termich
 brew trust --formula itcontrolcz/termich/termich
 brew install --formula itcontrolcz/termich/termich
 ```
+
+If Homebrew reports missing tools, run `xcode-select --install` and complete Apple's system installer, then retry. If it reports outdated tools, use **System Settings → General → Software Update** for Command Line Tools, or update an existing full Xcode through the App Store. Homebrew does not manage updates to these Apple tools. They must support the installed macOS version; an old full Xcode can also block installation even when separate Command Line Tools are current. Manual downloads from Apple are a troubleshooting fallback, not the normal Termich installation procedure. See [Homebrew installation requirements](https://docs.brew.sh/Installation) and [common issues](https://docs.brew.sh/Common-Issues).
 
 `brew trust` applies to Homebrew versions that require explicit trust of a third-party formula; older Homebrew versions without this command can omit that line. Trust only this formula rather than the whole tap. The formula pins the source release with SHA-256, compiles the native app, and embeds the existing Sparkle framework. It downloads no Node/Java runtime. Source archives omit stored release ZIPs to keep downloads smaller.
 
