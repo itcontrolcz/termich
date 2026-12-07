@@ -41,8 +41,8 @@ DEPENDENCIES AND LICENSING
 SwiftTerm 1.5.1 is included under its MIT license: Vendor/SwiftTerm/LICENSE.
 Local changes cover explicit process termination, working directory, focus hooks,
 and private keyboard-protocol cursor/SGR handling (upstream PR #500).
-A license for Termich's own source has not yet been selected. Choose it before
-advertising the project as open source. No repository has been published by this task.
+Termich's original source is available under the MIT license: LICENSE.
+Third-party components retain their respective licenses; see docs/THIRD_PARTY.md.
 
 PLATFORM PLAN
 See docs/PLATFORM-PLAN.txt for the proposed native cross-platform direction.

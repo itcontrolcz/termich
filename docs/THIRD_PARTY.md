@@ -23,4 +23,4 @@ The icon concept was generated with imagegen and approved by the project owner. 
 
 ## Original project code
 
-No license has yet been selected for Termich's original code. Do not imply that SwiftTerm's MIT license automatically licenses the entire application. Decide this before switching the repository to public/open-source distribution.
+Termich's original code is available under the [MIT license](../LICENSE), copyright (c) 2026 ITcontrol. Third-party components and imported themes retain their respective licenses. Copies of the Termich and SwiftTerm licenses are also included in the application's `Contents/Resources/ThirdParty` directory.

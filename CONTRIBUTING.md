@@ -1,6 +1,6 @@
 # Contributing
 
-The repository is currently private and in early development. macOS is the only implemented platform.
+Termich is an open-source project under the MIT license and is in early development. macOS is the only implemented platform.
 
 Build using the instructions in [docs/BUILD.md](docs/BUILD.md). Keep generated app bundles, archives, caches, personal SSH configuration, keys and credentials out of commits. Preserve the stable bundle ID and data path unless a migration is included.
 

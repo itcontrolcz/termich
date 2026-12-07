@@ -50,3 +50,7 @@ Volba Konfigurace shellu ponechá vlastní prompt. Změna platí pro nová míst
 Termich sám rozlišuje chyby, varování, úspěšné stavy, informace, ladicí zprávy, IP/MAC adresy, URL, cesty a časové značky. V podrobných výpisech rozpozná také typ souboru, oprávnění, vlastníka, skupinu, velikost a datum. Funguje i přes SSH bez úprav serveru.
 
 V **Nastavení → Profily → Upravit profil → Automatické zvýrazňování** lze zapnout skupiny, změnit jejich barvy a přidat vlastní slova nebo fráze. Náhled používá skutečný terminálový pohled. Ikona zvýrazňovače v horní liště nebo **⌘⇧H** zvýraznění dočasně pozastaví. Barvy programů mají přednost; v alternativní obrazovce je automatické zvýraznění vypnuté.
+
+## Licence
+
+Termich je dostupný pod [licencí MIT](../LICENSE). Licence knihoven a dalších součástí jsou uvedené v [licenčních oznámeních](THIRD_PARTY.md).

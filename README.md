@@ -83,7 +83,7 @@ Linked scrolling mirrors navigation, not file contents. Different wrapping, edit
 
 ## Project status and licensing
 
-This is an early development version. Review the [known limitations](docs/ROADMAP.md) before relying on unverified workflows. A license for Termich's own code has not been selected yet; choose one before opening the repository publicly. SwiftTerm retains its MIT license. See [third-party notices](docs/THIRD_PARTY.md).
+This is an early development version. Review the [known limitations](docs/ROADMAP.md) before relying on unverified workflows. Termich is available under the [MIT license](LICENSE). Third-party components retain their respective licenses. See [third-party notices](docs/THIRD_PARTY.md).
 
 [Verification](docs/TESTING.md) · [Security notes](docs/SECURITY.md) · [Contributing](CONTRIBUTING.md) · [Changelog](CHANGELOG.md)
 
