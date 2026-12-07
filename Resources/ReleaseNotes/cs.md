@@ -1,9 +1,8 @@
-Místní instalace a aktualizace přes Homebrew
+# Termich 0.14.0
 
-• Zvolte hotový nenotarizovaný ZIP nebo místní sestavení přes náš Homebrew tap.
-• Homebrew varianta se aktualizuje přímo z Termichu přes Homebrew. Okno průběhu ukáže brew update a cílený brew upgrade; spojení zůstanou otevřená do potvrzeného restartu.
-• Po úspěšném sestavení lze restartovat novou aplikaci a obnovit cíle spojení i rozložení. SSH se připojí znovu; běžící programy a neuložené úpravy se neobnoví.
-• Nová verze má oranžové tlačítko, červený odznak a číslo verze v liště. Automatická kontrola probíhá každých pět minut a při návratu do aplikace. Zavření dialogu upozornění neschová.
-• ZIP nadále používá Sparkle a může vyžadovat bezpečnostní schválení macOS, protože není notarizovaný Applem.
+- Historie příkazů se otevírá ve velké pracovní ploše s vlastní položkou vlevo.
+- Hledání nahoře průběžně skrývá neodpovídající řádky a zvýrazňuje nalezený text.
+- Velkou historii procházíte po 200 řádcích; indexované hledání běží na pozadí. Příkazy lze kopírovat nebo vložit do posledního aktivního terminálu bez spuštění.
+- V Nastavení → Obecné lze zapnout **Šifrovat místní historii**. Chrání příkazy i index, klíč zůstává v Klíčence tohoto Macu. Přepnutí převede existující historii; hledání může být pomalejší.
 
-- Spolehlivější označování textu přes Fn a tažení v aplikacích jako MC.
+Šifrování je ve výchozím stavu vypnuté. Argumenty příkazů mohou obsahovat hesla. Před zapnutím zavřete starší kopie aplikace, které šifrovanou historii neumí otevřít. Při ztrátě klíče z Klíčenky nelze šifrovanou historii přečíst.

@@ -223,6 +223,21 @@ final class Store: ObservableObject {
     @Published var showNew = false
     @Published var showSettings = false
     @Published var showCommandHistory = false
+    @Published var historyTabOpen = false
+    @Published var historyQuery = ""
+    @Published var historyFindRequest = 0
+    @Published var historyAllConnections = true
+    let commandHistory: CommandHistory
+    let historyResults: HistoryResults
+    func openCommandHistory() {
+        historyTabOpen = true
+        showCommandHistory = true
+    }
+    func closeCommandHistory() {
+        showCommandHistory = false
+        historyTabOpen = false
+        focusTerminal()
+    }
     @Published var highlightingPaused = false {
         didSet { sessions.forEach { $0.terminal.highlightingPaused = highlightingPaused; $0.terminal.needsDisplay = true } }
     }
@@ -260,8 +275,10 @@ final class Store: ObservableObject {
     @Published var outputQuery = ""
     @Published var history: [Connection] = []
     let historyURL: URL
-    init(historyLocation: URL? = nil, startInitial: Bool = true, preferences: UserDefaults = .standard) {
+    init(historyLocation: URL? = nil, startInitial: Bool = true, preferences: UserDefaults = .standard, commandHistory: CommandHistory = .shared) {
         self.preferences = preferences
+        self.commandHistory = commandHistory
+        self.historyResults = HistoryResults(history: commandHistory)
         self.languageChoice = preferences.string(forKey: "appLanguage") ?? ""
         self.fontName = preferences.string(forKey: "fontName") ?? ""
         let storedSize = preferences.double(forKey: "fontSize")
@@ -294,6 +311,7 @@ final class Store: ObservableObject {
     }
     func select(_ id: UUID) {
         guard sessions.contains(where: { $0.id == id }) else { return }
+        showCommandHistory = false
         if visibleIDs.contains(id) { focus(id) }
         else if let extraFocus, let index = additionalPanes.firstIndex(of: extraFocus) {
             additionalPanes[index] = id; self.extraFocus = id
@@ -302,7 +320,7 @@ final class Store: ObservableObject {
         focusTerminal()
     }
     func focusTerminal() {
-        guard let terminal = active?.terminal else { return }
+        guard !showCommandHistory, let terminal = active?.terminal else { return }
         DispatchQueue.main.async { terminal.window?.makeFirstResponder(terminal) }
     }
     private func assignPanes(_ ids: [UUID]) {
@@ -312,6 +330,7 @@ final class Store: ObservableObject {
         extraFocus = nil; focusedRight = false
     }
     func setPaneCount(_ count: Int) {
+        showCommandHistory = false
         let count = min(max(count, 1), 4)
         var ids = Array(visibleIDs.prefix(count))
         if ids.isEmpty && sessions.isEmpty { openDefaultShell(); ids = visibleIDs }
@@ -326,6 +345,7 @@ final class Store: ObservableObject {
     }
     func toggleSplit() { setPaneCount(visibleIDs.count > 1 ? 1 : 2) }
     func open(_ c: Connection) {
+        showCommandHistory = false
         let s = Session(c, theme: theme)
         s.promptStyle = promptStyle
         s.terminal.highlightingPaused = highlightingPaused
@@ -335,9 +355,9 @@ final class Store: ObservableObject {
             self.close(s)
         }
         s.terminal.onNewConnection = { [weak self] in self?.showNew = true }
-        s.terminal.onCommandSubmitted = { [weak s] command in
-            guard let s else { return }
-            CommandHistory.shared.record(command, connection: s.connection)
+        s.terminal.onCommandSubmitted = { [weak self, weak s] command in
+            guard let self, let s else { return }
+            self.commandHistory.record(command, connection: s.connection)
         }
         s.terminal.onFocus = { [weak self, weak s] in
             guard let self, let s else { return }
@@ -588,7 +608,7 @@ struct ContentView: View {
                 Text("TERMICH").font(.system(size: 11, weight: .bold, design: .monospaced)).tracking(3)
                 Spacer()
                 UpdateToolbar()
-                Button { store.showCommandHistory = true } label: { Image(systemName: "clock.arrow.circlepath") }
+                Button { store.openCommandHistory() } label: { Image(systemName: "clock.arrow.circlepath") }
                     .help("Historie příkazů (⌘⇧R)")
                 Button { store.highlightingPaused.toggle() } label: {
                     Image(systemName: "highlighter").opacity(store.highlightingPaused ? 0.4 : 1)
@@ -602,12 +622,12 @@ struct ContentView: View {
                     .help("Rozložení 1–4 panelů · ⌘D přepíná jeden a dva")
                     .disabled(store.sessions.isEmpty)
                 HStack(spacing: 8) {
-                    Button { store.findShown.toggle(); searchFocused = true } label: { Image(systemName: "magnifyingglass") }
-                        .help("Hledat v aktivním terminálu (⌘F)")
-                    TextField("Hledat v aktivním terminálu…", text: $store.outputQuery)
+                    Button { if !store.showCommandHistory { store.findShown.toggle() }; searchFocused = true } label: { Image(systemName: "magnifyingglass") }
+                        .help(store.showCommandHistory ? tr("Hledat v historii příkazů (⌘F)") : tr("Hledat v aktivním terminálu (⌘F)"))
+                    TextField(store.showCommandHistory ? tr("Hledat v historii příkazů…") : tr("Hledat v aktivním terminálu…"), text: store.showCommandHistory ? $store.historyQuery : $store.outputQuery)
                         .textFieldStyle(.plain).focused($searchFocused).frame(minWidth: 140, idealWidth: 230, maxWidth: 280)
-                    if !store.outputQuery.isEmpty {
-                        Button { store.outputQuery = ""; store.findShown = false } label: { Image(systemName: "xmark.circle.fill").foregroundStyle(green.opacity(0.5)) }
+                    if !(store.showCommandHistory ? store.historyQuery : store.outputQuery).isEmpty {
+                        Button { if store.showCommandHistory { store.historyQuery = "" } else { store.outputQuery = ""; store.findShown = false } } label: { Image(systemName: "xmark.circle.fill").foregroundStyle(green.opacity(0.5)) }
                             .help("Vymazat hledání")
                     }
                 }.padding(.horizontal, 10).frame(height: 30).background(Color.white.opacity(0.06)).clipShape(RoundedRectangle(cornerRadius: 6))
@@ -625,8 +645,9 @@ struct ContentView: View {
                         ScrollView {
                             LazyVStack(spacing: 3) {
                                 ForEach(filtered) { s in
-                                    SessionRow(session: s, selected: s.id == store.activeID, select: { store.select(s.id) }, close: { if s.ended { store.close(s) } else { store.pendingClose = s } })
+                                    SessionRow(session: s, selected: !store.showCommandHistory && s.id == store.activeID, select: { store.select(s.id) }, close: { if s.ended { store.close(s) } else { store.pendingClose = s } })
                                 }
+                                if store.historyTabOpen { CommandHistoryTab(store: store) }
                             }
                         }
                         Button { store.showNew = true } label: {
@@ -642,12 +663,14 @@ struct ContentView: View {
                     Rectangle().fill(ink).frame(width: 7).onHover { over in if over && mode == "Automaticky" { expanded = true } }
                 }
                 VStack(spacing: 0) {
-                    if store.primarySession != nil {
+                    if store.showCommandHistory {
+                        CommandHistoryView(store: store)
+                    } else if store.primarySession != nil {
                         TerminalSplit(store: store)
                     } else {
                         VStack(spacing: 20) { Text(">_").font(.system(size: 48, design: .monospaced)); Text("Otevři nové spojení"); Button("Nové spojení ⌘T") { store.showNew = true } }.frame(maxWidth: .infinity, maxHeight: .infinity)
                     }
-                    if store.findShown {
+                    if store.findShown && !store.showCommandHistory {
                         VStack(alignment: .leading, spacing: 8) {
                             HStack { Text("VÝSLEDKY V AKTIVNÍM TERMINÁLU").font(.system(size: 10, weight: .semibold)); Spacer(); Text(String(format: tr("%d řádků"), results.count)).font(.caption); Button { store.findShown = false } label: { Image(systemName: "xmark") }.buttonStyle(.plain).help("Zavřít výsledky hledání.") }
                             ScrollView { VStack(alignment: .leading, spacing: 4) { ForEach(Array(results.prefix(200).enumerated()), id: \.offset) { _, line in Text(line).font(.system(size: 12, design: .monospaced)).textSelection(.enabled).frame(maxWidth: .infinity, alignment: .leading) } } }.frame(height: 140)
@@ -657,13 +680,14 @@ struct ContentView: View {
             }
         }.foregroundStyle(theme.foregroundColor).background(theme.backgroundColor).preferredColorScheme(theme.light ? .light : .dark).frame(minWidth: store.visibleIDs.count == 3 ? 1000 : 800, minHeight: 480)
             .sheet(isPresented: $store.showNew) { NewConnection(store: store) }
-            .sheet(isPresented: $store.showCommandHistory) { CommandHistoryView(store: store) }
             .sheet(isPresented: $store.showSettings) { ShellSettings(store: store) }
             .alert("Zavřít běžící spojení?", isPresented: Binding(get: { store.pendingClose != nil }, set: { if !$0 { store.pendingClose = nil } })) {
                 Button("Zavřít", role: .destructive) { if let s = store.pendingClose { store.close(s) } }
                 Button("Zrušit", role: .cancel) { store.pendingClose = nil }
             } message: { Text("Procesy v této relaci budou ukončeny.") }
             .onReceive(NotificationCenter.default.publisher(for: Notification.Name("TermichStop"))) { _ in store.sessions.forEach { $0.stop() } }
+            .onChange(of: store.historyFindRequest) { _ in searchFocused = true }
+            .onChange(of: store.showCommandHistory) { shown in if shown { searchFocused = true } }
             .onChange(of: store.activeID) { _ in store.focusTerminal() }
             .onChange(of: store.findShown) { shown in if shown { searchFocused = true } }
             .onChange(of: store.outputQuery) { query in if !query.isEmpty { store.findShown = true } }
@@ -743,9 +767,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                         .keyboardShortcut("d", modifiers: .command).disabled(store.sessions.isEmpty)
                 }
                 CommandGroup(after: .textEditing) {
-                    Button("Historie příkazů") { store.showCommandHistory = true }.keyboardShortcut("r", modifiers: [.command, .shift])
+                    Button("Historie příkazů") { store.openCommandHistory() }.keyboardShortcut("r", modifiers: [.command, .shift])
                 }
-                CommandGroup(after: .textEditing) { Button("Hledat ve výstupu") { store.findShown.toggle() }.keyboardShortcut("f", modifiers: .command) }
+                CommandGroup(after: .textEditing) { Button("Hledat ve výstupu") { if store.showCommandHistory { store.historyFindRequest += 1 } else { store.findShown.toggle() } }.keyboardShortcut("f", modifiers: .command) }
                 CommandGroup(after: .newItem) { Button("Zavřít spojení") { if let s = store.active { if s.ended { store.close(s) } else { store.pendingClose = s } } }.keyboardShortcut("w", modifiers: .command) }
             }
     }

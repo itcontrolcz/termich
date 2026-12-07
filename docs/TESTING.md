@@ -69,3 +69,18 @@ The full in-app upgrade-to-a-newer-app-build and confirmed relaunch has not yet
 been exercised against a second public Homebrew app version. Command ordering,
 restart readiness and failures are covered by isolated updater checks. Existing
 SSH processes do not survive restart; workspace restoration reconnects targets.
+
+
+## Command-history workspace and encrypted storage
+
+The history integration fixture migrates 30,000 legacy SQLite commands into the
+FTS5 trigram index, tests Unicode case folding, literal wildcard characters,
+connection scopes and keyset pagination. It converts the database and index to
+encrypted form and back, reopens with the correct key, rejects an incorrect or
+unavailable key, checks that fixture text is absent from the encrypted file,
+and checks that denying encryption pauses queued recording.
+
+UI-state checks cover history-tab opening/closing without replacing terminal
+panes, preserving the query when switching to a connection, and discarding stale
+live-search results. Native screenshots use isolated synthetic history data.
+Encryption checks inject fixture keys and never access the user's Keychain.

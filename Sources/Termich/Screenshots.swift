@@ -8,7 +8,10 @@ func exportScreenshots(to path: String) -> Never {
     let suite = "TermichScreenshots." + UUID().uuidString
     let preferences = UserDefaults(suiteName: suite)!
     defer { preferences.removePersistentDomain(forName: suite) }
-    let store = Store(historyLocation: output.appendingPathComponent("unused-history.json"), startInitial: false, preferences: preferences)
+    let fixtureDirectory = FileManager.default.temporaryDirectory.appendingPathComponent("termich-screenshot-history-" + UUID().uuidString)
+    defer { try? FileManager.default.removeItem(at: fixtureDirectory) }
+    let sampleHistory = CommandHistory(url: fixtureDirectory.appendingPathComponent("history.sqlite"), preferences: preferences)
+    let store = Store(historyLocation: fixtureDirectory.appendingPathComponent("connections.json"), startInitial: false, preferences: preferences, commandHistory: sampleHistory)
     func capture<V: View>(_ view: V, name: String, width: CGFloat, height: CGFloat, feed: (() -> Void)? = nil) throws {
         let host = NSHostingView(rootView: view.environment(\.locale, Locale(identifier: "en")).frame(width: width, height: height))
         let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: width, height: height), styleMask: [.titled], backing: .buffered, defer: false)
@@ -86,6 +89,14 @@ func exportScreenshots(to path: String) -> Never {
         try capture(highlighting, name: "highlighting-settings.png", width: 710, height: 700)
         store.promptStyle = "git"
         try capture(PromptSettings(store: store).foregroundStyle(Color.primary).background(Color(nsColor: .windowBackgroundColor)).preferredColorScheme(.dark), name: "prompt-settings.png", width: 710, height: 410)
+        for command in ["sudo systemctl status nginx", "journalctl -u nginx --since today", "sudo systemctl restart app-worker", "systemctl list-units --type=service", "cat /etc/nginx/nginx.conf", "systemctl is-active postgresql", "sudo systemctl reload nginx", "systemctl status nginx && systemctl status app-worker"] {
+            sampleHistory.record(command, connection: Connection(kind: "ssh", target: "web-production"))
+        }
+        _ = sampleHistory.search("", connection: nil, limit: 200)
+        RunLoop.current.run(until: Date().addingTimeInterval(0.15))
+        store.themeID = "homebrew-blue"
+        store.openCommandHistory(); store.historyQuery = "systemctl"
+        try capture(ContentView(store: store).environment(\.terminalTheme, store.theme), name: "command-history.png", width: 1400, height: 850)
         preferences.removePersistentDomain(forName: suite)
         print("Exported application screenshots to \(output.path)")
         exit(0)

@@ -251,3 +251,22 @@
 "Homebrew zatím nenabízí novější sestavení." = "Homebrew zatím nenabízí novější sestavení.";
 "Nejprve dokončete aktualizaci Homebrew." = "Nejprve dokončete aktualizaci Homebrew.";
 "Sestavení právě běží. Spojení zůstávají otevřená." = "Sestavení právě běží. Spojení zůstávají otevřená.";
+
+"Zavřít historii" = "Zavřít historii";
+"Hledat v historii příkazů…" = "Hledat v historii příkazů…";
+"Hledat v historii příkazů (⌘F)" = "Hledat v historii příkazů (⌘F)";
+"Žádné aktivní spojení" = "Žádné aktivní spojení";
+"Historie je zatím prázdná." = "Historie je zatím prázdná.";
+"Žádné odpovídající příkazy." = "Žádné odpovídající příkazy.";
+"%d příkazů" = "%d příkazů";
+
+"Šifrovat místní historii" = "Šifrovat místní historii";
+"Šifruje příkazy i vyhledávací index. Klíč je uložen v Klíčence. Hledání může být pomalejší. Přepnutí převede existující historii." = "Šifruje příkazy i vyhledávací index. Klíč je uložen v Klíčence. Hledání může být pomalejší. Přepnutí převede existující historii.";
+"Připravuji historii…" = "Připravuji historii…";
+"Vyhledávám…" = "Vyhledávám…";
+"Novější" = "Novější";
+"Starší" = "Starší";
+"Historie je šifrovaná" = "Historie je šifrovaná";
+"Historie není šifrovaná" = "Historie není šifrovaná";
+
+"Nešifrovaná historie může obsahovat hesla uvedená v příkazech. Přístupová práva souboru její obsah nešifrují." = "Nešifrovaná historie může obsahovat hesla uvedená v příkazech. Přístupová práva souboru její obsah nešifrují.";

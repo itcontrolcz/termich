@@ -1,4 +1,4 @@
-Termich 0.13.0
+Termich 0.14.0
 
 Native macOS terminal with a searchable left session list, 1–4 live panes,
 SSH suggestions from history and ~/.ssh/config, configurable shell, editable
@@ -14,7 +14,7 @@ The default shell uses the existing system shell.
 BUILD (developers only)
 Requires Xcode or Command Line Tools with Swift 5.9+.
 Run ./build.command to build a standalone .app and ZIP, or swift build -c release.
-SwiftTerm is vendored; no package downloads are needed.
+SwiftTerm and SQLCipher are vendored; no package downloads are needed.
 The build script signs locally with an ad-hoc signature, without Apple notarization.
 
 HOMEBREW (local source build, Apple Silicon)
@@ -25,6 +25,14 @@ brew install --formula itcontrolcz/termich/termich
 Launch with: termich
 The Homebrew build updates from the app using brew update and targeted brew upgrade.
 See docs/HOMEBREW.md for details.
+
+COMMAND HISTORY
+The clock button or Command-Shift-R opens a full-size history tab. The top search
+field filters rows live and highlights matches. Searches use a background full-text
+index with bounded caches and 200-row pages. Settings > General offers optional
+encryption of commands and the index, with a key stored in this Mac's Keychain.
+Encryption is off by default; searching may be slower when enabled. Command
+arguments may contain passwords. See docs/USAGE.md for privacy and recovery limits.
 
 SHORTCUTS
 Command-N: new local shell
@@ -48,6 +56,7 @@ check is skipped when fish is not installed. An optional upstream import fixture
 may be provided at work/Dracula.itermcolors.
 
 DEPENDENCIES AND LICENSING
+SQLCipher Community Edition 4.21.0 is included: Vendor/SQLCipher/LICENSE.md.
 SwiftTerm 1.5.1 is included under its MIT license: Vendor/SwiftTerm/LICENSE.
 Local changes cover explicit process termination, working directory, focus hooks,
 and private keyboard-protocol cursor/SGR handling (upstream PR #500).

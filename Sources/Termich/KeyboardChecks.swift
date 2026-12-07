@@ -73,6 +73,8 @@ func checkMouseSelection(check: (Bool, String) -> Void) {
     window.isReleasedWhenClosed = false
     let terminal = TerminalSurface(frame: NSRect(x: 0, y: 0, width: 800, height: 400))
     window.contentView = terminal
+    // Keep hardware modifier state independent of the user's concurrent keyboard use.
+    terminal.mouseModifierFlags = { [] }
     defer { window.close() }
     var bytes: [UInt8] = []
     terminal.inputSink = { bytes += $0 }
@@ -130,6 +132,14 @@ func checkMouseSelection(check: (Bool, String) -> Void) {
     check(terminal.getSelection() == "COPY_TEXT" && board.string(forType: .string) == "COPY_TEXT" && bytes.isEmpty, "Fn state from keyboard events also selects in MC when mouse events omit the Fn modifier")
     let fnUp = NSEvent.keyEvent(with: .flagsChanged, location: .zero, modifierFlags: [], timestamp: 0, windowNumber: window.windowNumber, context: nil, characters: "", charactersIgnoringModifiers: "", isARepeat: false, keyCode: 63)!
     terminal.flagsChanged(with: fnUp)
+    terminal.mouseModifierFlags = { .function }
+    bytes = []
+    terminal.mouseDown(with: event(.leftMouseDown, 0))
+    terminal.mouseDragged(with: event(.leftMouseDragged, 9))
+    terminal.mouseUp(with: event(.leftMouseUp, 9))
+    check(terminal.getSelection() == "COPY_TEXT" && bytes.isEmpty,
+          "System Fn state also selects locally when both mouse and keyboard events omit Fn")
+    terminal.mouseModifierFlags = { [] }
     let menu = terminal.menu(for: event(.rightMouseDown, 3))
     check(menu?.items.first?.action == #selector(terminal.copy(_:)) && terminal.getSelection() == "COPY_TEXT", "Opening the Copy context menu preserves selection")
 }

@@ -10,6 +10,10 @@ Local integration changes include process termination, startup directory forward
 
 Sparkle 2.10.1 is included as an official binary XCFramework under its permissive license. Its copyright notices and external dependency licenses are preserved in [Vendor/Sparkle/LICENSE](../Vendor/Sparkle/LICENSE). The application also includes notices in `Contents/Resources/ThirdParty`.
 
+## SQLCipher
+
+SQLCipher Community Edition 4.21.0 is vendored as generated C amalgamation under its [upstream license](../Vendor/SQLCipher/LICENSE.md), including the underlying SQLite notices. Source provenance, archive SHA-256 and generation details are in [Vendor/SQLCipher/SOURCE.md](../Vendor/SQLCipher/SOURCE.md). It is statically linked with Apple's system CommonCrypto/Security APIs; users do not install OpenSSL, a database service, Tcl or another runtime. A license copy ships in `Contents/Resources/ThirdParty/SQLCipher-LICENSE.txt`.
+
 ## Theme palettes
 
 Built-in palettes are based on their published specifications; Homebrew is a project interpretation of the familiar black/green terminal style.

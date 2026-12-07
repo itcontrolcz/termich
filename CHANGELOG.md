@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.14.0 — 2026-12-07
+
+- Open command history as a full-size workspace tab alongside connections.
+- Filter rows live and highlight matching text; preserve the query when switching tabs.
+- Add background FTS5 substring searches, keyset pagination and bounded result/page caches.
+- Add optional encryption for the command database and full-text index, with a Keychain key and validated conversion in both directions.
+- Embed SQLCipher Community Edition using Apple's native cryptographic libraries.
+
 ## 0.13.0 — 2026-12-07
 
 - Improve Fn-drag selection when mouse events omit the Fn modifier in MC.

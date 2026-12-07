@@ -251,3 +251,22 @@
 "Homebrew zatím nenabízí novější sestavení." = "Homebrew does not offer a newer build yet.";
 "Nejprve dokončete aktualizaci Homebrew." = "Wait for the Homebrew update to finish.";
 "Sestavení právě běží. Spojení zůstávají otevřená." = "A build is running. Sessions remain open.";
+
+"Zavřít historii" = "Close History";
+"Hledat v historii příkazů…" = "Search command history…";
+"Hledat v historii příkazů (⌘F)" = "Search command history (⌘F)";
+"Žádné aktivní spojení" = "No active session";
+"Historie je zatím prázdná." = "History is empty.";
+"Žádné odpovídající příkazy." = "No matching commands.";
+"%d příkazů" = "%d commands";
+
+"Šifrovat místní historii" = "Encrypt local command history";
+"Šifruje příkazy i vyhledávací index. Klíč je uložen v Klíčence. Hledání může být pomalejší. Přepnutí převede existující historii." = "Encrypts commands and the search index. The key is stored in Keychain. Searching may be slower. Switching converts existing history.";
+"Připravuji historii…" = "Preparing history…";
+"Vyhledávám…" = "Searching…";
+"Novější" = "Newer";
+"Starší" = "Older";
+"Historie je šifrovaná" = "History is encrypted";
+"Historie není šifrovaná" = "History is not encrypted";
+
+"Nešifrovaná historie může obsahovat hesla uvedená v příkazech. Přístupová práva souboru její obsah nešifrují." = "Unencrypted history may contain passwords included in commands. File permissions do not encrypt its contents.";

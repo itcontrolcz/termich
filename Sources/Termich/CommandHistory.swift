@@ -1,35 +1,49 @@
 import AppKit
 import SwiftUI
-import SQLite3
+import SQLCipher
 
 final class CommandHistory: ObservableObject {
-    static let shared = CommandHistory()
+    static let shared: CommandHistory = {
+        if CommandLine.arguments.contains("--self-test") {
+            let id = UUID().uuidString
+            return CommandHistory(url: FileManager.default.temporaryDirectory.appendingPathComponent("termich-isolated-history-" + id + ".sqlite"), preferences: UserDefaults(suiteName: "TermichHistoryChecks." + id)!, keyProvider: { Data(repeating: 0x42, count: 32) })
+        }
+        return CommandHistory()
+    }()
     @Published var enabled: Bool {
         didSet { preferences.set(enabled, forKey: "commandHistoryEnabled") }
     }
     @Published private(set) var error: String?
     @Published private(set) var revision = 0
+    @Published private(set) var encrypted = false
+    @Published private(set) var busy = true
     private let preferences: UserDefaults
-    private var database: OpaquePointer?
-    private let transient = unsafeBitCast(-1, to: sqlite3_destructor_type.self)
+    private let queue = DispatchQueue(label: "cz.itcontrol.termich.history", qos: .userInitiated)
+    private let backend: HistoryDatabase
+    private var storageReady = false
     struct Entry: Identifiable {
         let id: Int64
         let command: String
         let target: String
         let date: Date
     }
-    init(url: URL? = nil, preferences: UserDefaults = .standard) {
+    init(url: URL? = nil, preferences: UserDefaults = .standard, keyProvider: @escaping () throws -> Data = HistoryKeychain.key) {
         self.preferences = preferences
         enabled = preferences.object(forKey: "commandHistoryEnabled") as? Bool ?? true
-        do {
-            let path = url ?? FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0].appendingPathComponent("Termich/command-history.sqlite")
-            try FileManager.default.createDirectory(at: path.deletingLastPathComponent(), withIntermediateDirectories: true)
-            guard sqlite3_open_v2(path.path, &database, SQLITE_OPEN_READWRITE | SQLITE_OPEN_CREATE | SQLITE_OPEN_FULLMUTEX, nil) == SQLITE_OK else { throw CocoaError(.fileWriteUnknown) }
-            try FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: path.path)
-            guard sqlite3_exec(database, "CREATE TABLE IF NOT EXISTS commands (id INTEGER PRIMARY KEY, target TEXT NOT NULL, command TEXT NOT NULL, time REAL NOT NULL); CREATE INDEX IF NOT EXISTS target_time ON commands(target,id);", nil, nil, nil) == SQLITE_OK else { throw CocoaError(.fileWriteUnknown) }
-        } catch { self.error = error.localizedDescription }
+        let path = url ?? FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0].appendingPathComponent("Termich/command-history.sqlite")
+        backend = HistoryDatabase(url: path, keyProvider: keyProvider)
+        queue.async { [self] in
+            do {
+                try backend.open()
+                storageReady = true
+                let encrypted = backend.encrypted
+                DispatchQueue.main.async { self.encrypted = encrypted; self.busy = false; self.revision += 1 }
+            } catch { failure(error) }
+        }
     }
-    deinit { sqlite3_close(database) }
+    private func failure(_ error: Error) {
+        DispatchQueue.main.async { self.error = error.localizedDescription; self.busy = false }
+    }
     // Deliberately conservative: read echoed/accepted command lines, never raw keystrokes.
     static func command(in line: String) -> String? {
         guard line.utf8.count <= 16_384,
@@ -42,90 +56,197 @@ final class CommandHistory: ObservableObject {
     }
     func record(_ command: String, connection: Connection) {
         guard enabled, error == nil, !command.isEmpty, command.utf8.count <= 16_384 else { return }
-        var statement: OpaquePointer?
-        guard sqlite3_prepare_v2(database, "INSERT INTO commands(target,command,time) VALUES(?,?,?)", -1, &statement, nil) == SQLITE_OK else { error = tr("Historii nelze uložit."); return }
-        defer { sqlite3_finalize(statement) }
-        sqlite3_bind_text(statement, 1, connection.id, -1, transient)
-        sqlite3_bind_text(statement, 2, command, -1, transient)
-        sqlite3_bind_double(statement, 3, Date().timeIntervalSince1970)
-        if sqlite3_step(statement) != SQLITE_DONE { error = tr("Historii nelze uložit.") }
-        else { revision += 1 }
-    }
-    func search(_ query: String, connection: Connection?, limit: Int) -> [Entry] {
-        var statement: OpaquePointer?
-        let sql = "SELECT id,command,target,time FROM commands WHERE (? IS NULL OR target=?) AND (instr(lower(command),lower(?))>0 OR instr(lower(target),lower(?))>0) ORDER BY id DESC LIMIT ?"
-        guard sqlite3_prepare_v2(database, sql, -1, &statement, nil) == SQLITE_OK else { return [] }
-        defer { sqlite3_finalize(statement) }
-        if let connection {
-            sqlite3_bind_text(statement, 1, connection.id, -1, transient); sqlite3_bind_text(statement, 2, connection.id, -1, transient)
-        } else { sqlite3_bind_null(statement, 1); sqlite3_bind_null(statement, 2) }
-        sqlite3_bind_text(statement, 3, query, -1, transient); sqlite3_bind_text(statement, 4, query, -1, transient)
-        sqlite3_bind_int(statement, 5, Int32(min(max(limit, 1), Int(Int32.max))))
-        var result: [Entry] = []
-        while sqlite3_step(statement) == SQLITE_ROW {
-            result.append(.init(id: sqlite3_column_int64(statement, 0), command: String(cString: sqlite3_column_text(statement, 1)), target: String(cString: sqlite3_column_text(statement, 2)), date: Date(timeIntervalSince1970: sqlite3_column_double(statement, 3))))
+        let target = connection.id
+        queue.async { [self] in
+            guard storageReady else { return }
+            do {
+                try backend.record(command, target: target)
+                DispatchQueue.main.async { self.revision += 1 }
+            } catch { failure(error) }
         }
-        return result
+    }
+    // Synchronous access is reserved for checks; the browser always uses loadPage.
+    func search(_ query: String, connection: Connection?, limit: Int) -> [Entry] {
+        queue.sync { (try? backend.page(query, target: connection?.id, before: nil, limit: limit)) ?? [] }
+    }
+    @discardableResult
+    func loadPage(_ query: String, target: String?, before: Int64?, completion: @escaping (Result<[Entry], Error>) -> Void) -> DispatchWorkItem {
+        let item = DispatchWorkItem { [self] in
+            let result = Result { try backend.page(query, target: target, before: before, limit: 201) }
+            DispatchQueue.main.async { completion(result) }
+        }
+        queue.async(execute: item)
+        return item
+    }
+    func setEncryption(_ value: Bool) {
+        guard !busy, value != encrypted else { return }
+        busy = true
+        queue.async { [self] in
+            storageReady = false
+            do {
+                try backend.setEncryption(value)
+                storageReady = true
+                let encrypted = backend.encrypted
+                DispatchQueue.main.async { self.encrypted = encrypted; self.busy = false; self.error = nil; self.revision += 1 }
+            } catch { failure(error) }
+        }
+    }
+    static func matchRanges(in text: String, query: String) -> [Range<String.Index>] {
+        guard !query.isEmpty else { return [] }
+        var ranges: [Range<String.Index>] = []
+        var start = text.startIndex
+        while start < text.endIndex,
+              let range = text.range(of: query, options: .caseInsensitive, range: start..<text.endIndex) {
+            ranges.append(range)
+            start = range.upperBound
+        }
+        return ranges
     }
     func clear() {
-        if sqlite3_exec(database, "DELETE FROM commands; VACUUM;", nil, nil, nil) != SQLITE_OK { error = tr("Historii nelze smazat.") }
-        else { revision += 1 }
+        guard !busy else { return }
+        busy = true
+        queue.async { [self] in
+            do {
+                try backend.clear()
+                DispatchQueue.main.async { self.busy = false; self.revision += 1 }
+            } catch { failure(error) }
+        }
     }
 }
 struct CommandHistorySettings: View {
-    @ObservedObject private var history = CommandHistory.shared
+    @ObservedObject var history = CommandHistory.shared
     var body: some View {
         Toggle("Ukládat rozpoznané příkazy do místní historie", isOn: $history.enabled)
         Text("Ukládají se viditelné příkazy včetně argumentů. Příkaz s mezerou na začátku se neuloží. Historie serveru se nemění.")
             .font(.caption).foregroundStyle(.secondary)
+        Toggle("Šifrovat místní historii", isOn: Binding(get: { history.encrypted }, set: { history.setEncryption($0) }))
+            .disabled(history.busy)
+        Text("Šifruje příkazy i vyhledávací index. Klíč je uložen v Klíčence. Hledání může být pomalejší. Přepnutí převede existující historii.")
+            .font(.caption).foregroundStyle(.secondary)
+        if !history.encrypted {
+            Text("Nešifrovaná historie může obsahovat hesla uvedená v příkazech. Přístupová práva souboru její obsah nešifrují.")
+                .font(.caption).foregroundStyle(.secondary)
+        }
+        if history.busy { ProgressView("Připravuji historii…").controlSize(.small) }
         if let error = history.error { Text(error).foregroundStyle(.red) }
     }
 }
-struct CommandHistoryView: View {
+struct CommandHistoryTab: View {
     @ObservedObject var store: Store
-    @ObservedObject private var history = CommandHistory.shared
-    @Environment(\.dismiss) private var dismiss
-    @State private var query = ""
-    @State private var allConnections = false
-    @State private var limit = 200
-    @State private var confirmClear = false
-    @State private var revision = 0
-    var entries: [CommandHistory.Entry] {
-        let _ = revision
-        return history.search(query, connection: allConnections ? nil : store.active?.connection, limit: limit)
+    @Environment(\.terminalTheme) private var theme
+    var body: some View {
+        HStack(spacing: 0) {
+            Button { store.openCommandHistory() } label: {
+                Label("Historie příkazů", systemImage: "clock.arrow.circlepath")
+                    .font(.system(size: 13, weight: .medium))
+                    .frame(maxWidth: .infinity, alignment: .leading).padding(.leading, 14)
+                    .frame(height: 62).contentShape(Rectangle())
+            }.buttonStyle(.plain)
+            Button { store.closeCommandHistory() } label: {
+                Image(systemName: "xmark").font(.system(size: 10))
+                    .frame(width: 36, height: 62).contentShape(Rectangle())
+            }.buttonStyle(.plain).help("Zavřít historii")
+        }
+        .background(RoundedRectangle(cornerRadius: 8).fill(store.showCommandHistory ? theme.accentColor.opacity(0.10) : .clear))
+        .overlay(RoundedRectangle(cornerRadius: 8).stroke(store.showCommandHistory ? theme.accentColor.opacity(0.20) : .clear))
+    }
+}
+
+struct HistoryCommandText: View {
+    let value: String
+    let query: String
+    @Environment(\.terminalTheme) private var theme
+    var highlighted: AttributedString {
+        var result = AttributedString(value)
+        for range in CommandHistory.matchRanges(in: value, query: query) {
+            if let lower = AttributedString.Index(range.lowerBound, within: result),
+               let upper = AttributedString.Index(range.upperBound, within: result) {
+                result[lower..<upper].backgroundColor = themeColor(theme.selection)
+                result[lower..<upper].foregroundColor = theme.accentColor
+                result[lower..<upper].font = .system(size: 14, weight: .bold, design: .monospaced)
+            }
+        }
+        return result
     }
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            HStack { Text("Historie příkazů").font(.title2.bold()); Spacer(); Button("Hotovo") { dismiss() }.keyboardShortcut(.cancelAction) }
-            TextField("Hledat příkaz nebo spojení…", text: $query).textFieldStyle(.roundedBorder)
-            Toggle("Všechna spojení", isOn: $allConnections)
-            CommandHistorySettings()
-            List(entries) { entry in
-                VStack(alignment: .leading, spacing: 6) {
-                    Text(entry.command).font(.system(.body, design: .monospaced)).textSelection(.enabled)
-                    HStack {
-                        Text(entry.target).font(.caption).foregroundStyle(.secondary)
-                        Text(entry.date, style: .date).font(.caption).foregroundStyle(.secondary)
-                        Spacer()
-                        Button("Kopírovat") { NSPasteboard.general.clearContents(); NSPasteboard.general.setString(entry.command, forType: .string) }.help("Kopírovat příkaz do schránky")
-                        Button("Vložit do terminálu") {
-                            guard let terminal = store.active?.terminal else { return }
-                            terminal.send(txt: terminal.getTerminal().bracketedPasteMode ? "\u{1b}[200~" + entry.command + "\u{1b}[201~" : entry.command)
-                            dismiss(); store.focusTerminal()
-                        }.disabled(store.active == nil).help("Vložit příkaz bez spuštění. Spusťte jej Enterem.")
-                    }
-                }.padding(.vertical, 5)
-            }
-            HStack {
-                Button("Smazat celou historii…", role: .destructive) { confirmClear = true }
+        Text(highlighted).font(.system(size: 14, design: .monospaced))
+            .textSelection(.enabled).fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+struct CommandHistoryView: View {
+    @ObservedObject var store: Store
+    @ObservedObject private var history: CommandHistory
+    @Environment(\.terminalTheme) private var theme
+    @ObservedObject private var browser: HistoryResults
+    @State private var confirmClear = false
+    init(store: Store) { self.store = store; self.browser = store.historyResults; self.history = store.commandHistory }
+    private var entries: [CommandHistory.Entry] { browser.entries }
+    private func reload() {
+        browser.reload(query: store.historyQuery, target: store.historyAllConnections ? nil : (store.active?.connection.id ?? ""))
+    }
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(spacing: 16) {
+                Label("Historie příkazů", systemImage: "clock.arrow.circlepath").font(.headline)
                 Spacer()
-                if entries.count == limit { Button("Zobrazit další") { limit += 200 } }
+                Toggle("Všechna spojení", isOn: $store.historyAllConnections).toggleStyle(.checkbox)
+                Button { store.closeCommandHistory() } label: { Image(systemName: "xmark") }
+                    .buttonStyle(.plain).help("Zavřít historii")
+            }.padding(16).background(theme.sidebarColor)
+            if !store.historyAllConnections {
+                Text(store.active?.connection.detail ?? tr("Žádné aktivní spojení"))
+                    .font(.caption).foregroundStyle(.secondary).padding(.horizontal, 18).padding(.vertical, 8)
             }
-            Text("Historie se ukládá od zapnutí v Termichu. Nejde o import staré historie serveru. Nerozpoznané prompty a celoobrazovkové programy se přeskočí.").font(.caption).foregroundStyle(.secondary)
-        }.padding(24).frame(width: 780, height: 560)
-            .onChange(of: query) { _ in limit = 200 }
+            if let error = history.error ?? browser.error { Text(error).foregroundStyle(.red).padding(18) }
+            if history.busy || browser.loading { ProgressView("Vyhledávám…").controlSize(.small).padding(.horizontal, 18).padding(.vertical, 8) }
+            ScrollView {
+                LazyVStack(alignment: .leading, spacing: 0) {
+                    if entries.isEmpty {
+                        Text(store.historyQuery.isEmpty ? tr("Historie je zatím prázdná.") : tr("Žádné odpovídající příkazy."))
+                            .foregroundStyle(.secondary).padding(24)
+                    }
+                    ForEach(entries) { entry in
+                        VStack(alignment: .leading, spacing: 10) {
+                            HistoryCommandText(value: entry.command, query: store.historyQuery)
+                            HStack(spacing: 12) {
+                                Text(entry.target).textSelection(.enabled)
+                                Text(entry.date, style: .date)
+                                Text(entry.date, style: .time)
+                                Spacer()
+                                Button("Kopírovat") {
+                                    NSPasteboard.general.clearContents()
+                                    NSPasteboard.general.setString(entry.command, forType: .string)
+                                }.help("Kopírovat příkaz do schránky")
+                                Button("Vložit do terminálu") {
+                                    guard let session = store.active else { return }
+                                    let terminal = session.terminal
+                                    terminal.send(txt: terminal.getTerminal().bracketedPasteMode ? "\u{1b}[200~" + entry.command + "\u{1b}[201~" : entry.command)
+                                    store.select(session.id)
+                                }.disabled(store.active == nil).help("Vložit příkaz bez spuštění. Spusťte jej Enterem.")
+                            }.font(.caption).foregroundStyle(.secondary)
+                        }.padding(.horizontal, 20).padding(.vertical, 14)
+                        Rectangle().fill(theme.foregroundColor.opacity(0.08)).frame(height: 1)
+                    }
+                }
+            }.frame(maxWidth: .infinity, maxHeight: .infinity)
+            HStack {
+                Text(String(format: tr("%d příkazů"), entries.count)).font(.caption).foregroundStyle(.secondary)
+                Button("Novější") { browser.newer() }.disabled(!browser.hasNewer || browser.loading)
+                Button("Starší") { browser.older() }.disabled(!browser.hasOlder || browser.loading)
+                Spacer()
+                Image(systemName: history.encrypted ? "lock.fill" : "lock.open").help(history.encrypted ? tr("Historie je šifrovaná") : tr("Historie není šifrovaná"))
+                Button("Smazat celou historii…", role: .destructive) { confirmClear = true }.disabled(history.busy)
+            }.padding(14).background(theme.sidebarColor)
+        }.frame(maxWidth: .infinity, maxHeight: .infinity)
+            .onAppear { reload() }
+            .onChange(of: store.historyQuery) { _ in reload() }
+            .onChange(of: store.historyAllConnections) { _ in reload() }
+            .onChange(of: store.activeID) { _ in if !store.historyAllConnections { reload() } }
+            .onChange(of: history.revision) { _ in browser.refresh() }
             .alert("Smazat místní historii příkazů?", isPresented: $confirmClear) {
-                Button("Smazat", role: .destructive) { history.clear(); revision += 1 }
+                Button("Smazat", role: .destructive) { history.clear() }
                 Button("Zrušit", role: .cancel) {}
             }
     }

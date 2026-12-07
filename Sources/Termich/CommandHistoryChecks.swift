@@ -2,6 +2,9 @@ import Foundation
 import AppKit
 
 func checkCommandHistory(in directory: URL, check: (Bool, String) -> Void) {
+    let ranges = CommandHistory.matchRanges(in: "echo TEST test žluťoučký", query: "test")
+    check(ranges.count == 2 && CommandHistory.matchRanges(in: "ŽLUŤOUČKÝ", query: "žluťoučký").count == 1,
+          "History highlighting finds repeated matches and Unicode case variants")
     let suite = "TermichCommandHistory." + UUID().uuidString
     let preferences = UserDefaults(suiteName: suite)!
     defer { preferences.removePersistentDomain(forName: suite) }
@@ -28,6 +31,25 @@ func checkCommandHistory(in directory: URL, check: (Bool, String) -> Void) {
     check(reopened.search("", connection: nil, limit: 200).count == 2
         && reopened.search("' OR 1=1 --", connection: nil, limit: 200).isEmpty,
         "All-connection history and literal SQL-safe searching work")
+    let store = Store(historyLocation: directory.appendingPathComponent("history-panel-connections.json"), startInitial: false, preferences: preferences, commandHistory: reopened)
+    store.open(local)
+    let sessionIDs = store.visibleIDs
+    store.openCommandHistory()
+    store.historyQuery = "grep"
+    check(store.historyTabOpen && store.showCommandHistory && store.visibleIDs == sessionIDs,
+          "Opening history occupies the content area without replacing live session panes")
+    if let id = store.activeID { store.select(id) }
+    check(!store.showCommandHistory && store.historyTabOpen && store.historyQuery == "grep",
+          "Switching back to a connection preserves the history tab and query")
+    store.openCommandHistory(); store.closeCommandHistory()
+    check(!store.historyTabOpen && !store.showCommandHistory && store.visibleIDs == sessionIDs,
+          "Closing the history tab leaves terminal layout intact")
+        let browser = HistoryResults(history: reopened)
+    browser.reload(query: "echo", target: nil)
+    browser.reload(query: "grep", target: nil)
+    RunLoop.current.run(until: Date().addingTimeInterval(0.35))
+    check(!browser.loading && browser.entries.count == 1 && browser.entries.first?.command.hasPrefix("grep") == true,
+          "Rapid live searches discard stale results and show only the latest matching query")
     let surface = TerminalSurface(frame: NSRect(x: 0, y: 0, width: 800, height: 300))
     surface.feed(text: "root@demo:~ # echo test")
     let row = surface.getTerminal().historyCursorRow

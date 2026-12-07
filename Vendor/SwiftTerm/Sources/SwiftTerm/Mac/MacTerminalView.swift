@@ -939,10 +939,12 @@ open class TerminalView: NSView, NSTextInputClient, NSUserInterfaceValidations, 
         }
     }
     
+    /// Supplies the current keyboard state when mouse events omit modifier flags.
+    public var mouseModifierFlags: () -> NSEvent.ModifierFlags = { NSEvent.modifierFlags }
     private var localSelectionGesture = false
     open override func mouseDown(with event: NSEvent) {
         // Fn selects terminal text on macOS, including inside mouse-aware applications.
-        localSelectionGesture = event.modifierFlags.contains(.function) || NSEvent.modifierFlags.contains(.function) || functionKeyHeld || !allowMouseReporting || !terminal.mouseMode.sendButtonPress()
+        localSelectionGesture = event.modifierFlags.contains(.function) || mouseModifierFlags().contains(.function) || functionKeyHeld || !allowMouseReporting || !terminal.mouseMode.sendButtonPress()
         if !localSelectionGesture && allowMouseReporting && terminal.mouseMode.sendButtonPress() {
             sharedMouseEvent(with: event)
             return

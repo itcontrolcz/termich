@@ -4,7 +4,7 @@
 
 A fast, native terminal by **ITcontrol**, built for working with several local and SSH sessions side by side.
 
-**Current version: 0.13.0 · macOS 13+ · Apple Silicon build verified.** Windows and Linux are planned, not implemented. End users do not need Node.js, Java, Python, Homebrew, or Rust to run the macOS app.
+**Current version: 0.14.0 · macOS 13+ · Apple Silicon build verified.** Windows and Linux are planned, not implemented. End users do not need Node.js, Java, Python, Homebrew, or Rust to run the macOS app.
 
 [Česky](docs/README.cs.md) · [User guide](docs/USAGE.md) · [Build](docs/BUILD.md) · [Architecture](docs/ARCHITECTURE.md) · [Roadmap](docs/ROADMAP.md)
 
@@ -44,7 +44,7 @@ Choose either option for macOS 13+ on Apple Silicon:
 
 | Option | How it works |
 | --- | --- |
-| [Download the app ZIP](https://github.com/itcontrolcz/termich/releases/tag/v0.13.0) | Ready to run; no build tools required. **Not Apple-notarized:** macOS can require manual security approval on installation or an update. |
+| [Download the app ZIP](https://github.com/itcontrolcz/termich/releases/tag/v0.14.0) | Ready to run; no build tools required. **Not Apple-notarized:** macOS can require manual security approval on installation or an update. |
 | **Homebrew source build** | Compiles on your Mac. Requires Homebrew and Swift 5.9+ from Xcode/Command Line Tools. Updates from the app run Homebrew in the background. |
 
 ```sh
@@ -76,7 +76,7 @@ For developers on macOS, with Xcode or Swift 5.9+ Command Line Tools installed:
 ./build.command
 ```
 
-This creates a standalone `Termich.app` and ZIP next to the repository directory. The script uses the vendored SwiftTerm source and Sparkle framework and requires no package downloads. The local build has an ad-hoc signature; public distribution still needs Apple signing/notarization.
+This creates a standalone `Termich.app` and ZIP next to the repository directory. The script uses vendored SwiftTerm and SQLCipher sources and the Sparkle framework and requires no package downloads. The local build has an ad-hoc signature; public distribution still needs Apple signing/notarization.
 
 For end users, extract the app ZIP and move the application to Applications. Optional shells such as fish must already be installed if selected. The default shell uses the existing system shell.
 
@@ -125,6 +125,8 @@ See [update publishing](docs/UPDATES.md) for maintainers.
 
 ### Local command history
 
-Use the toolbar clock or **⌘⇧R** to search recognized commands from the current connection or all connections, copy them, or insert them without running them. History persists locally across logins and can be disabled or cleared. It starts when recording is enabled and does not import old server history. The conservative recognizer skips passwords, full-screen programs and unrecognized prompts; see [command history](docs/USAGE.md#command-history) for limits and privacy controls.
+Use the toolbar clock or **⌘⇧R** to open command history as a full-size workspace tab alongside your sessions. Type in the top search field to filter rows live and highlight matching text. Search all connections or the last active connection, copy commands, or insert them without running them. Indexed searches run in the background with bounded caches and 200-row pages. Optional encryption in **Settings → General** protects both commands and the index; its key is stored in this Mac's Keychain. Commands may include sensitive arguments. See [history and privacy controls](docs/USAGE.md#command-history).
+
+![Searchable command history](docs/screenshots/command-history.png)
 
 Option+Left/Right navigate by words. ⌘T or Ctrl+T opens the connection picker with the default local shell first; Enter opens that choice.

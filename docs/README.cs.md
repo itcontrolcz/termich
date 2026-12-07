@@ -90,3 +90,14 @@ Instalátor Homebrew umí zajistit chybějící Apple Command Line Tools. Celý 
 není pro Termich potřeba. Pokud už jsou nástroje přítomné, ale zastaralé, aktualizují
 se přes systémovou Aktualizaci softwaru; plný Xcode přes App Store. Ruční stažení
 z webu Apple je pouze náhradní řešení při potížích. Viz [instalace Homebrew](HOMEBREW.md).
+
+## Historie příkazů
+
+Ikona hodin nebo ⌘⇧R otevře historii jako velký panel s vlastní položkou vlevo.
+Hledání nahoře průběžně filtruje řádky a zvýrazní nalezený text. Velká historie
+se načítá po 200 příkazech a používá fulltextový index i omezenou cache.
+V Nastavení → Obecné lze zapnout šifrování příkazů i indexu; klíč zůstává
+v Klíčence tohoto Macu. Šifrování je zpočátku vypnuté a hledání s ním může být
+pomalejší. Přepnutí převede existující historii. Při ztrátě klíče ji nelze přečíst.
+Heslo uvedené přímo v argumentu příkazu může být uložené; skryté zadávání hesel
+se nezaznamenává. Před zapnutím zavřete starší kopie Termichu.

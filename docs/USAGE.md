@@ -64,11 +64,23 @@ Inside mouse-aware programs such as MC, hold **Fn** while dragging to select ter
 
 ## Command history
 
-Open the toolbar clock icon or **⌘⇧R**. Search all recorded commands for the active connection, or enable **All sessions** to search across connections. **Copy** writes a command to the clipboard. **Insert into Terminal** inserts it at the cursor without pressing Enter. **Show More** pages through older results; the stored database has no automatic age/count deletion.
+Open the toolbar clock icon or **⌘⇧R**. History opens as a full-size tab in the main workspace and appears in the left list. Switching back to a connection preserves its search text and leaves the shell running. Closing the history tab does not close a connection.
+
+Type in the top search field (or press **⌘F**) to filter results as you type; matching text is highlighted. **All sessions** searches across targets; turn it off for the last active connection. Commands use readable monospaced text with wrapping for long lines. **Copy** writes a command to the clipboard. **Insert into Terminal** switches back to the last active connection and inserts it at the cursor without pressing Enter. **Older/Newer** browses 200-row pages; the stored database has no automatic age/count deletion.
+
+Searches and indexing run on a serial background worker. FTS5 trigram indexes support literal substring searching from three characters; one- and two-character queries scan matching rows in the background. Typing is debounced and stale queries are discarded. The result-page cache is limited to 32 entries/about 8 MiB and SQLite's page cache to 8 MiB, rather than loading the entire history into the interface.
 
 Termich records recognized, visible shell command lines when Return is pressed and the terminal receives their echoed submission. It does not record raw keystrokes or hidden password/passphrase input. It skips alternate-screen/mouse-aware programs, unrecognized prompts, lines longer than 16 KiB, and commands starting with a space. Common `user@host` prompts are supported; arbitrary/custom/multiline prompts and commands submitted by multiline paste may be skipped. This is a conservative command recognizer, not an authoritative audit log of every server-side command.
 
-Recording starts when enabled; existing remote history is not imported. Commands and arguments may contain sensitive text. Turn recording off in **Settings → General** or the history window, use a leading space for a private command, or delete local history with confirmation. Data remains in `~/Library/Application Support/Termich/command-history.sqlite`, with file permissions 0600, and is never part of GitHub releases. The SQLite runtime is supplied by macOS.
+Recording starts when enabled; existing remote history is not imported. Commands and arguments may contain sensitive text. Turn recording off in **Settings → General** use a leading space for a private command, or delete local history with confirmation. Data remains in `~/Library/Application Support/Termich/command-history.sqlite`, with file permissions 0600, and is never part of GitHub releases. SQLCipher Community Edition is built into the native app; there is no additional database service or language runtime to install.
+
+### Optional history encryption
+
+In **Settings → General**, enable **Encrypt local command history**. Encryption is off by default. Enabling or disabling it converts existing records and the full-text index on the background worker, validates the converted database, then atomically replaces the original. A conversion failure keeps the original database and pauses recording; it does not silently continue writing unencrypted records. Resolve the error and retry the switch. Searching may be slower with encryption.
+
+The random database key is stored in this Mac's Keychain, not in the database, preferences or GitHub. If Keychain is locked, access is denied or the key is lost, the encrypted database cannot be read; Termich does not create an unencrypted replacement. Moving the database to another Mac without its key will not make it readable. Encryption protects stored data, not commands displayed in the unlocked application or copied to the clipboard. It cannot retroactively erase plaintext copies in existing backups, filesystem snapshots or previously freed disk blocks. Close older Termich copies before enabling encryption; older builds cannot open encrypted history.
+
+Unencrypted mode retains file permissions 0600, but its commands and search index can be read by anyone who obtains the database. A password embedded in an ordinary command argument may be recorded. Hidden password prompts are excluded; a leading space skips a recognized command. Use the recording toggle or clear history when appropriate.
 
 Remote shell history is separate and depends on the remote shell's history configuration and shutdown behavior. Use `exit`/`logout` to let a remote shell finish normally; closing a live PTY terminates the session and does not guarantee that the server shell writes its history. Termich's local history persists independently and does not modify remote configuration files.
 
