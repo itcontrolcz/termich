@@ -1,9 +1,9 @@
 class Termich < Formula
   desc "Native macOS terminal with searchable sessions and linked panes"
   homepage "https://github.com/itcontrolcz/termich"
-  url "https://github.com/itcontrolcz/termich/archive/refs/tags/v0.14.0.tar.gz"
-  version "0.14.0"
-  sha256 "881e361e78c5061dfff5b1f866374ebddcfb42fde8776bb4ef53c8c0eb2a6470"
+  url "https://github.com/itcontrolcz/termich/archive/refs/tags/v0.15.0.tar.gz"
+  version "0.15.0"
+  sha256 "9fba1974164f27e9fe92c92a68122521d33d5059221b53add15c7fc763fa8806"
   license "MIT"
 
   depends_on arch: :arm64
@@ -24,17 +24,13 @@ class Termich < Formula
   # Homebrew can rewrite Mach-O linkage after install; restore the bundle seals.
   if respond_to?(:post_install_steps)
     post_install_steps do
-      run "/usr/bin/codesign", args: ["--force", "--sign", "-",
-                                      "{{prefix}}/Termich.app/Contents/Frameworks/Sparkle.framework"]
-      run "/usr/bin/codesign", args: ["--force", "--sign", "-", "{{prefix}}/Termich.app"]
-      run "/usr/bin/codesign", args: ["--verify", "--deep", "--strict", "{{prefix}}/Termich.app"]
+      run "/bin/sh", args: ["{{prefix}}/Termich.app/Contents/Resources/sign-homebrew.sh",
+                            "{{prefix}}/Termich.app"]
     end
   else
     define_method(:post_install) do
       app = prefix/"Termich.app"
-      system "/usr/bin/codesign", "--force", "--sign", "-", app/"Contents/Frameworks/Sparkle.framework"
-      system "/usr/bin/codesign", "--force", "--sign", "-", app
-      system "/usr/bin/codesign", "--verify", "--deep", "--strict", app
+      system "/bin/sh", app/"Contents/Resources/sign-homebrew.sh", app
     end
   end
 
