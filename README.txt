@@ -1,4 +1,4 @@
-Termich 0.10.3
+Termich 0.11.0
 
 Native macOS terminal with a searchable left session list, 1–4 live panes,
 SSH suggestions from history and ~/.ssh/config, configurable shell, editable
@@ -68,3 +68,11 @@ font/color controls. Font, size and live preview are inside the profile editor.
 
 BRANDING
 App name: Termich. Approved icon source is in Assets, with AppIcon.icns in Resources.
+
+IN-APP UPDATES
+Use the update icon in the top toolbar or Termich > Check for Updates.
+Automatic checks run at launch and every four hours while the app is running.
+Release notes are available before and after updating. Settings > General can
+restore SSH/local session targets, pane layout, focus and linked scrolling.
+SSH reconnects; running programs and unsaved edits cannot survive the restart.
+Versions older than 0.11.0 need one manual download to enable updates.

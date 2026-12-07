@@ -8,3 +8,7 @@ work/
 .env
 *.pem
 *.key
+
+__pycache__/
+*.pyc
+.appcast-pending.xml

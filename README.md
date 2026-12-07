@@ -4,7 +4,7 @@
 
 A fast, native terminal by **ITcontrol**, built for working with several local and SSH sessions side by side.
 
-**Current version: 0.10.3 · macOS 13+ · Apple Silicon build verified.** Windows and Linux are planned, not implemented. End users do not need Node.js, Java, Python, Homebrew, or Rust to run the macOS app.
+**Current version: 0.11.0 · macOS 13+ · Apple Silicon build verified.** Windows and Linux are planned, not implemented. End users do not need Node.js, Java, Python, Homebrew, or Rust to run the macOS app.
 
 [Česky](docs/README.cs.md) · [User guide](docs/USAGE.md) · [Build](docs/BUILD.md) · [Architecture](docs/ARCHITECTURE.md) · [Roadmap](docs/ROADMAP.md)
 
@@ -40,7 +40,7 @@ Typed commands are **never broadcast**. This links navigation, not file contents
 
 ## Download
 
-[Download Termich 0.10.3 for macOS Apple Silicon](https://github.com/itcontrolcz/termich/releases/tag/v0.10.3) — a ready-to-run app ZIP; no development tools required. This is a preview release, ad-hoc signed and not Apple-notarized. Requires macOS 13 or later. Intel, Linux and Windows binaries are not available yet.
+[Download Termich 0.11.0 for macOS Apple Silicon](https://github.com/itcontrolcz/termich/releases/tag/v0.11.0) — a ready-to-run app ZIP; no development tools required. This is a preview release, ad-hoc signed and not Apple-notarized. Requires macOS 13 or later. Intel, Linux and Windows binaries are not available yet.
 
 ## Screenshots
 
@@ -62,7 +62,7 @@ For developers on macOS, with Xcode or Swift 5.9+ Command Line Tools installed:
 ./build.command
 ```
 
-This creates a standalone `Termich-0.10.3.app` and ZIP next to the repository directory. The script uses the vendored SwiftTerm source and requires no package downloads. The local build has an ad-hoc signature; public distribution still needs Apple signing/notarization.
+This creates a standalone `Termich.app` and ZIP next to the repository directory. The script uses the vendored SwiftTerm source and Sparkle framework and requires no package downloads. The local build has an ad-hoc signature; public distribution still needs Apple signing/notarization.
 
 For end users, extract the app ZIP and move the application to Applications. Optional shells such as fish must already be installed if selected. The default shell uses the existing system shell.
 
@@ -100,3 +100,11 @@ Application-provided colors, backgrounds and text styles take priority. Highligh
 Full-screen applications using the alternate screen, such as Midnight Commander, use a fixed xterm ANSI palette. Switching terminal profiles changes the shell appearance while keeping those application colors stable. Truecolor and extended indexed application colors remain unchanged.
 
 Use **Home / Fn+Left** to jump to the beginning of terminal history and **End / Fn+Right** to return to the latest output. Linked histories follow these jumps. Full-screen applications receive their normal Home/End keys.
+
+### In-app updates
+
+Use the update icon in the top toolbar or **Termich → Check for Updates…**. Automatic checks run at launch and every four hours while Termich is running; a new version appears in the toolbar without interrupting typing. Review release notes before installing. Each newly installed build also opens its bundled release notes, available again through **What’s New in Termich**.
+
+Updates download and install in the app after verification of their Ed25519 signature. In **Settings → General**, choose whether to check automatically and restore sessions after updating. Restoration reopens local shells/SSH targets, pane layout, focus and linked scrolling. Local directories return when reported by the shell. SSH may require authentication again. **Running programs, unsaved edits and the previous terminal screen cannot survive the restart.** Finish work before choosing Restart and Update. Versions before 0.11.0 require one manual download to enable in-app updates.
+
+See [update publishing](docs/UPDATES.md) for maintainers.

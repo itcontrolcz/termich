@@ -55,3 +55,9 @@ Choices apply to newly opened local zsh sessions. They do not change running ses
 Termich loads the user's startup files in the normal order and stores its own small startup wrappers in `~/Library/Application Support/Termich/ShellIntegration/v1`. It does not rewrite `~/.zshrc`. Custom `ZDOTDIR` locations are honored and restored before interactive work begins.
 
 If Oh My Zsh exists in `~/.oh-my-zsh` or the inherited `ZSH` directory, installed standard and custom themes appear in the picker. The theme is loaded for that Termich session only. Some themes need a Nerd Font, which can be chosen in the profile editor. Their exact appearance is controlled by the original theme rather than the built-in preview. Termich does not install or update Oh My Zsh.
+
+## Selecting and copying text
+
+Drag with the mouse to select text, then press **⌘C** or right-click and choose **Copy**. Double-click selects a word; triple-click selects a line. Selection works in live output and in scrollback history.
+
+Inside mouse-aware programs such as MC, hold **Shift** while dragging to select terminal text. Ordinary clicks remain available to the program. **⌘V** pastes text, while **Ctrl+C** remains the terminal interrupt. Copy preserves the original plain text; automatic color highlighting does not change it.

@@ -111,6 +111,7 @@ final class TerminalSurface: LocalProcessTerminalView {
     }
     override func mouseDown(with event: NSEvent) {
         onFocus?()
+        window?.makeFirstResponder(self)
         super.mouseDown(with: event)
     }
 }
@@ -122,6 +123,7 @@ final class Session: NSObject, ObservableObject, Identifiable, LocalProcessTermi
     @Published var title: String
     @Published var ended = false
     var started = false
+    var workingDirectory: String?
     var promptStyle = "system"
     var onTermination: (() -> Void)?
     init(_ connection: Connection, theme: TerminalTheme = ThemeCatalog.all[0]) {
@@ -160,12 +162,16 @@ final class Session: NSObject, ObservableObject, Identifiable, LocalProcessTermi
         catch { terminal.feed(text: tr("Vzhled promptu nelze načíst. Použije se konfigurace shellu.") + "\r\n") }
         terminal.startProcess(executable: remote ? "/usr/bin/ssh" : connection.target,
                               args: remote ? ["--", connection.target] : ["-l"],
-                              environment: env.map { "\($0.key)=\($0.value)" }, currentDirectory: FileManager.default.homeDirectoryForCurrentUser.path)
+                              environment: env.map { "\($0.key)=\($0.value)" }, currentDirectory: remote ? FileManager.default.homeDirectoryForCurrentUser.path : (workingDirectory ?? FileManager.default.homeDirectoryForCurrentUser.path))
     }
     var text: String { String(decoding: terminal.getTerminal().getBufferAsData(), as: UTF8.self) }
     func sizeChanged(source: LocalProcessTerminalView, newCols: Int, newRows: Int) {}
     func setTerminalTitle(source: LocalProcessTerminalView, title: String) { DispatchQueue.main.async { self.title = title } }
-    func hostCurrentDirectoryUpdate(source: TerminalView, directory: String?) {}
+    func hostCurrentDirectoryUpdate(source: TerminalView, directory: String?) {
+        guard connection.kind == "shell", let directory else { return }
+        let path = directory.hasPrefix("file:") ? URL(string: directory)?.path : directory
+        if let path, path.hasPrefix("/") { workingDirectory = path }
+    }
     func processTerminated(source: TerminalView, exitCode: Int32?) {
         DispatchQueue.main.async {
             guard !self.ended else { return }
@@ -240,7 +246,7 @@ final class Store: ObservableObject {
         let dir = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0].appendingPathComponent("Termich")
         historyURL = historyLocation ?? dir.appendingPathComponent("connections.json")
         if let data = try? Data(contentsOf: historyURL), let saved = try? JSONDecoder().decode([Connection].self, from: data) { history = saved }
-        if startInitial { openDefaultShell() }
+        if startInitial, !restoreUpdateWorkspace(build: Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "") { openDefaultShell() }
     }
     var matchingSessions: [Session] {
         sessions.filter { query.isEmpty || $0.title.localizedCaseInsensitiveContains(query) || $0.connection.detail.localizedCaseInsensitiveContains(query) || $0.text.localizedCaseInsensitiveContains(query) }
@@ -548,6 +554,7 @@ struct ContentView: View {
                     }
                 Text("TERMICH").font(.system(size: 11, weight: .bold, design: .monospaced)).tracking(3)
                 Spacer()
+                UpdateToolbar()
                 Button { store.highlightingPaused.toggle() } label: {
                     Image(systemName: "highlighter").opacity(store.highlightingPaused ? 0.4 : 1)
                 }.help("Pozastavit nebo obnovit automatické zvýrazňování (⌘⇧H).")
@@ -631,12 +638,25 @@ struct ContentView: View {
 
 final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
+        AppUpdates.shared.start()
         NSApp.setActivationPolicy(.regular)
         NSApp.activate(ignoringOtherApps: true)
     }
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
-        let alert = NSAlert(); alert.messageText = tr("Ukončit Termich?"); alert.informativeText = tr("Otevřené terminálové relace budou ukončeny."); alert.addButton(withTitle: tr("Ukončit")); alert.addButton(withTitle: tr("Zrušit"))
-        return alert.runModal() == .alertFirstButtonReturn ? .terminateNow : .terminateCancel
+        let updates = AppUpdates.shared
+        let alert = NSAlert()
+        alert.messageText = tr(updates.installingBuild == nil ? "Ukončit Termich?" : "Restartovat a aktualizovat Termich?")
+        alert.informativeText = tr(updates.installingBuild == nil ? "Otevřené terminálové relace budou ukončeny." : "Běžící programy a neuložené úpravy budou ukončeny. Při zapnuté obnově se po aktualizaci znovu otevřou spojení a rozložení panelů. SSH může vyžadovat přihlášení.")
+        alert.addButton(withTitle: tr(updates.installingBuild == nil ? "Ukončit" : "Restartovat a aktualizovat"))
+        alert.addButton(withTitle: tr("Zrušit"))
+        guard alert.runModal() == .alertFirstButtonReturn else { return .terminateCancel }
+        do { try updates.prepareWorkspace?() }
+        catch {
+            let failure = NSAlert(); failure.messageText = tr("Obnovu spojení nelze uložit.")
+            failure.informativeText = error.localizedDescription; failure.runModal()
+            return .terminateCancel
+        }
+        return .terminateNow
     }
     func applicationWillTerminate(_ notification: Notification) { NotificationCenter.default.post(name: Notification.Name("TermichStop"), object: nil) }
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { true }
@@ -651,8 +671,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         if CommandLine.arguments.contains("--self-test") { runChecks() }
     }
     var body: some Scene {
-        Window("Termich", id: "main") { ContentView(store: store).environment(\.terminalTheme, store.theme).environment(\.locale, Locale(identifier: Bundle.main.preferredLocalizations.first ?? "en")) }.defaultSize(width: 1150, height: 740)
+        Window("Termich", id: "main") { ContentView(store: store).onAppear {
+            AppUpdates.shared.prepareWorkspace = { [weak store] in
+                guard let store else { return }
+                if let target = AppUpdates.shared.installingBuild, AppUpdates.shared.restoreConnections {
+                    try store.saveUpdateWorkspace(source: AppUpdates.currentBuild, target: target)
+                } else { store.discardUpdateWorkspace() }
+            }
+        }.environment(\.terminalTheme, store.theme).environment(\.locale, Locale(identifier: Bundle.main.preferredLocalizations.first ?? "en")) }.defaultSize(width: 1150, height: 740)
             .commands {
+                CommandGroup(after: .appInfo) { UpdateMenuItem() }
                 CommandGroup(replacing: .appSettings) {
                     Button("Nastavení…") { store.showSettings = true }.keyboardShortcut(",", modifiers: .command)
                 }

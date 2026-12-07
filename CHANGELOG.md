@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.11.0 — 2026-12-07
+
+- Download and install signed updates from the application.
+- Show a new-version reminder in the top toolbar without interrupting terminal input.
+- View release notes before installing, after updating and from the application menu.
+- Optionally reopen SSH/local session targets and restore pane layout, active pane and linked scrolling after updating.
+- Preserve reported local working directories; SSH reconnects and running programs or unsaved edits are not restored.
+- Fix mouse selection in live output and scrollback, anchor short drags correctly, and support Shift-drag copying inside mouse-aware applications.
+- Add MIT licensing and bundled third-party notices.
+
+
 ## 0.10.3
 
 - Fixed false path highlighting in wrapped encoded/key output.

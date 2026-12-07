@@ -199,3 +199,22 @@
 "Pozastavit nebo obnovit automatické zvýrazňování (⌘⇧H)." = "Pozastavit nebo obnovit automatické zvýrazňování (⌘⇧H).";
 "Automatické zvýrazňování a jeho barvy upravíte v editoru profilu." = "Automatické zvýrazňování a jeho barvy upravíte v editoru profilu.";
 "Náhled používá skutečné zvýrazňování terminálu. Skupiny, barvy a vlastní pravidla upravíte v editoru profilu." = "Náhled používá skutečné zvýrazňování terminálu. Skupiny, barvy a vlastní pravidla upravíte v editoru profilu.";
+
+"Zkontrolovat aktualizace…" = "Zkontrolovat aktualizace…";
+"Aktualizace" = "Aktualizace";
+"Automaticky kontrolovat nové verze" = "Automaticky kontrolovat nové verze";
+"Aktualizace se stáhne a nainstaluje přímo v aplikaci. Před restartem dokončete práci v otevřených spojeních." = "Aktualizace se stáhne a nainstaluje přímo v aplikaci. Před restartem dokončete práci v otevřených spojeních.";
+"Novinky v Termichu" = "Novinky v Termichu";
+"Novinky nejsou k dispozici." = "Novinky nejsou k dispozici.";
+"Novinky se zobrazí v dialogu aktualizace." = "Novinky se zobrazí v dialogu aktualizace.";
+"Stáhnout a aktualizovat…" = "Stáhnout a aktualizovat…";
+"Všechna vydání" = "Všechna vydání";
+"Dostupná verze %@" = "Dostupná verze %@";
+"Zobrazit novinky nové verze" = "Zobrazit novinky nové verze";
+"Aktualizace aplikace a přehled novinek" = "Aktualizace aplikace a přehled novinek";
+"Po aktualizaci obnovit spojení a rozložení" = "Po aktualizaci obnovit spojení a rozložení";
+"SSH se znovu připojí; běžící programy a neuložené úpravy se neobnoví. Před restartem dokončete práci." = "SSH se znovu připojí; běžící programy a neuložené úpravy se neobnoví. Před restartem dokončete práci.";
+"Restartovat a aktualizovat Termich?" = "Restartovat a aktualizovat Termich?";
+"Běžící programy a neuložené úpravy budou ukončeny. Při zapnuté obnově se po aktualizaci znovu otevřou spojení a rozložení panelů. SSH může vyžadovat přihlášení." = "Běžící programy a neuložené úpravy budou ukončeny. Při zapnuté obnově se po aktualizaci znovu otevřou spojení a rozložení panelů. SSH může vyžadovat přihlášení.";
+"Restartovat a aktualizovat" = "Restartovat a aktualizovat";
+"Obnovu spojení nelze uložit." = "Obnovu spojení nelze uložit.";

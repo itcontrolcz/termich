@@ -29,3 +29,11 @@ Native bitmap comparisons verify identical alternate-screen rendering across eve
 Synthetic native key events cover dedicated Home/End and translated Fn-arrow characters, exact scrollback boundaries without shell input, linked histories and unchanged unlinked panes. Alternate-screen applications receive normal or application-cursor Home/End sequences.
 
 Path-detection regressions use synthetic encoded fragments followed immediately by a shell prompt. They verify that key-like data is not colored as a path, the prompt working directory is independently recognized, and division operators are left unchanged. No real key material is used in fixtures.
+
+## In-app updater (0.11.0)
+
+Configuration checks reject HTTP production feeds, embedded credentials and malformed public keys. Workspace checks cover duplicate SSH connections, four-pane order, active pane, linked scrolling, local directory, one-time consumption, malformed indexes and stale/cancelled upgrades.
+
+A separate temporary application with its own bundle identifier exercised the real Sparkle download, verification, extraction, installation and relaunch path through a loopback-only test server. Its version changed from 1 to 2. A deliberately modified archive was rejected with an EdDSA validation error and the installed version stayed at 1. The installer callback was observed before `applicationShouldTerminate`, giving the app its workspace-saving opportunity. These fixtures never connect to real SSH servers. The helper handles a relaunch without test arguments cleanly.
+
+The production app has no HTTP/ATS exceptions. Production archives are verified using the public key embedded in Info.plist; no private key is in source, resources or release assets. Test the next published version from an older installed build before announcing a new release. Restoring targets is not a guarantee of reconnecting without SSH authentication and cannot restore running remote programs.

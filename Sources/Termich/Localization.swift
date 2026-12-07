@@ -7,6 +7,7 @@ func paneLabel(_ count: Int) -> String { String(format: tr(count == 1 ? "%d pane
 struct GeneralSettings: View {
     @ObservedObject var store: Store
     var body: some View {
+        ScrollView {
         VStack(alignment: .leading, spacing: 16) {
             Text("Jazyk aplikace").font(.headline)
             Picker("Jazyk", selection: $store.languageChoice) {
@@ -17,7 +18,8 @@ struct GeneralSettings: View {
             Text("Změna jazyka se projeví po restartu aplikace.").foregroundStyle(.secondary)
             Text("Popisky ovládání zobrazíš podržením ukazatele nad tlačítkem nebo polem.")
                 .font(.callout).foregroundStyle(.secondary)
-            Spacer()
-        }.padding(20)
+            UpdateSettings()
+        }.padding(20).frame(maxWidth: .infinity, alignment: .leading)
+        }
     }
 }

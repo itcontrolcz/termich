@@ -906,7 +906,7 @@ open class TerminalView: NSView, NSTextInputClient, NSUserInterfaceValidations, 
             return Position (col: Int (x), row: Int (bounds.height-y))
         }
         let col = Int (point.x / cellDimension.width)
-        let row = Int ((frame.height-point.y) / cellDimension.height) + terminal.buffer.yDisp
+        let row = Int ((frame.height-point.y) / cellDimension.height)
         if row < 0 {
             return (Position(col: 0, row: 0), toInt (point))
         }
@@ -934,8 +934,11 @@ open class TerminalView: NSView, NSTextInputClient, NSUserInterfaceValidations, 
         }
     }
     
+    private var localSelectionGesture = false
     open override func mouseDown(with event: NSEvent) {
-        if allowMouseReporting && terminal.mouseMode.sendButtonPress() {
+        // Shift always selects terminal text, including inside mouse-aware applications.
+        localSelectionGesture = event.modifierFlags.contains(.shift) || !allowMouseReporting || !terminal.mouseMode.sendButtonPress()
+        if !localSelectionGesture && allowMouseReporting && terminal.mouseMode.sendButtonPress() {
             sharedMouseEvent(with: event)
             return
         }
@@ -944,12 +947,11 @@ open class TerminalView: NSView, NSTextInputClient, NSUserInterfaceValidations, 
         
         switch event.clickCount {
         case 1:
-            if selection.active == true {
-                if event.modifierFlags.contains(.shift) {
-                    selection.shiftExtend(row: hit.row, col: hit.col)
-                } else {
-                    selection.active = false
-                }
+            if selection.active && event.modifierFlags.contains(.shift) {
+                selection.shiftExtend(row: hit.row, col: hit.col)
+            } else {
+                // Anchor at mouse-down, so even one coalesced drag event selects correctly.
+                selection.startSelection(row: hit.row, col: hit.col)
             }
         case 2:
             selection.selectWordOrExpression(at: Position(col: hit.col, row: hit.row + terminal.buffer.yDisp), in: terminal.buffer)
@@ -979,7 +981,8 @@ open class TerminalView: NSView, NSTextInputClient, NSUserInterfaceValidations, 
                 }
             }
         }
-        if allowMouseReporting && terminal.mouseMode.sendButtonRelease() {
+        defer { localSelectionGesture = false }
+        if !localSelectionGesture && allowMouseReporting && terminal.mouseMode.sendButtonRelease() {
             sharedMouseEvent(with: event)
             return
         }
@@ -995,7 +998,7 @@ open class TerminalView: NSView, NSTextInputClient, NSUserInterfaceValidations, 
     public override func mouseDragged(with event: NSEvent) {
         let mouseHit = calculateMouseHit(with: event)
         let hit = mouseHit.grid
-        if allowMouseReporting {
+        if !localSelectionGesture && allowMouseReporting {
             if terminal.mouseMode.sendMotionEvent() {
                 let flags = encodeMouseEvent(with: event)
             

@@ -4,7 +4,7 @@
 
 - macOS with Xcode or Command Line Tools providing Swift 5.9 or newer.
 - A macOS 13+ deployment target.
-- No downloaded Swift dependencies: SwiftTerm is vendored in `Vendor/SwiftTerm`.
+- No package downloads: SwiftTerm is vendored in `Vendor/SwiftTerm` and Sparkle in `Vendor/Sparkle`.
 
 ## Build
 
@@ -32,7 +32,7 @@ Run from the checkout so localization fixtures can be found. See [testing](TESTI
 
 ## Public release preparation
 
-The current script produces a local ad-hoc signature. A public macOS release still needs a chosen project license, Developer ID signing/notarization, release notes, and verification of the final downloaded archive. No Windows/Linux package is produced by this script. Intel macOS requires its own verified build or a future universal package.
+The current script produces a local ad-hoc signature. Termich is MIT licensed. The preview is ad-hoc signed; Apple Developer ID signing/notarization is not yet configured. Release notes and verification of the final downloaded archive are required. No Windows/Linux package is produced by this script. Intel macOS requires its own verified build or a future universal package.
 
 ## Documentation screenshots
 
@@ -44,4 +44,4 @@ The app can export real views using synthetic sessions without opening a shell o
 
 ## Preview publishing
 
-The `v0.10.3` tag triggers `.github/workflows/release.yml`, which verifies and attaches the locally built macOS ZIP and checksum from `release-assets/v0.10.3`. It publishes a pre-release using the repository's built-in Actions token. The uploaded binary is a locally verified build, not a Linux-runner compilation. Future releases should use a macOS build/sign/notarize pipeline.
+The `v0.11.0` tag triggers `.github/workflows/release.yml`, which verifies the local Ed25519 signature and checksum, attaches the macOS ZIP, and publishes the update feed after the release assets are available from `release-assets/v0.11.0`. It publishes a pre-release using the repository's built-in Actions token. The uploaded binary is a locally verified build, not a Linux-runner compilation. Future releases should use a macOS build/sign/notarize pipeline.

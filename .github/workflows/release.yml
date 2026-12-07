@@ -1,18 +1,21 @@
-name: Publish verified preview
+name: Publish signed preview
 on:
   workflow_dispatch:
     inputs:
       tag:
         description: Existing version tag
         required: true
-        default: v0.10.3
+        default: v0.11.0
   push:
     tags: ['v*']
 permissions:
   contents: read
+concurrency:
+  group: termich-release
+  cancel-in-progress: false
 jobs:
   publish:
-    runs-on: ubuntu-latest
+    runs-on: macos-14
     permissions:
       contents: write
     env:
@@ -21,29 +24,44 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
           ref: ${{ inputs.tag || github.ref_name }}
+          fetch-depth: 0
       - name: Verify the locally built package
         run: |
           [[ "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
           cd "release-assets/$RELEASE_TAG"
-          sha256sum --check SHA256SUMS.txt
+          shasum -a 256 --check SHA256SUMS.txt
+      - name: Verify the local update signature
+        run: |
+          version="${RELEASE_TAG#v}"
+          archive="release-assets/$RELEASE_TAG/Termich-$version-macOS-arm64.zip"
+          public_key=$(python3 -c 'import plistlib,zipfile,sys; print(plistlib.loads(zipfile.ZipFile(sys.argv[1]).read("Termich.app/Contents/Info.plist"))["SUPublicEDKey"])' "$archive")
+          cp "$archive.sig" "$RUNNER_TEMP/archive.sig"
+          signature=$(cat "$RUNNER_TEMP/archive.sig")
+          swift scripts/verify-update.swift "$public_key" "$signature" "$archive"
       - name: Create downloadable preview release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           version="${RELEASE_TAG#v}"
-          gh release create "$RELEASE_TAG" \
-            --verify-tag --prerelease \
-            --title "Termich $version — macOS Preview" \
-            --notes-file "docs/releases/$RELEASE_TAG.md" \
+          if ! gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
+            gh release create "$RELEASE_TAG" --verify-tag --prerelease \
+              --title "Termich $version — macOS Preview" \
+              --notes-file "docs/releases/$RELEASE_TAG.md"
+          fi
+          gh release upload "$RELEASE_TAG" --clobber \
             "release-assets/$RELEASE_TAG/Termich-$version-macOS-arm64.zip" \
             "release-assets/$RELEASE_TAG/SHA256SUMS.txt"
-      - name: Withdraw superseded preview
-        if: env.RELEASE_TAG == 'v0.8.2'
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: gh release edit v0.8.1 --draft
-      - name: Withdraw previous icon preview
-        if: env.RELEASE_TAG == 'v0.8.3'
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: gh release edit v0.8.2 --draft
+      - name: Publish update feed after assets are available
+        run: |
+          version="${RELEASE_TAG#v}"
+          archive="$RUNNER_TEMP/Termich-$version-macOS-arm64.zip"
+          cp "release-assets/$RELEASE_TAG/Termich-$version-macOS-arm64.zip" "$archive"
+          git switch -C update-feed origin/main
+          python3 scripts/update-appcast.py "$version" "$archive" --signature-file "$RUNNER_TEMP/archive.sig"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add appcast.xml
+          if ! git diff --cached --quiet; then
+            git commit -m "Publish update feed for $RELEASE_TAG"
+            git push origin HEAD:main
+          fi

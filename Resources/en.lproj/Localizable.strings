@@ -199,3 +199,22 @@
 "Pozastavit nebo obnovit automatické zvýrazňování (⌘⇧H)." = "Pause or resume automatic highlighting (⌘⇧H).";
 "Automatické zvýrazňování a jeho barvy upravíte v editoru profilu." = "Edit automatic highlighting and its colors in the profile editor.";
 "Náhled používá skutečné zvýrazňování terminálu. Skupiny, barvy a vlastní pravidla upravíte v editoru profilu." = "This preview uses real terminal highlighting. Edit groups, colors and custom rules in the profile editor.";
+
+"Zkontrolovat aktualizace…" = "Check for Updates…";
+"Aktualizace" = "Updates";
+"Automaticky kontrolovat nové verze" = "Automatically check for updates";
+"Aktualizace se stáhne a nainstaluje přímo v aplikaci. Před restartem dokončete práci v otevřených spojeních." = "Updates download and install within the app. Finish work in open connections before restarting.";
+"Novinky v Termichu" = "What's New in Termich";
+"Novinky nejsou k dispozici." = "Release notes are not available.";
+"Novinky se zobrazí v dialogu aktualizace." = "Release notes are available in the update dialog.";
+"Stáhnout a aktualizovat…" = "Download and Update…";
+"Všechna vydání" = "All Releases";
+"Dostupná verze %@" = "Version %@ Available";
+"Zobrazit novinky nové verze" = "View New Version Release Notes";
+"Aktualizace aplikace a přehled novinek" = "App updates and release notes";
+"Po aktualizaci obnovit spojení a rozložení" = "Restore sessions and layout after updating";
+"SSH se znovu připojí; běžící programy a neuložené úpravy se neobnoví. Před restartem dokončete práci." = "SSH reconnects; running programs and unsaved edits cannot be restored. Finish your work before restarting.";
+"Restartovat a aktualizovat Termich?" = "Restart and update Termich?";
+"Běžící programy a neuložené úpravy budou ukončeny. Při zapnuté obnově se po aktualizaci znovu otevřou spojení a rozložení panelů. SSH může vyžadovat přihlášení." = "Running programs and unsaved edits will be closed. If restoration is enabled, sessions and pane layout will reopen after updating. SSH may require authentication.";
+"Restartovat a aktualizovat" = "Restart and Update";
+"Obnovu spojení nelze uložit." = "Unable to save sessions for restoration.";
