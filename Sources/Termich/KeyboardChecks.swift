@@ -7,6 +7,10 @@ func checkKeyboard(check: (Bool, String) -> Void) {
     func key(_ text: String, _ flags: NSEvent.ModifierFlags, code: UInt16 = 8) {
         terminal.keyDown(with: NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: flags, timestamp: 0, windowNumber: 0, context: nil, characters: text, charactersIgnoringModifiers: text, isARepeat: false, keyCode: code)!)
     }
+    key("\u{f702}", .option, code: 123)
+    key("\u{f703}", .option, code: 124)
+    check(bytes == Array("\u{1b}b\u{1b}f".utf8), "Option arrows send backward/forward word sequences without affecting printable Option input")
+    bytes = []
     key("@", .option)
     check(bytes == Array("@".utf8), "Option character uses macOS keyboard layout")
     bytes = []

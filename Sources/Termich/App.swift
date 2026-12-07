@@ -13,6 +13,8 @@ struct Connection: Identifiable, Codable, Hashable {
 
 final class TerminalSurface: LocalProcessTerminalView {
     var onFocus: (() -> Void)?
+    var onNewConnection: (() -> Void)?
+    var onCommandSubmitted: ((String) -> Void)?
     var onScrollRequest: ((ScrollRequest) -> Void)?
     var inputSink: ((ArraySlice<UInt8>) -> Void)?
     var highlightingPaused = false
@@ -87,6 +89,16 @@ final class TerminalSurface: LocalProcessTerminalView {
         if clipboardShortcut(event) { return }
         if event.modifierFlags.contains(.command) { return }
         optionAsMetaKey = false
+        if event.modifierFlags.intersection([.command, .control, .option, .shift]) == .control,
+           event.keyCode == 17, let onNewConnection {
+            onNewConnection()
+            return
+        }
+        if event.modifierFlags.intersection([.command, .control, .option, .shift]) == .option {
+            let arrow = event.charactersIgnoringModifiers?.unicodeScalars.first?.value
+            if event.keyCode == 123 || arrow == 0xF702 { send(txt: "\u{1b}b"); return }
+            if event.keyCode == 124 || arrow == 0xF703 { send(txt: "\u{1b}f"); return }
+        }
         // Printable characters produced by the keyboard layout take precedence
         // over Control translation for combinations such as Czech Option+Control.
         if event.modifierFlags.contains([.option, .control]), let text = event.characters,
@@ -107,7 +119,22 @@ final class TerminalSurface: LocalProcessTerminalView {
             if let onScrollRequest { onScrollRequest(request) } else { performScroll(request) }
             return
         }
+        if (event.keyCode == 36 || event.keyCode == 76), !applicationHandlesScroll,
+           let onCommandSubmitted {
+            let row = getTerminal().historyCursorRow
+            observeSubmittedLine(row: row, attempt: 0, record: onCommandSubmitted)
+        }
         super.keyDown(with: event)
+    }
+    private func observeSubmittedLine(row: Int, attempt: Int, record: @escaping (String) -> Void) {
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) { [weak self] in
+            guard let self else { return }
+            if let line = self.getTerminal().submittedHistoryLine(at: row) {
+                if let command = CommandHistory.command(in: line) { record(command) }
+            } else if attempt < 59 {
+                self.observeSubmittedLine(row: row, attempt: attempt + 1, record: record)
+            }
+        }
     }
     override func mouseDown(with event: NSEvent) {
         onFocus?()
@@ -195,6 +222,7 @@ final class Store: ObservableObject {
     var visibleSessions: [Session] { visibleIDs.compactMap { id in sessions.first { $0.id == id } } }
     @Published var showNew = false
     @Published var showSettings = false
+    @Published var showCommandHistory = false
     @Published var highlightingPaused = false {
         didSet { sessions.forEach { $0.terminal.highlightingPaused = highlightingPaused; $0.terminal.needsDisplay = true } }
     }
@@ -306,6 +334,11 @@ final class Store: ObservableObject {
             guard let self, let s else { return }
             self.close(s)
         }
+        s.terminal.onNewConnection = { [weak self] in self?.showNew = true }
+        s.terminal.onCommandSubmitted = { [weak s] command in
+            guard let s else { return }
+            CommandHistory.shared.record(command, connection: s.connection)
+        }
         s.terminal.onFocus = { [weak self, weak s] in
             guard let self, let s else { return }
             self.focus(s.id)
@@ -342,7 +375,7 @@ final class Store: ObservableObject {
         if pendingClose?.id == s.id { pendingClose = nil }
     }
     func candidates(configURL: URL? = nil) -> [Connection] {
-        var result = history
+        var result = [Connection(kind: "shell", target: defaultShell)] + history
         for shell in [defaultShell] + ShellCatalog.choices.filter(\.available).map(\.path) {
             result.append(Connection(kind: "shell", target: shell))
         }
@@ -555,6 +588,8 @@ struct ContentView: View {
                 Text("TERMICH").font(.system(size: 11, weight: .bold, design: .monospaced)).tracking(3)
                 Spacer()
                 UpdateToolbar()
+                Button { store.showCommandHistory = true } label: { Image(systemName: "clock.arrow.circlepath") }
+                    .help("Historie příkazů (⌘⇧R)")
                 Button { store.highlightingPaused.toggle() } label: {
                     Image(systemName: "highlighter").opacity(store.highlightingPaused ? 0.4 : 1)
                 }.help("Pozastavit nebo obnovit automatické zvýrazňování (⌘⇧H).")
@@ -622,6 +657,7 @@ struct ContentView: View {
             }
         }.foregroundStyle(theme.foregroundColor).background(theme.backgroundColor).preferredColorScheme(theme.light ? .light : .dark).frame(minWidth: store.visibleIDs.count == 3 ? 1000 : 800, minHeight: 480)
             .sheet(isPresented: $store.showNew) { NewConnection(store: store) }
+            .sheet(isPresented: $store.showCommandHistory) { CommandHistoryView(store: store) }
             .sheet(isPresented: $store.showSettings) { ShellSettings(store: store) }
             .alert("Zavřít běžící spojení?", isPresented: Binding(get: { store.pendingClose != nil }, set: { if !$0 { store.pendingClose = nil } })) {
                 Button("Zavřít", role: .destructive) { if let s = store.pendingClose { store.close(s) } }
@@ -697,6 +733,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                     }
                     Button(store.secondary == nil ? tr("Dvě spojení vedle sebe") : tr("Zrušit rozdělení")) { store.toggleSplit() }
                         .keyboardShortcut("d", modifiers: .command).disabled(store.sessions.isEmpty)
+                }
+                CommandGroup(after: .textEditing) {
+                    Button("Historie příkazů") { store.showCommandHistory = true }.keyboardShortcut("r", modifiers: [.command, .shift])
                 }
                 CommandGroup(after: .textEditing) { Button("Hledat ve výstupu") { store.findShown.toggle() }.keyboardShortcut("f", modifiers: .command) }
                 CommandGroup(after: .newItem) { Button("Zavřít spojení") { if let s = store.active { if s.ended { store.close(s) } else { store.pendingClose = s } } }.keyboardShortcut("w", modifiers: .command) }

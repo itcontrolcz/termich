@@ -18,6 +18,7 @@ struct GeneralSettings: View {
             Text("Změna jazyka se projeví po restartu aplikace.").foregroundStyle(.secondary)
             Text("Popisky ovládání zobrazíš podržením ukazatele nad tlačítkem nebo polem.")
                 .font(.callout).foregroundStyle(.secondary)
+            CommandHistorySettings()
             UpdateSettings()
         }.padding(20).frame(maxWidth: .infinity, alignment: .leading)
         }

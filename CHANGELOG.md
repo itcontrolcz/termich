@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.12.0 — 2026-12-07
+
+- Add local searchable command history by connection or across all connections, with clipboard copy and insertion without execution.
+- Recognize common echoed shell command lines conservatively; provide recording and deletion controls without changing remote shell configuration.
+- Restore Option+Left/Right word navigation.
+- Select the default local shell first in the new-connection picker and add Ctrl+T alongside ⌘T.
+
+
 ## 0.11.1 — 2026-12-07
 
 - Use Fn-drag on macOS to select and copy text inside mouse-aware applications; Shift gestures remain available to the running application.

@@ -14,6 +14,7 @@ func runChecks() -> Never {
     do {
         try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: dir) }
+        checkCommandHistory(in: dir, check: check)
         checkUpdateConfiguration(check: check)
         checkUpdateWorkspace(in: dir, check: check)
         checkApplicationColors(in: dir, check: check)

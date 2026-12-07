@@ -1,5 +1,8 @@
-Fn + tažení pro výběr textu v macOS
+Historie příkazů a pohyb klávesnicí
 
-V programech ovládajících myš, například MC, držte při tažení Fn a označte text terminálu. Kopírujte přes ⌘C nebo nabídku pravého tlačítka.
-
-Gesta se Shiftem zůstávají dostupná běžícímu programu. Běžný výstup shellu i historii lze označovat bez modifikátoru.
+• Ikona hodin nebo ⌘⇧R otevře hledání místně zaznamenaných příkazů z aktuálního spojení nebo všech spojení.
+• Příkaz lze zkopírovat nebo vložit do terminálu bez spuštění. Starší výsledky zpřístupní Zobrazit další.
+• Záznam lze vypnout a místní historii smazat. Ukládají se viditelné argumenty příkazů; příkaz s mezerou na začátku se neuloží.
+• Rozpoznávají se běžné prompty user@host. Nerozpoznané prompty, skrytá hesla a celoobrazovkové programy se přeskočí. Stará historie serveru se neimportuje.
+• Option + ←/→ posouvá po slovech.
+• ⌘T nebo Ctrl+T otevře výběr spojení s výchozím místním shellem na prvním místě. Enter jej otevře.

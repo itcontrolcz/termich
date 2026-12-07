@@ -6,9 +6,13 @@ func checkNewConnectionDoubleAction(in directory: URL, check: (Bool, String) -> 
     let preferences = UserDefaults(suiteName: suite)!
     defer { preferences.removePersistentDomain(forName: suite) }
     let store = Store(historyLocation: directory.appendingPathComponent("double-action.json"), startInitial: false, preferences: preferences)
+    preferences.set("/bin/sh", forKey: "defaultShell")
+    store.preferredShell = "/bin/sh"
     let first = Connection(kind: "shell", target: "/bin/sh")
-    let second = Connection(kind: "shell", target: "/bin/bash")
-    store.history = [first, second]
+    let second = Connection(kind: "ssh", target: "demo.example.test")
+    store.history = [second, first]
+    check(store.candidates(configURL: directory.appendingPathComponent("absent-config")).first == first,
+          "Default local shell is first even when the most recent session was SSH")
     store.showNew = true
     let host = NSHostingView(rootView: NewConnection(store: store))
     let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 638, height: 508), styleMask: [.titled], backing: .buffered, defer: false)
@@ -40,6 +44,10 @@ func checkNewConnectionDoubleAction(in directory: URL, check: (Bool, String) -> 
     list.keyDown(with: enter)
     check(store.sessions.count == 2 && store.active?.connection == first && !store.showNew,
           "Enter opens the highlighted connection from the native list")
+    let shortcut = NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: .control, timestamp: 0, windowNumber: window.windowNumber, context: nil, characters: "t", charactersIgnoringModifiers: "t", isARepeat: false, keyCode: 17)!
+    store.showNew = false
+    store.active?.terminal.keyDown(with: shortcut)
+    check(store.showNew, "Control-T opens the connection picker from the terminal")
     list.deselectAll(nil)
     _ = NSApp.sendAction(action, to: list.target, from: list)
     check(store.sessions.count == 2, "Empty connection selection opens no session")

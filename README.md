@@ -4,7 +4,7 @@
 
 A fast, native terminal by **ITcontrol**, built for working with several local and SSH sessions side by side.
 
-**Current version: 0.11.1 · macOS 13+ · Apple Silicon build verified.** Windows and Linux are planned, not implemented. End users do not need Node.js, Java, Python, Homebrew, or Rust to run the macOS app.
+**Current version: 0.12.0 · macOS 13+ · Apple Silicon build verified.** Windows and Linux are planned, not implemented. End users do not need Node.js, Java, Python, Homebrew, or Rust to run the macOS app.
 
 [Česky](docs/README.cs.md) · [User guide](docs/USAGE.md) · [Build](docs/BUILD.md) · [Architecture](docs/ARCHITECTURE.md) · [Roadmap](docs/ROADMAP.md)
 
@@ -40,7 +40,7 @@ Typed commands are **never broadcast**. This links navigation, not file contents
 
 ## Download
 
-[Download Termich 0.11.1 for macOS Apple Silicon](https://github.com/itcontrolcz/termich/releases/tag/v0.11.1) — a ready-to-run app ZIP; no development tools required. This is a preview release, ad-hoc signed and not Apple-notarized. Requires macOS 13 or later. Intel, Linux and Windows binaries are not available yet.
+[Download Termich 0.12.0 for macOS Apple Silicon](https://github.com/itcontrolcz/termich/releases/tag/v0.12.0) — a ready-to-run app ZIP; no development tools required. This is a preview release, ad-hoc signed and not Apple-notarized. Requires macOS 13 or later. Intel, Linux and Windows binaries are not available yet.
 
 ## Screenshots
 
@@ -108,3 +108,9 @@ Use the update icon in the top toolbar or **Termich → Check for Updates…**. 
 Updates download and install in the app after verification of their Ed25519 signature. In **Settings → General**, choose whether to check automatically and restore sessions after updating. Restoration reopens local shells/SSH targets, pane layout, focus and linked scrolling. Local directories return when reported by the shell. SSH may require authentication again. **Running programs, unsaved edits and the previous terminal screen cannot survive the restart.** Finish work before choosing Restart and Update. Versions before 0.11.0 require one manual download to enable in-app updates.
 
 See [update publishing](docs/UPDATES.md) for maintainers.
+
+### Local command history
+
+Use the toolbar clock or **⌘⇧R** to search recognized commands from the current connection or all connections, copy them, or insert them without running them. History persists locally across logins and can be disabled or cleared. It starts when recording is enabled and does not import old server history. The conservative recognizer skips passwords, full-screen programs and unrecognized prompts; see [command history](docs/USAGE.md#command-history) for limits and privacy controls.
+
+Option+Left/Right navigate by words. ⌘T or Ctrl+T opens the connection picker with the default local shell first; Enter opens that choice.

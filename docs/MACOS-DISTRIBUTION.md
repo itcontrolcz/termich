@@ -1,6 +1,6 @@
 # Apple signing and notarization
 
-The currently published 0.11.1 preview has an ad-hoc signature and is not Apple-notarized. macOS can block first launch and require an administrator to approve it. Sparkle archive signatures protect updates but do not replace Apple Developer ID signing or notarization.
+The currently published 0.12.0 preview has an ad-hoc signature and is not Apple-notarized. macOS can block first launch and require an administrator to approve it. Sparkle archive signatures protect updates but do not replace Apple Developer ID signing or notarization.
 
 ## Required account setup
 

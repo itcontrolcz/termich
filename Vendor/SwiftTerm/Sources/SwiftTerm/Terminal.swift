@@ -4628,6 +4628,32 @@ open class Terminal {
      * Zero-based (row, column) of cursor location relative to visible part of display.
      * Returns: a tuple, where the first element contains the column (x) and the second the row (y) where the cursor is.
      */
+    /// Absolute cursor row for conservative, visible command-history observation.
+    public var historyCursorRow: Int { buffer.linesTop + buffer.yBase + buffer.y }
+    public func submittedHistoryLine(at row: Int) -> String? {
+        guard !isCurrentBufferAlternate, historyCursorRow > row,
+              var line = getScrollInvariantLine(row: row) else { return nil }
+        var first = row
+        var count = 0
+        while line.isWrapped && count < 32 {
+            first -= 1; count += 1
+            guard let previous = getScrollInvariantLine(row: first) else { return nil }
+            line = previous
+        }
+        guard !line.isWrapped else { return nil }
+        var text = ""
+        var current = first
+        while true {
+            let following = getScrollInvariantLine(row: current + 1)
+            let wraps = following?.isWrapped == true
+            text += line.translateToString(trimRight: !wraps)
+            guard wraps else { return text }
+            current += 1
+            guard current < historyCursorRow, current - first < 32, let following else { return nil }
+            line = following
+        }
+    }
+
     public func getCursorLocation() -> (x: Int, y: Int) {
         return (buffer.x, buffer.y)
     }

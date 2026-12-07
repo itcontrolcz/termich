@@ -1,6 +1,6 @@
 # Termich – česky
 
-Termich je nativní terminál od **ITcontrol** pro více místních a SSH relací. Aktuální verze **0.11.1** funguje na macOS 13+; ověřené sestavení je pro Apple Silicon. Linux a Windows jsou zatím plán, nikoli hotové verze.
+Termich je nativní terminál od **ITcontrol** pro více místních a SSH relací. Aktuální verze **0.12.0** funguje na macOS 13+; ověřené sestavení je pro Apple Silicon. Linux a Windows jsou zatím plán, nikoli hotové verze.
 
 ## Co umí
 
@@ -62,3 +62,11 @@ Ikona aktualizací v horní liště a nabídka **Termich → Zkontrolovat aktual
 V **Nastavení → Obecné** lze zapnout obnovu spojení po aktualizaci. Obnoví se cíle SSH, místní shelly, rozložení, aktivní panel a společný posun; místní adresář jen tehdy, pokud jej shell oznámil. SSH může znovu požádat o přihlášení. **Běžící programy, neuložené úpravy ani předchozí obrazovka terminálu se neobnoví.** Před restartem dokončete práci. Z verze starší než 0.11.0 je potřeba jednou stáhnout nový balíček ručně.
 
 V MC a dalších programech ovládajících myš označujte text přes **Fn + tažení** a kopírujte přes **⌘C** nebo pravé tlačítko. V běžném shellu lze text označovat bez modifikátoru.
+
+## Místní historie příkazů
+
+Ikona hodin nebo **⌘⇧R** otevře prohledávání zaznamenaných příkazů. Přepínač **Všechna spojení** hledá napříč spojeními; příkaz lze zkopírovat nebo vložit do terminálu bez spuštění. Historie se ukládá místně a zůstává mezi přihlášeními. V nastavení nebo přímo v okně historie lze záznam vypnout a historii smazat.
+
+Zaznamenávají se rozpoznané viditelné příkazové řádky od zapnutí funkce. Nejde o import staré historie serveru ani úplný audit: nerozpoznané či víceřádkové prompty, skrytá hesla, celoobrazovkové programy a víceřádkové vložení se přeskakují. Viditelné argumenty příkazů se ukládají; příkaz začínající mezerou se neuloží.
+
+**Option + ←/→** posouvá po slovech. **⌘T** i **Ctrl+T** otevřou nové spojení s výchozím místním shellem na prvním místě; stačí Enter.

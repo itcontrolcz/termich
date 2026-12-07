@@ -28,6 +28,6 @@ else
   codesign --verify --deep --strict "$app_path"
   print 'Local development build: ad-hoc signed, not Apple-notarized.'
 fi
-ditto -c -k --norsrc --noextattr --keepParent "$app_path" ../Termich-0.11.1-macOS-arm64.zip
+ditto -c -k --norsrc --noextattr --keepParent "$app_path" ../Termich-0.12.0-macOS-arm64.zip
 ditto --norsrc --noextattr "$app_path" ../Termich.app
 print 'Done: Termich.app and the verified ZIP are in the parent directory.'

@@ -61,3 +61,15 @@ If Oh My Zsh exists in `~/.oh-my-zsh` or the inherited `ZSH` directory, installe
 Drag with the mouse to select text, then press **⌘C** or right-click and choose **Copy**. Double-click selects a word; triple-click selects a line. Selection works in live output and in scrollback history.
 
 Inside mouse-aware programs such as MC, hold **Fn** while dragging to select terminal text. Ordinary clicks remain available to the program. **⌘V** pastes text, while **Ctrl+C** remains the terminal interrupt. Copy preserves the original plain text; automatic color highlighting does not change it.
+
+## Command history
+
+Open the toolbar clock icon or **⌘⇧R**. Search all recorded commands for the active connection, or enable **All sessions** to search across connections. **Copy** writes a command to the clipboard. **Insert into Terminal** inserts it at the cursor without pressing Enter. **Show More** pages through older results; the stored database has no automatic age/count deletion.
+
+Termich records recognized, visible shell command lines when Return is pressed and the terminal receives their echoed submission. It does not record raw keystrokes or hidden password/passphrase input. It skips alternate-screen/mouse-aware programs, unrecognized prompts, lines longer than 16 KiB, and commands starting with a space. Common `user@host` prompts are supported; arbitrary/custom/multiline prompts and commands submitted by multiline paste may be skipped. This is a conservative command recognizer, not an authoritative audit log of every server-side command.
+
+Recording starts when enabled; existing remote history is not imported. Commands and arguments may contain sensitive text. Turn recording off in **Settings → General** or the history window, use a leading space for a private command, or delete local history with confirmation. Data remains in `~/Library/Application Support/Termich/command-history.sqlite`, with file permissions 0600, and is never part of GitHub releases. The SQLite runtime is supplied by macOS.
+
+Remote shell history is separate and depends on the remote shell's history configuration and shutdown behavior. Use `exit`/`logout` to let a remote shell finish normally; closing a live PTY terminates the session and does not guarantee that the server shell writes its history. Termich's local history persists independently and does not modify remote configuration files.
+
+**Option+Left / Option+Right** send standard backward/forward word sequences. **⌘T** and **Ctrl+T** open the connection picker, with the configured default local shell selected first. Press Enter to open it; typing a query filters the choices as before.
