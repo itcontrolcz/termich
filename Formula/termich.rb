@@ -5,6 +5,7 @@ class Termich < Formula
   version "0.13.0"
   sha256 "9236f24c60179c466d495c8c62763f56948350ba6d26d302afc9554bae60576a"
   license "MIT"
+  revision 1
 
   depends_on arch: :arm64
   depends_on macos: :ventura
@@ -19,6 +20,14 @@ class Termich < Formula
       exec /usr/bin/open -n "#{opt_prefix}/Termich.app" --args "$@"
     EOS
     chmod 0755, bin/"termich"
+  end
+
+  def post_install
+    # Homebrew can rewrite Mach-O linkage after install; restore the bundle seals.
+    app = prefix/"Termich.app"
+    system "/usr/bin/codesign", "--force", "--sign", "-", app/"Contents/Frameworks/Sparkle.framework"
+    system "/usr/bin/codesign", "--force", "--sign", "-", app
+    system "/usr/bin/codesign", "--verify", "--deep", "--strict", app
   end
 
   def caveats
@@ -37,6 +46,7 @@ class Termich < Formula
   end
 
   test do
+    system "/usr/bin/codesign", "--verify", "--deep", "--strict", prefix/"Termich.app"
     system "#{prefix}/Termich.app/Contents/MacOS/Termich", "--localization-check", "en", "-AppleLanguages", "(en)"
   end
 end

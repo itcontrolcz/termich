@@ -21,6 +21,14 @@ class Termich < Formula
     chmod 0755, bin/"termich"
   end
 
+  def post_install
+    # Homebrew can rewrite Mach-O linkage after install; restore the bundle seals.
+    app = prefix/"Termich.app"
+    system "/usr/bin/codesign", "--force", "--sign", "-", app/"Contents/Frameworks/Sparkle.framework"
+    system "/usr/bin/codesign", "--force", "--sign", "-", app
+    system "/usr/bin/codesign", "--verify", "--deep", "--strict", app
+  end
+
   def caveats
     <<~EOS
       Start Termich with:
@@ -37,6 +45,7 @@ class Termich < Formula
   end
 
   test do
+    system "/usr/bin/codesign", "--verify", "--deep", "--strict", prefix/"Termich.app"
     system "#{prefix}/Termich.app/Contents/MacOS/Termich", "--localization-check", "en", "-AppleLanguages", "(en)"
   end
 end
