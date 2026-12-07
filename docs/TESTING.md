@@ -49,9 +49,23 @@ The updater checks use a temporary fake Homebrew executable to verify command or
 (`update`, then a targeted `upgrade`), duplicate-run prevention, success detection
 and failure handling without changing installed packages.
 
-A source formula installation was attempted locally. Homebrew downloaded and
-verified the source archive, but refused the installed Xcode 15.0.1 and Command
-Line Tools on macOS 27 before compilation. A complete Homebrew install/upgrade/
-relaunch has therefore not been verified on this machine. Use developer tools
-supported by both the installed macOS and Homebrew. Direct Swift builds do not
-exercise Homebrew's toolchain checks.
+The public 0.13.0 source formula was installed, upgraded to recipe revision 1,
+and reinstalled on macOS 27.2.1 using Xcode/Command Line Tools 27.2. The installed
+application passed functional checks, the Homebrew formula test, deep/strict code
+signature verification and a Launch Services localization smoke launch.
+
+Homebrew's linkage processing invalidated the original embedded framework seal;
+the formula now restores the local signatures after that processing and verifies
+the entire bundle. The post-install step uses Homebrew 7's declarative interface
+with a compatibility branch for older Homebrew (that branch has not been tested
+on an older Homebrew installation).
+
+Previously, Homebrew rejected Xcode 15.0.1 on macOS 27 before compilation even
+though a direct Swift build succeeded. This is Homebrew's host-toolchain check;
+Termich still declares Swift 5.9 and macOS 13 minimums. Use Apple tools compatible
+with the installed macOS and Homebrew.
+
+The full in-app upgrade-to-a-newer-app-build and confirmed relaunch has not yet
+been exercised against a second public Homebrew app version. Command ordering,
+restart readiness and failures are covered by isolated updater checks. Existing
+SSH processes do not survive restart; workspace restoration reconnects targets.
