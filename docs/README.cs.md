@@ -1,6 +1,6 @@
 # Termich – česky
 
-Termich je nativní terminál od **ITcontrol** pro více místních a SSH relací. Aktuální verze **0.11.0** funguje na macOS 13+; ověřené sestavení je pro Apple Silicon. Linux a Windows jsou zatím plán, nikoli hotové verze.
+Termich je nativní terminál od **ITcontrol** pro více místních a SSH relací. Aktuální verze **0.11.1** funguje na macOS 13+; ověřené sestavení je pro Apple Silicon. Linux a Windows jsou zatím plán, nikoli hotové verze.
 
 ## Co umí
 
@@ -60,3 +60,5 @@ Termich je dostupný pod [licencí MIT](../LICENSE). Licence knihoven a dalšíc
 Ikona aktualizací v horní liště a nabídka **Termich → Zkontrolovat aktualizace…** otevřou kontrolu nové verze. Automatická kontrola probíhá při spuštění a každé čtyři hodiny během běhu aplikace. Dostupná verze se ohlásí v liště a nepřeruší psaní. Novinky lze zobrazit před instalací i kdykoliv později; po instalaci nové verze se otevřou automaticky.
 
 V **Nastavení → Obecné** lze zapnout obnovu spojení po aktualizaci. Obnoví se cíle SSH, místní shelly, rozložení, aktivní panel a společný posun; místní adresář jen tehdy, pokud jej shell oznámil. SSH může znovu požádat o přihlášení. **Běžící programy, neuložené úpravy ani předchozí obrazovka terminálu se neobnoví.** Před restartem dokončete práci. Z verze starší než 0.11.0 je potřeba jednou stáhnout nový balíček ručně.
+
+V MC a dalších programech ovládajících myš označujte text přes **Fn + tažení** a kopírujte přes **⌘C** nebo pravé tlačítko. V běžném shellu lze text označovat bez modifikátoru.

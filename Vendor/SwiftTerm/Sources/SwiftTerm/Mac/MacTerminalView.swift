@@ -936,8 +936,8 @@ open class TerminalView: NSView, NSTextInputClient, NSUserInterfaceValidations, 
     
     private var localSelectionGesture = false
     open override func mouseDown(with event: NSEvent) {
-        // Shift always selects terminal text, including inside mouse-aware applications.
-        localSelectionGesture = event.modifierFlags.contains(.shift) || !allowMouseReporting || !terminal.mouseMode.sendButtonPress()
+        // Fn selects terminal text on macOS, including inside mouse-aware applications.
+        localSelectionGesture = event.modifierFlags.contains(.function) || !allowMouseReporting || !terminal.mouseMode.sendButtonPress()
         if !localSelectionGesture && allowMouseReporting && terminal.mouseMode.sendButtonPress() {
             sharedMouseEvent(with: event)
             return

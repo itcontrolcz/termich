@@ -15,6 +15,6 @@ ditto --norsrc --noextattr Vendor/Sparkle/Sparkle.xcframework/macos-arm64_x86_64
 codesign --force --sign - "$app_path/Contents/Frameworks/Sparkle.framework"
 codesign --force --sign - "$app_path"
 codesign --verify --deep --strict "$app_path"
-ditto -c -k --norsrc --noextattr --keepParent "$app_path" ../Termich-0.11.0-macOS-arm64.zip
+ditto -c -k --norsrc --noextattr --keepParent "$app_path" ../Termich-0.11.1-macOS-arm64.zip
 ditto --norsrc --noextattr "$app_path" ../Termich.app
 print 'Done: Termich.app and the verified ZIP are in the parent directory.'

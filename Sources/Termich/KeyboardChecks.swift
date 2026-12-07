@@ -108,8 +108,13 @@ func checkMouseSelection(check: (Bool, String) -> Void) {
     terminal.mouseDown(with: event(.leftMouseDown, 0, flags: .shift))
     terminal.mouseDragged(with: event(.leftMouseDragged, 9, flags: .shift))
     terminal.mouseUp(with: event(.leftMouseUp, 9, flags: .shift))
+    check(!bytes.isEmpty, "Shift mouse gestures remain available to the running application")
+    bytes = []
+    terminal.mouseDown(with: event(.leftMouseDown, 0, flags: .function))
+    terminal.mouseDragged(with: event(.leftMouseDragged, 9))
+    terminal.mouseUp(with: event(.leftMouseUp, 9))
     terminal.copy(terminal)
-    check(terminal.getSelection() == "COPY_TEXT" && board.string(forType: .string) == "COPY_TEXT" && bytes.isEmpty, "Shift-drag selects and copies inside mouse-aware full-screen applications without sending mouse input")
+    check(terminal.getSelection() == "COPY_TEXT" && board.string(forType: .string) == "COPY_TEXT" && bytes.isEmpty, "Fn-drag selects and copies inside mouse-aware full-screen applications without sending mouse input")
     let menu = terminal.menu(for: event(.rightMouseDown, 3))
     check(menu?.items.first?.action == #selector(terminal.copy(_:)) && terminal.getSelection() == "COPY_TEXT", "Opening the Copy context menu preserves selection")
 }

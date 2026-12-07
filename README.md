@@ -4,7 +4,7 @@
 
 A fast, native terminal by **ITcontrol**, built for working with several local and SSH sessions side by side.
 
-**Current version: 0.11.0 · macOS 13+ · Apple Silicon build verified.** Windows and Linux are planned, not implemented. End users do not need Node.js, Java, Python, Homebrew, or Rust to run the macOS app.
+**Current version: 0.11.1 · macOS 13+ · Apple Silicon build verified.** Windows and Linux are planned, not implemented. End users do not need Node.js, Java, Python, Homebrew, or Rust to run the macOS app.
 
 [Česky](docs/README.cs.md) · [User guide](docs/USAGE.md) · [Build](docs/BUILD.md) · [Architecture](docs/ARCHITECTURE.md) · [Roadmap](docs/ROADMAP.md)
 
@@ -40,7 +40,7 @@ Typed commands are **never broadcast**. This links navigation, not file contents
 
 ## Download
 
-[Download Termich 0.11.0 for macOS Apple Silicon](https://github.com/itcontrolcz/termich/releases/tag/v0.11.0) — a ready-to-run app ZIP; no development tools required. This is a preview release, ad-hoc signed and not Apple-notarized. Requires macOS 13 or later. Intel, Linux and Windows binaries are not available yet.
+[Download Termich 0.11.1 for macOS Apple Silicon](https://github.com/itcontrolcz/termich/releases/tag/v0.11.1) — a ready-to-run app ZIP; no development tools required. This is a preview release, ad-hoc signed and not Apple-notarized. Requires macOS 13 or later. Intel, Linux and Windows binaries are not available yet.
 
 ## Screenshots
 

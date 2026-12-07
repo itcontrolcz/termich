@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.11.1 — 2026-12-07
+
+- Use Fn-drag on macOS to select and copy text inside mouse-aware applications; Shift gestures remain available to the running application.
+
 ## 0.11.0 — 2026-12-07
 
 - Download and install signed updates from the application.

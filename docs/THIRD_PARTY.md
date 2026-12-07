@@ -4,7 +4,7 @@
 
 SwiftTerm 1.5.1 by Miguel de Icaza and contributors is vendored under its [MIT license](../Vendor/SwiftTerm/LICENSE). The source is included without the unused upstream CLI targets and dependencies.
 
-Local integration changes include process termination, startup directory forwarding, focus/scroll hooks, private keyboard-protocol cursor/SGR guards, clamped legacy mouse coordinates, screen-relative hit testing, mouse-down selection anchors and Shift-drag selection inside mouse-aware applications. The cursor fix corresponds to [upstream PR #500](https://github.com/migueldeicaza/SwiftTerm/pull/500).
+Local integration changes include process termination, startup directory forwarding, focus/scroll hooks, private keyboard-protocol cursor/SGR guards, clamped legacy mouse coordinates, screen-relative hit testing, mouse-down selection anchors and Fn-drag selection inside mouse-aware applications. The cursor fix corresponds to [upstream PR #500](https://github.com/migueldeicaza/SwiftTerm/pull/500).
 
 ## Sparkle
 
