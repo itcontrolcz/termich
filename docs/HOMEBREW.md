@@ -69,3 +69,45 @@ This does not delete Termich profiles, connection history or command history in 
 `./build.command --homebrew` writes the distribution marker and Homebrew prefix into Info.plist before local signing. `TERMICH_HOMEBREW_PREFIX` must be `/opt/homebrew` or `/usr/local`; `TERMICH_OUTPUT_DIR` chooses the artifact directory. The formula uses its own build directory for output.
 
 After publishing a tagged release, `scripts/update-homebrew-formula.py VERSION` downloads that immutable source archive and updates `Formula/termich.rb` with its hash. The release workflow publishes the new formula and appcast together on main so the app does not advertise an update before its source recipe exists. The private Sparkle signing key remains in the maintainer's Keychain; Homebrew users never need it.
+
+## Other Homebrew packages
+
+The update window offers **Other Homebrew updates** after refreshing Termich.
+This lists outdated formulae and casks and selects nothing by default. Choose
+individual packages, or **Select All**, then **Upgrade Selected**. Pinned formulae
+are not selected. Only the selected names are passed to `brew upgrade --formula`
+or `brew upgrade --cask`; Homebrew may also manage their dependencies. Some casks
+require administrator approval. Package errors remain visible in their own log.
+
+A failure of `brew update` can originate in another tap. For example, the former
+`homebrew/cask-versions` tap was merged into Homebrew/cask and removed. On machines
+that still have it, `brew untap homebrew/cask-versions` removes that tap registration
+without uninstalling applications. Termich does not remove arbitrary taps or grant
+trust to other sources automatically.
+
+## Persistent local signing and folder permissions
+
+Ad-hoc signatures have a designated requirement tied to each build's hash. This
+can make macOS ask again for Documents/Desktop access after every update, even
+though Termich's bundle identifier is unchanged.
+
+Homebrew users can opt into **Settings → General → Persistent local signing →
+Set Up Local Signing**. After confirmation, Termich creates a private, self-signed
+code-signing identity in the user's default Keychain. `/usr/bin/codesign` can use
+that key; it is never uploaded. No system root/CA trust setting is changed. The
+private bootstrap files are encrypted and removed after importing the key.
+The public certificate fingerprint is stored at
+`~/Library/Application Support/Termich/local-signing.plist`.
+
+Future Homebrew installations reuse this identity after Homebrew's linkage step,
+so the designated requirement stays stable across versions. The current running
+app is not re-signed or terminated. macOS can ask once more when first switching
+from an ad-hoc signature; permissions have not been tested end-to-end across a
+future macOS privacy-policy change. This is not Developer ID signing or Apple
+notarization and does not make the certificate trusted on other Macs.
+
+A maintainer/source checkout can run `./scripts/setup-local-signing.command` for
+the same opt-in setup. Do not remove/recreate the identity at every update. If its
+key is missing or inaccessible, signing fails rather than falling back to an
+ad-hoc identity and silently losing continuity. ZIP updates do not currently use
+this local Homebrew signing step.

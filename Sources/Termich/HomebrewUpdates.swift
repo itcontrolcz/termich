@@ -7,6 +7,12 @@ struct HomebrewInstallation: Equatable {
     let prefix: URL
     var executable: URL { prefix.appendingPathComponent("bin/brew") }
     var application: URL { prefix.appendingPathComponent("opt/termich/Termich.app") }
+    var environment: [String: String] {
+        var result = ProcessInfo.processInfo.environment
+        result["PATH"] = prefix.appendingPathComponent("bin").path + ":/usr/bin:/bin:/usr/sbin:/sbin"
+        for name in ["HOMEBREW_NO_AUTO_UPDATE", "HOMEBREW_NO_INSTALL_CLEANUP", "HOMEBREW_NO_ANALYTICS", "HOMEBREW_NO_ENV_HINTS", "HOMEBREW_NO_COLOR", "HOMEBREW_NO_ASK"] { result[name] = "1" }
+        return result
+    }
     static func detect(_ info: [String: Any]) -> HomebrewInstallation? {
         guard info["TermichDistributionChannel"] as? String == "homebrew",
               let path = info["TermichHomebrewPrefix"] as? String,
@@ -23,11 +29,18 @@ final class HomebrewUpdates: ObservableObject {
     @Published private(set) var installedVersion = ""
     private(set) var installedBuild: String?
     private(set) var installation: HomebrewInstallation?
-    init(installation: HomebrewInstallation? = nil) { self.installation = installation }
+    let packages: HomebrewPackages
+    var isBusy: Bool { phase == .updating || packages.busy }
+    init(installation: HomebrewInstallation? = nil) {
+        self.installation = installation
+        packages = HomebrewPackages(installation: installation)
+        packages.mayStart = { [weak self] in self?.phase != .updating }
+    }
     private var running: Process?
     private var window: NSWindow?
     func present(_ installation: HomebrewInstallation) {
         self.installation = installation
+        packages.installation = installation
         if window == nil {
             let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 700, height: 500), styleMask: [.titled, .closable, .resizable], backing: .buffered, defer: false)
             window.isReleasedWhenClosed = false; window.center()
@@ -38,7 +51,7 @@ final class HomebrewUpdates: ObservableObject {
         window?.makeKeyAndOrderFront(nil)
     }
     func start() {
-        guard phase != .updating, let installation else { return }
+        guard !isBusy, let installation else { return }
         guard FileManager.default.isExecutableFile(atPath: installation.executable.path) else {
             phase = .failed; log = tr("Homebrew není dostupný na původním místě instalace."); return
         }
@@ -55,15 +68,7 @@ final class HomebrewUpdates: ObservableObject {
     private func run(arguments: [String], installation: HomebrewInstallation, completion: @escaping (Bool) -> Void) {
         let process = Process(); let output = Pipe()
         process.executableURL = installation.executable; process.arguments = arguments
-        var environment = ProcessInfo.processInfo.environment
-        environment["PATH"] = installation.prefix.appendingPathComponent("bin").path + ":/usr/bin:/bin:/usr/sbin:/sbin"
-        environment["HOMEBREW_NO_AUTO_UPDATE"] = "1"
-        environment["HOMEBREW_NO_INSTALL_CLEANUP"] = "1"
-        environment["HOMEBREW_NO_ANALYTICS"] = "1"
-        environment["HOMEBREW_NO_ENV_HINTS"] = "1"
-        environment["HOMEBREW_NO_COLOR"] = "1"
-        environment["HOMEBREW_NO_ASK"] = "1"
-        process.environment = environment
+        process.environment = installation.environment
         process.standardOutput = output; process.standardError = output; process.standardInput = FileHandle.nullDevice
         append("$ brew " + arguments.joined(separator: " ") + "\n")
         output.fileHandleForReading.readabilityHandler = { [weak self] handle in
@@ -98,9 +103,12 @@ final class HomebrewUpdates: ObservableObject {
         }
         guard SUStandardVersionComparator.default.compareVersion(build, toVersion: AppUpdates.currentBuild) == .orderedDescending else {
             phase = .idle; installedBuild = nil
-            append("\n" + tr("Homebrew zatím nenabízí novější sestavení.") + "\n"); return
+            append("\n" + tr("Homebrew zatím nenabízí novější sestavení.") + "\n")
+            packages.refresh(refreshMetadata: false)
+            return
         }
         installedBuild = build; installedVersion = version; phase = .ready
+        packages.refresh(refreshMetadata: false)
     }
     func restart() {
         guard phase == .ready, let installedBuild else { return }
@@ -122,6 +130,8 @@ final class HomebrewUpdates: ObservableObject {
 }
 struct HomebrewUpdateView: View {
     @ObservedObject var updates: HomebrewUpdates
+    @ObservedObject private var packages: HomebrewPackages
+    init(updates: HomebrewUpdates) { self.updates = updates; self.packages = updates.packages }
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             Text("Aktualizace přes Homebrew").font(.title2.bold())
@@ -132,12 +142,13 @@ struct HomebrewUpdateView: View {
                 if updates.phase == .ready {
                     Text("Termich " + updates.installedVersion)
                     Spacer()
-                    Button("Restartovat a obnovit spojení") { updates.restart() }
+                    Button("Restartovat a obnovit spojení") { updates.restart() }.disabled(updates.isBusy)
                 } else {
                     Spacer()
-                    Button("Aktualizovat přes Homebrew") { updates.start() }.disabled(updates.phase == .updating)
+                    Button("Aktualizovat přes Homebrew") { updates.start() }.disabled(updates.isBusy)
                 }
             }
+            HomebrewPackageOffer(packages: packages).disabled(updates.phase == .updating)
             Text("Běžící programy a neuložené úpravy se při restartu neobnoví. SSH se připojí znovu.").font(.caption).foregroundStyle(.secondary)
         }.padding(24).frame(minWidth: 550, minHeight: 350)
     }

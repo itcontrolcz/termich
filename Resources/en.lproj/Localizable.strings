@@ -270,3 +270,37 @@
 "Historie není šifrovaná" = "History is not encrypted";
 
 "Nešifrovaná historie může obsahovat hesla uvedená v příkazech. Přístupová práva souboru její obsah nešifrují." = "Unencrypted history may contain passwords included in commands. File permissions do not encrypt its contents.";
+
+"Chování levého panelu" = "Sidebar behavior";
+
+"Klávesnice" = "Keyboard";
+"Používat Option jako Meta" = "Use Option as Meta";
+"Žádnou" = "None";
+"Obě klávesy Option" = "Both Option keys";
+"Jen levou klávesu Option" = "Left Option only";
+"Jen pravou klávesu Option" = "Right Option only";
+"Vybraná klávesa Option odesílá Escape před znakem pro zkratky Meta v shellu a aplikacích. Ostatní klávesa Option dál píše znaky podle rozložení klávesnice." = "The selected Option key sends Escape before the character for Meta shortcuts in shells and applications. The other Option key still types characters using your keyboard layout.";
+"Změna platí okamžitě pro otevřené i nové terminály. Option se šipkami dál přeskakuje po slovech." = "Changes apply immediately to open and new terminals. Option with arrow keys still moves by words.";
+
+"Další aktualizace Homebrew" = "Other Homebrew updates";
+"Seznam aktualizací nelze načíst." = "Unable to load available updates.";
+"Operace Homebrew selhala. Podrobnosti jsou v protokolu." = "The Homebrew operation failed. See the log for details.";
+"Seznam aktualizací je příliš velký." = "The update list is too large.";
+"Vyberte balíčky k aktualizaci. Homebrew může aktualizovat i jejich závislosti; některé aplikace mohou vyžadovat potvrzení správce." = "Select packages to upgrade. Homebrew may also upgrade their dependencies; some applications may require administrator approval.";
+"Zrušit výběr" = "Clear Selection";
+"Obnovit seznam" = "Refresh List";
+"Připnuto" = "Pinned";
+"Probíhá operace Homebrew…" = "Homebrew operation in progress…";
+"%d balíčků" = "%d packages";
+"Aktualizovat vybrané" = "Upgrade Selected";
+
+"Vytvořit stálý lokální podpis?" = "Create a persistent local signing identity?";
+"V Klíčence vznikne soukromý podpisový klíč pro budoucí Homebrew sestavení Termichu. Přístup k němu získá nástroj codesign. Klíč se nikam neodesílá a systémové certifikační autority se nemění. Při prvním přechodu může macOS požádat o přístup ke složkám ještě jednou." = "A private signing key will be created in Keychain for future Homebrew builds of Termich. The codesign tool will be allowed to use it. The key is not uploaded and system certificate authorities remain unchanged. macOS may ask for folder access once more when switching identities.";
+"Vytvořit" = "Create";
+"Lokální podpis se nepodařilo nastavit. Zkontrolujte přístup ke Klíčence a zkuste to znovu." = "Local signing setup failed. Check Keychain access and try again.";
+"Stálý lokální podpis" = "Persistent local signing";
+"Stejný certifikát při dalších Homebrew aktualizacích pomáhá zachovat oprávnění ke složkám. Nejde o notarizaci Apple." = "Reusing the same certificate for Homebrew updates helps preserve folder permissions. This is not Apple notarization.";
+"Lokální podpis je nastavený" = "Local signing is configured";
+"Použije se při příští Homebrew instalaci. Běžící aplikace se nemění." = "It will be used by the next Homebrew installation. The running app is not modified.";
+"Nastavit lokální podpis…" = "Set Up Local Signing…";
+"Nastavuji lokální podpis…" = "Setting up local signing…";

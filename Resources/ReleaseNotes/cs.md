@@ -1,8 +1,10 @@
-# Termich 0.14.0
+# Termich 0.15.0
 
-- Historie příkazů se otevírá ve velké pracovní ploše s vlastní položkou vlevo.
-- Hledání nahoře průběžně skrývá neodpovídající řádky a zvýrazňuje nalezený text.
-- Velkou historii procházíte po 200 řádcích; indexované hledání běží na pozadí. Příkazy lze kopírovat nebo vložit do posledního aktivního terminálu bez spuštění.
-- V Nastavení → Obecné lze zapnout **Šifrovat místní historii**. Chrání příkazy i index, klíč zůstává v Klíčence tohoto Macu. Přepnutí převede existující historii; hledání může být pomalejší.
+- Kompaktnější seznam spojení i historie; ikony kopírování a vložení jsou vedle příkazu.
+- Při tažení výběru k hornímu nebo dolnímu okraji se automaticky posouvá dostupná historie terminálu a rozšiřuje výběr.
+- Chování levého panelu lze nastavit pravým kliknutím / Control-kliknutím na ikonku i v Nastavení → Obecné.
+- Nastavení → Klávesnice a nabídka Klávesnice nabízí žádnou, obě, levou nebo pravou Option jako Meta. Změny platí okamžitě.
+- Aktualizace Homebrew nabídne samostatný seznam dalších zastaralých balíčků. Zpočátku není vybrané nic; aktualizují se pouze zvolené balíčky a jejich potřebné závislosti.
+- Volitelný stálý lokální podpis v Obecném nastavení používá stejný soukromý klíč z Klíčenky pro budoucí Homebrew sestavení. Pomáhá zachovat oprávnění ke složkám. Při prvním přechodu může macOS požádat o souhlas ještě jednou. Nejde o notarizaci Apple.
 
-Šifrování je ve výchozím stavu vypnuté. Argumenty příkazů mohou obsahovat hesla. Před zapnutím zavřete starší kopie aplikace, které šifrovanou historii neumí otevřít. Při ztrátě klíče z Klíčenky nelze šifrovanou historii přečíst.
+Součástí je velký panel indexované historie a její volitelné šifrování z verze 0.14. Před zapnutím šifrování zavřete starší kopie aplikace.

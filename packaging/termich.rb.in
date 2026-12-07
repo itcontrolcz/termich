@@ -24,17 +24,13 @@ class Termich < Formula
   # Homebrew can rewrite Mach-O linkage after install; restore the bundle seals.
   if respond_to?(:post_install_steps)
     post_install_steps do
-      run "/usr/bin/codesign", args: ["--force", "--sign", "-",
-                                      "{{prefix}}/Termich.app/Contents/Frameworks/Sparkle.framework"]
-      run "/usr/bin/codesign", args: ["--force", "--sign", "-", "{{prefix}}/Termich.app"]
-      run "/usr/bin/codesign", args: ["--verify", "--deep", "--strict", "{{prefix}}/Termich.app"]
+      run "/bin/sh", args: ["{{prefix}}/Termich.app/Contents/Resources/sign-homebrew.sh",
+                            "{{prefix}}/Termich.app"]
     end
   else
     define_method(:post_install) do
       app = prefix/"Termich.app"
-      system "/usr/bin/codesign", "--force", "--sign", "-", app/"Contents/Frameworks/Sparkle.framework"
-      system "/usr/bin/codesign", "--force", "--sign", "-", app
-      system "/usr/bin/codesign", "--verify", "--deep", "--strict", app
+      system "/bin/sh", app/"Contents/Resources/sign-homebrew.sh", app
     end
   end
 

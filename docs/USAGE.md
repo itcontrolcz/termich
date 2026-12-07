@@ -85,3 +85,24 @@ Unencrypted mode retains file permissions 0600, but its commands and search inde
 Remote shell history is separate and depends on the remote shell's history configuration and shutdown behavior. Use `exit`/`logout` to let a remote shell finish normally; closing a live PTY terminates the session and does not guarantee that the server shell writes its history. Termich's local history persists independently and does not modify remote configuration files.
 
 **Option+Left / Option+Right** send standard backward/forward word sequences. **⌘T** and **Ctrl+T** open the connection picker, with the configured default local shell selected first. Press Enter to open it; typing a query filters the choices as before.
+
+## Keyboard and selection
+
+**Settings → Keyboard → Use Option as Meta** offers None, Both, Left only or Right
+only. The same choice is available in the app's Keyboard menu and applies to open
+and new sessions immediately. Meta sends Escape followed by the unmodified key;
+Control combinations preserve their control byte. An unused Option side still
+produces keyboard-layout characters. Option-arrow word navigation remains enabled.
+
+Dragging a text selection into the top/bottom edge of a terminal automatically
+scrolls its available scrollback and extends the selection. Moving farther outside
+the edge increases the speed. Returning inside, releasing the mouse or leaving
+the terminal stops the timer. Fn-drag works with mouse reporting enabled without
+sending selection input to the running application. A full-screen alternate
+buffer has no hidden scrollback to select; this does not page through files or
+panels inside MC, vim or another program.
+
+The left session list and command-history rows use a compact layout. History's
+copy/insert icons retain tooltips and accessibility labels. Right-click (or
+Control-click) the sidebar icon for visibility modes, or use **Settings → General
+→ Sidebar behavior**.

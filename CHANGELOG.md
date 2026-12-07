@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.15.0 — 2026-12-07
+
+- Compact session and history rows and keep copy/insert actions beside each command.
+- Autoscroll and extend a selection at the terminal's top/bottom edges.
+- Restore native sidebar right-click/Control-click controls and add visibility modes to General settings.
+- Add None/Both/Left/Right Option-as-Meta choices in Keyboard settings and the app menu.
+- Offer other outdated Homebrew packages with explicit selection and targeted upgrades.
+- Add opt-in persistent local signing for Homebrew builds to retain signing identity across updates.
+
 ## 0.14.0 — 2026-12-07
 
 - Open command history as a full-size workspace tab alongside connections.

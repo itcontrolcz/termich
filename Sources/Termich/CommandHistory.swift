@@ -140,11 +140,11 @@ struct CommandHistoryTab: View {
                 Label("Historie příkazů", systemImage: "clock.arrow.circlepath")
                     .font(.system(size: 13, weight: .medium))
                     .frame(maxWidth: .infinity, alignment: .leading).padding(.leading, 14)
-                    .frame(height: 62).contentShape(Rectangle())
+                    .frame(height: 44).contentShape(Rectangle())
             }.buttonStyle(.plain)
             Button { store.closeCommandHistory() } label: {
                 Image(systemName: "xmark").font(.system(size: 10))
-                    .frame(width: 36, height: 62).contentShape(Rectangle())
+                    .frame(width: 36, height: 44).contentShape(Rectangle())
             }.buttonStyle(.plain).help("Zavřít historii")
         }
         .background(RoundedRectangle(cornerRadius: 8).fill(store.showCommandHistory ? theme.accentColor.opacity(0.10) : .clear))
@@ -208,25 +208,29 @@ struct CommandHistoryView: View {
                             .foregroundStyle(.secondary).padding(24)
                     }
                     ForEach(entries) { entry in
-                        VStack(alignment: .leading, spacing: 10) {
-                            HistoryCommandText(value: entry.command, query: store.historyQuery)
-                            HStack(spacing: 12) {
-                                Text(entry.target).textSelection(.enabled)
-                                Text(entry.date, style: .date)
-                                Text(entry.date, style: .time)
-                                Spacer()
-                                Button("Kopírovat") {
+                        VStack(alignment: .leading, spacing: 3) {
+                            HStack(alignment: .top, spacing: 8) {
+                                HistoryCommandText(value: entry.command, query: store.historyQuery)
+                                Button {
                                     NSPasteboard.general.clearContents()
                                     NSPasteboard.general.setString(entry.command, forType: .string)
-                                }.help("Kopírovat příkaz do schránky")
-                                Button("Vložit do terminálu") {
+                                } label: { Image(systemName: "doc.on.doc").frame(width: 22, height: 20) }
+                                    .buttonStyle(.borderless).help("Kopírovat příkaz do schránky").accessibilityLabel("Kopírovat")
+                                Button {
                                     guard let session = store.active else { return }
                                     let terminal = session.terminal
                                     terminal.send(txt: terminal.getTerminal().bracketedPasteMode ? "\u{1b}[200~" + entry.command + "\u{1b}[201~" : entry.command)
                                     store.select(session.id)
-                                }.disabled(store.active == nil).help("Vložit příkaz bez spuštění. Spusťte jej Enterem.")
-                            }.font(.caption).foregroundStyle(.secondary)
-                        }.padding(.horizontal, 20).padding(.vertical, 14)
+                                } label: { Image(systemName: "arrow.turn.down.left").frame(width: 22, height: 20) }
+                                    .buttonStyle(.borderless).disabled(store.active == nil)
+                                    .help("Vložit příkaz bez spuštění. Spusťte jej Enterem.").accessibilityLabel("Vložit do terminálu")
+                            }
+                            HStack(spacing: 10) {
+                                Text(entry.target).textSelection(.enabled)
+                                Text(entry.date, style: .date)
+                                Text(entry.date, style: .time)
+                            }.font(.system(size: 10)).foregroundStyle(.secondary)
+                        }.padding(.horizontal, 14).padding(.vertical, 4)
                         Rectangle().fill(theme.foregroundColor.opacity(0.08)).frame(height: 1)
                     }
                 }

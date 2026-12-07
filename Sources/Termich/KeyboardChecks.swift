@@ -143,3 +143,68 @@ func checkMouseSelection(check: (Bool, String) -> Void) {
     let menu = terminal.menu(for: event(.rightMouseDown, 3))
     check(menu?.items.first?.action == #selector(terminal.copy(_:)) && terminal.getSelection() == "COPY_TEXT", "Opening the Copy context menu preserves selection")
 }
+
+func checkSelectionAutoScroll(check: (Bool, String) -> Void) {
+    let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 800, height: 400), styleMask: [.titled], backing: .buffered, defer: false)
+    window.isReleasedWhenClosed = false
+    let view = TerminalSurface(frame: NSRect(x: 0, y: 0, width: 800, height: 400))
+    view.mouseModifierFlags = { [] }
+    window.contentView = view
+    defer { window.close() }
+    var bytes: [UInt8] = []
+    view.inputSink = { bytes += $0 }
+    view.feed(text: (1...300).map { "DRAG_ROW_\($0)\r\n" }.joined())
+    let width = view.font.advancement(forGlyph: view.font.glyph(withName: "W")).width
+    let height = view.getOptimalFrameSize().height / CGFloat(view.getTerminal().rows)
+    func event(_ type: NSEvent.EventType, row: Int, col: Int = 16, flags: NSEvent.ModifierFlags = []) -> NSEvent {
+        let point = view.convert(NSPoint(x: CGFloat(col) * width, y: view.bounds.height - (CGFloat(row) + 0.5) * height), to: nil)
+        return NSEvent.mouseEvent(with: type, location: point, modifierFlags: flags, timestamp: 0, windowNumber: window.windowNumber, context: nil, eventNumber: 1, clickCount: 1, pressure: 1)!
+    }
+    func wait() { RunLoop.current.run(until: Date().addingTimeInterval(0.18)) }
+    view.scroll(toPosition: 0.5)
+    let original = view.getTerminal().getTopVisibleRow()
+    view.mouseDown(with: event(.leftMouseDown, row: 10))
+    view.mouseDragged(with: event(.leftMouseDragged, row: -2))
+    wait()
+    let upper = view.getTerminal().getTopVisibleRow()
+    check(upper < original && view.getSelection()?.contains("DRAG_ROW_\(original + 11)") == true,
+          "Holding a selection above the terminal scrolls upward and extends the original selection without more mouse events")
+    view.mouseDragged(with: event(.leftMouseDragged, row: 10))
+    let inside = view.getTerminal().getTopVisibleRow()
+    wait()
+    check(view.getTerminal().getTopVisibleRow() == inside, "Selection autoscroll stops when the pointer returns inside the terminal")
+    view.mouseUp(with: event(.leftMouseUp, row: 10))
+    view.scroll(toPosition: 0.5)
+    let middle = view.getTerminal().getTopVisibleRow()
+    view.mouseDown(with: event(.leftMouseDown, row: 5, col: 0))
+    view.mouseDragged(with: event(.leftMouseDragged, row: view.getTerminal().rows + 2))
+    wait()
+    let lower = view.getTerminal().getTopVisibleRow()
+    check(lower > middle && view.getSelection()?.contains("DRAG_ROW_\(middle + 6)") == true,
+          "Holding a selection below the terminal scrolls downward and keeps the anchor")
+    view.mouseUp(with: event(.leftMouseUp, row: view.getTerminal().rows + 2))
+    let released = view.getTerminal().getTopVisibleRow()
+    wait()
+    check(view.getTerminal().getTopVisibleRow() == released && bytes.isEmpty,
+          "Releasing the mouse stops autoscroll without sending any shell input")
+    view.feed(text: "\u{1b}[?1002h\u{1b}[?1006h")
+    view.scroll(toPosition: 0.5)
+    let fnStart = view.getTerminal().getTopVisibleRow()
+    view.mouseDown(with: event(.leftMouseDown, row: 5, flags: .function))
+    view.mouseDragged(with: event(.leftMouseDragged, row: -2))
+    wait()
+    check(view.getTerminal().getTopVisibleRow() < fnStart && bytes.isEmpty,
+          "Fn selection autoscroll also works with mouse reporting enabled and does not send application mouse events")
+    _ = view.resignFirstResponder()
+    let resigned = view.getTerminal().getTopVisibleRow()
+    wait()
+    check(view.getTerminal().getTopVisibleRow() == resigned, "Losing terminal focus cancels the selection scrolling timer")
+    view.mouseUp(with: event(.leftMouseUp, row: -2))
+    view.feed(text: "\u{1b}[?1049h\u{1b}[HMC_VISIBLE_TEXT")
+    view.mouseDown(with: event(.leftMouseDown, row: 0, col: 0, flags: .function))
+    view.mouseDragged(with: event(.leftMouseDragged, row: view.getTerminal().rows + 8))
+    wait()
+    view.mouseUp(with: event(.leftMouseUp, row: view.getTerminal().rows + 8))
+    check(view.getTerminal().getTopVisibleRow() == 0 && bytes.isEmpty && view.getSelection()?.contains("TEXT") == true,
+          "Full-screen selection stays within available rows and never scrolls MC by injecting keys or mouse input")
+}

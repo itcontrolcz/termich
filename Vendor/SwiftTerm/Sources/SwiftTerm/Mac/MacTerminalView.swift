@@ -186,6 +186,7 @@ open class TerminalView: NSView, NSTextInputClient, NSUserInterfaceValidations, 
     var becomeMainObserver, resignMainObserver: NSObjectProtocol?
     
     deinit {
+        selectionScrollTimer?.invalidate()
         if let becomeMainObserver {
             NotificationCenter.default.removeObserver (becomeMainObserver)
         }
@@ -199,6 +200,10 @@ open class TerminalView: NSView, NSTextInputClient, NSUserInterfaceValidations, 
             self.caretView.updateCursorStyle()
         }
         resignMainObserver = NotificationCenter.default.addObserver(forName: .init("NSWindowDidResignMainNotification"), object: nil, queue: nil) { [unowned self] notification in
+            if let window = notification.object as? NSWindow, window === self.window {
+                self.stopSelectionAutoScroll()
+                self.functionKeyHeld = false
+            }
             self.caretView.disableAnimations()
             self.caretView.updateView()
         }
@@ -482,7 +487,13 @@ open class TerminalView: NSView, NSTextInputClient, NSUserInterfaceValidations, 
         return response
     }
     
+    public override func viewDidMoveToWindow() {
+        super.viewDidMoveToWindow()
+        if window == nil { stopSelectionAutoScroll() }
+    }
+
     public override func resignFirstResponder() -> Bool {
+        stopSelectionAutoScroll()
         functionKeyHeld = false
         let response = super.resignFirstResponder()
         if response {
@@ -609,7 +620,8 @@ open class TerminalView: NSView, NSTextInputClient, NSUserInterfaceValidations, 
                     }
                 }
                 send (EscapeSequences.cmdEsc)
-                send (txt: rawCharacter)
+                if eventFlags.contains(.control) { send(applyControlToEventCharacters(rawCharacter)) }
+                else { send(txt: rawCharacter) }
             }
             return
         } else if eventFlags.contains (.control) {
@@ -926,23 +938,68 @@ open class TerminalView: NSView, NSTextInputClient, NSUserInterfaceValidations, 
     }
     
     private var autoScrollDelta = 0
-    // Callback from when the mouseDown autoscrolling timer goes off
-    private func scrollingTimerElapsed (source: Timer)
-    {
-        if autoScrollDelta == 0 {
+    private var selectionScrollTimer: Timer?
+    private var selectionDragPoint: NSPoint?
+
+    private func stopSelectionAutoScroll() {
+        selectionScrollTimer?.invalidate()
+        selectionScrollTimer = nil
+        autoScrollDelta = 0
+        selectionDragPoint = nil
+    }
+
+    private func selectionEndpoint(at point: NSPoint) -> Position {
+        let hit = calculateMouseHit(at: point).grid
+        let col = point.y >= bounds.maxY || point.x <= bounds.minX ? 0
+            : (point.y <= bounds.minY || point.x >= bounds.maxX ? terminal.cols : hit.col)
+        return Position(col: col, row: min(max(hit.row, 0), terminal.rows - 1))
+    }
+
+    private func updateSelectionAutoScroll(at point: NSPoint) {
+        selectionDragPoint = point
+        let edge = min(CGFloat(12), cellDimension.height)
+        if point.y >= bounds.maxY - edge {
+            autoScrollDelta = -min(12, 1 + Int((point.y - bounds.maxY + edge) / max(1, cellDimension.height)))
+        } else if point.y <= bounds.minY + edge {
+            autoScrollDelta = min(12, 1 + Int((bounds.minY + edge - point.y) / max(1, cellDimension.height)))
+        } else {
+            stopSelectionAutoScroll()
             return
         }
-        if autoScrollDelta < 0 {
-            scrollUp(lines: autoScrollDelta * -1)
-        } else {
-            scrollUp(lines: autoScrollDelta)
+        guard selectionScrollTimer == nil else { return }
+        let timer = Timer(timeInterval: 0.05, repeats: true) { [weak self] timer in
+            guard let self else { timer.invalidate(); return }
+            self.selectionAutoScrollTick()
         }
+        selectionScrollTimer = timer
+        // Drag tracking uses a separate run-loop mode; scheduledTimer alone would pause.
+        RunLoop.main.add(timer, forMode: .common)
     }
-    
+
+    private func selectionAutoScrollTick() {
+        guard localSelectionGesture, didSelectionDrag, selection.active,
+              window != nil, let point = selectionDragPoint else {
+            stopSelectionAutoScroll()
+            return
+        }
+        let oldPosition = terminal.buffer.yDisp
+        if autoScrollDelta < 0 { scrollUp(lines: -autoScrollDelta) }
+        else if autoScrollDelta > 0 { scrollDown(lines: autoScrollDelta) }
+        guard terminal.buffer.yDisp != oldPosition else {
+            stopSelectionAutoScroll()
+            return
+        }
+        let endpoint = selectionEndpoint(at: point)
+        selection.dragExtend(row: endpoint.row, col: endpoint.col)
+        setNeedsDisplay(bounds)
+    }
+
     /// Supplies the current keyboard state when mouse events omit modifier flags.
     public var mouseModifierFlags: () -> NSEvent.ModifierFlags = { NSEvent.modifierFlags }
     private var localSelectionGesture = false
     open override func mouseDown(with event: NSEvent) {
+        stopSelectionAutoScroll()
+        didSelectionDrag = false
         // Fn selects terminal text on macOS, including inside mouse-aware applications.
         localSelectionGesture = event.modifierFlags.contains(.function) || mouseModifierFlags().contains(.function) || functionKeyHeld || !allowMouseReporting || !terminal.mouseMode.sendButtonPress()
         if !localSelectionGesture && allowMouseReporting && terminal.mouseMode.sendButtonPress() {
@@ -981,6 +1038,7 @@ open class TerminalView: NSView, NSTextInputClient, NSUserInterfaceValidations, 
     var didSelectionDrag: Bool = false
     
     public override func mouseUp(with event: NSEvent) {
+        stopSelectionAutoScroll()
         if event.modifierFlags.contains(.command){
             if let payload = getPayload(for: event) as? String {
                 if let (url, params) = urlAndParamsFrom(payload: payload) {
@@ -1018,20 +1076,15 @@ open class TerminalView: NSView, NSTextInputClient, NSUserInterfaceValidations, 
             }
         }
                 
+        let point = convert(event.locationInWindow, from: nil)
+        let endpoint = selectionEndpoint(at: point)
         if selection.active {
-            selection.dragExtend(row: hit.row, col: hit.col)
+            selection.dragExtend(row: endpoint.row, col: endpoint.col)
         } else {
-            selection.startSelection(row: hit.row, col: hit.col)
+            selection.startSelection(row: endpoint.row, col: endpoint.col)
         }
         didSelectionDrag = true
-        autoScrollDelta = 0
-        if selection.active {
-            if hit.row <= 0 {
-                autoScrollDelta = calcScrollingVelocity(delta: hit.row * -1) * -1
-            } else if hit.row >= terminal.rows {
-                autoScrollDelta = calcScrollingVelocity(delta: hit.row - terminal.rows)
-            }
-        }
+        updateSelectionAutoScroll(at: point)
         setNeedsDisplay(bounds)
     }
     

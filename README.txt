@@ -1,4 +1,4 @@
-Termich 0.14.0
+Termich 0.15.0
 
 Native macOS terminal with a searchable left session list, 1–4 live panes,
 SSH suggestions from history and ~/.ssh/config, configurable shell, editable

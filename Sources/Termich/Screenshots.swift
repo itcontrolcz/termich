@@ -87,6 +87,8 @@ func exportScreenshots(to path: String) -> Never {
         let highlighting = HighlightProfileEditor(theme: .constant(ThemeCatalog.all[0]))
             .padding(24).frame(width: 710, height: 700).background(Color(nsColor: .windowBackgroundColor)).preferredColorScheme(.dark)
         try capture(highlighting, name: "highlighting-settings.png", width: 710, height: 700)
+        store.optionMetaMode = .left
+        try capture(KeyboardSettings(store: store).foregroundStyle(Color.primary).background(Color(nsColor: .windowBackgroundColor)).preferredColorScheme(.dark), name: "keyboard-settings.png", width: 710, height: 300)
         store.promptStyle = "git"
         try capture(PromptSettings(store: store).foregroundStyle(Color.primary).background(Color(nsColor: .windowBackgroundColor)).preferredColorScheme(.dark), name: "prompt-settings.png", width: 710, height: 410)
         for command in ["sudo systemctl status nginx", "journalctl -u nginx --since today", "sudo systemctl restart app-worker", "systemctl list-units --type=service", "cat /etc/nginx/nginx.conf", "systemctl is-active postgresql", "sudo systemctl reload nginx", "systemctl status nginx && systemctl status app-worker"] {

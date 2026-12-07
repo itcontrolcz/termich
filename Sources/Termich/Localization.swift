@@ -18,8 +18,10 @@ struct GeneralSettings: View {
             Text("Změna jazyka se projeví po restartu aplikace.").foregroundStyle(.secondary)
             Text("Popisky ovládání zobrazíš podržením ukazatele nad tlačítkem nebo polem.")
                 .font(.callout).foregroundStyle(.secondary)
+            SidebarSettings()
             CommandHistorySettings(history: store.commandHistory)
             UpdateSettings()
+            if AppUpdates.shared.homebrew != nil { LocalSigningSettings() }
         }.padding(20).frame(maxWidth: .infinity, alignment: .leading)
         }
     }

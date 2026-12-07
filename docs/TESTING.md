@@ -84,3 +84,26 @@ UI-state checks cover history-tab opening/closing without replacing terminal
 panes, preserving the query when switching to a connection, and discarding stale
 live-search results. Native screenshots use isolated synthetic history data.
 Encryption checks inject fixture keys and never access the user's Keychain.
+
+
+## Selection, sidebar and package-update controls
+
+Native event checks hold a selection beyond the top and bottom edges without
+additional mouse events, verify that its original anchor is retained, and verify
+that scrolling stops on release, return inside or loss of focus. Fn selection with
+mouse reporting remains local. Alternate-screen selection is clamped to available
+rows and injects no MC navigation.
+
+Sidebar menu actions use a native NSButton/NSMenu and exercise visibility choices,
+main-settings access and left-click. Option/Meta tests cover each side, layout
+characters on the unused side, Meta-Control, persistence and existing/new sessions.
+
+A fake Homebrew verifies the update/targeted-upgrade/readonly-outdated sequence,
+empty default package selection, parsing of pinned formulae/casks and rejection of
+option-like package names. Additional package upgrades pass only selected names.
+No test runs upgrades of unrelated real packages.
+
+Two isolated temporary apps, signed with one temporary self-signed identity,
+passed deep/strict signature verification and had identical designated requirements
+across build changes. The test Keychain and private material were removed. This
+verifies signing continuity, not an end-to-end migration of an existing TCC grant.

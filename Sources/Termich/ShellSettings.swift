@@ -43,6 +43,7 @@ struct ShellSettings: View {
             }
             TabView {
                 GeneralSettings(store: store).tabItem { Label("Obecné", systemImage: "globe") }
+                KeyboardSettings(store: store).tabItem { Label("Klávesnice", systemImage: "keyboard") }
                 shellSettings.tabItem { Label("Shell", systemImage: "terminal") }
                 PromptSettings(store: store).tabItem { Label("Prompt", systemImage: "text.cursor") }
                 appearanceSettings.tabItem { Label("Profily", systemImage: "paintpalette") }

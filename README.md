@@ -4,7 +4,7 @@
 
 A fast, native terminal by **ITcontrol**, built for working with several local and SSH sessions side by side.
 
-**Current version: 0.14.0 · macOS 13+ · Apple Silicon build verified.** Windows and Linux are planned, not implemented. End users do not need Node.js, Java, Python, Homebrew, or Rust to run the macOS app.
+**Current version: 0.15.0 · macOS 13+ · Apple Silicon build verified.** Windows and Linux are planned, not implemented. End users do not need Node.js, Java, Python, Homebrew, or Rust to run the macOS app.
 
 [Česky](docs/README.cs.md) · [User guide](docs/USAGE.md) · [Build](docs/BUILD.md) · [Architecture](docs/ARCHITECTURE.md) · [Roadmap](docs/ROADMAP.md)
 
@@ -32,6 +32,15 @@ Prompt styles and terminal color profiles can be combined independently. Choose 
 
 ![Prompt settings](docs/screenshots/prompt-settings.png)
 
+## Keyboard and text selection
+
+Choose None, Both, Left only or Right only Option as Meta in **Settings → Keyboard**
+or the **Keyboard** menu. The unused Option side still types keyboard-layout
+characters. Changes apply immediately. Drag a selection into the terminal's top
+or bottom edge to scroll and select more available text automatically.
+
+![Keyboard settings](docs/screenshots/keyboard-settings.png)
+
 ## Linked scrolling
 
 Lock scrolling across selected visible terminals using the chain icon. This is useful when comparing two configuration files or following the same section in several sessions: scrollback moves by the same number of rows; supported full-screen editors receive matching navigation events. Link two, three or four visible panes, and unlink them at any time.
@@ -44,7 +53,7 @@ Choose either option for macOS 13+ on Apple Silicon:
 
 | Option | How it works |
 | --- | --- |
-| [Download the app ZIP](https://github.com/itcontrolcz/termich/releases/tag/v0.14.0) | Ready to run; no build tools required. **Not Apple-notarized:** macOS can require manual security approval on installation or an update. |
+| [Download the app ZIP](https://github.com/itcontrolcz/termich/releases/tag/v0.15.0) | Ready to run; no build tools required. **Not Apple-notarized:** macOS can require manual security approval on installation or an update. |
 | **Homebrew source build** | Compiles on your Mac. Requires Homebrew and Swift 5.9+ from Xcode/Command Line Tools. Updates from the app run Homebrew in the background. |
 
 ```sh

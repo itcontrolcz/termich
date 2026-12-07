@@ -270,3 +270,37 @@
 "Historie není šifrovaná" = "Historie není šifrovaná";
 
 "Nešifrovaná historie může obsahovat hesla uvedená v příkazech. Přístupová práva souboru její obsah nešifrují." = "Nešifrovaná historie může obsahovat hesla uvedená v příkazech. Přístupová práva souboru její obsah nešifrují.";
+
+"Chování levého panelu" = "Chování levého panelu";
+
+"Klávesnice" = "Klávesnice";
+"Používat Option jako Meta" = "Používat Option jako Meta";
+"Žádnou" = "Žádnou";
+"Obě klávesy Option" = "Obě klávesy Option";
+"Jen levou klávesu Option" = "Jen levou klávesu Option";
+"Jen pravou klávesu Option" = "Jen pravou klávesu Option";
+"Vybraná klávesa Option odesílá Escape před znakem pro zkratky Meta v shellu a aplikacích. Ostatní klávesa Option dál píše znaky podle rozložení klávesnice." = "Vybraná klávesa Option odesílá Escape před znakem pro zkratky Meta v shellu a aplikacích. Ostatní klávesa Option dál píše znaky podle rozložení klávesnice.";
+"Změna platí okamžitě pro otevřené i nové terminály. Option se šipkami dál přeskakuje po slovech." = "Změna platí okamžitě pro otevřené i nové terminály. Option se šipkami dál přeskakuje po slovech.";
+
+"Další aktualizace Homebrew" = "Další aktualizace Homebrew";
+"Seznam aktualizací nelze načíst." = "Seznam aktualizací nelze načíst.";
+"Operace Homebrew selhala. Podrobnosti jsou v protokolu." = "Operace Homebrew selhala. Podrobnosti jsou v protokolu.";
+"Seznam aktualizací je příliš velký." = "Seznam aktualizací je příliš velký.";
+"Vyberte balíčky k aktualizaci. Homebrew může aktualizovat i jejich závislosti; některé aplikace mohou vyžadovat potvrzení správce." = "Vyberte balíčky k aktualizaci. Homebrew může aktualizovat i jejich závislosti; některé aplikace mohou vyžadovat potvrzení správce.";
+"Zrušit výběr" = "Zrušit výběr";
+"Obnovit seznam" = "Obnovit seznam";
+"Připnuto" = "Připnuto";
+"Probíhá operace Homebrew…" = "Probíhá operace Homebrew…";
+"%d balíčků" = "%d balíčků";
+"Aktualizovat vybrané" = "Aktualizovat vybrané";
+
+"Vytvořit stálý lokální podpis?" = "Vytvořit stálý lokální podpis?";
+"V Klíčence vznikne soukromý podpisový klíč pro budoucí Homebrew sestavení Termichu. Přístup k němu získá nástroj codesign. Klíč se nikam neodesílá a systémové certifikační autority se nemění. Při prvním přechodu může macOS požádat o přístup ke složkám ještě jednou." = "V Klíčence vznikne soukromý podpisový klíč pro budoucí Homebrew sestavení Termichu. Přístup k němu získá nástroj codesign. Klíč se nikam neodesílá a systémové certifikační autority se nemění. Při prvním přechodu může macOS požádat o přístup ke složkám ještě jednou.";
+"Vytvořit" = "Vytvořit";
+"Lokální podpis se nepodařilo nastavit. Zkontrolujte přístup ke Klíčence a zkuste to znovu." = "Lokální podpis se nepodařilo nastavit. Zkontrolujte přístup ke Klíčence a zkuste to znovu.";
+"Stálý lokální podpis" = "Stálý lokální podpis";
+"Stejný certifikát při dalších Homebrew aktualizacích pomáhá zachovat oprávnění ke složkám. Nejde o notarizaci Apple." = "Stejný certifikát při dalších Homebrew aktualizacích pomáhá zachovat oprávnění ke složkám. Nejde o notarizaci Apple.";
+"Lokální podpis je nastavený" = "Lokální podpis je nastavený";
+"Použije se při příští Homebrew instalaci. Běžící aplikace se nemění." = "Použije se při příští Homebrew instalaci. Běžící aplikace se nemění.";
+"Nastavit lokální podpis…" = "Nastavit lokální podpis…";
+"Nastavuji lokální podpis…" = "Nastavuji lokální podpis…";

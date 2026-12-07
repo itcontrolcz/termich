@@ -128,6 +128,12 @@ final class AppUpdates: NSObject, ObservableObject, SPUUpdaterDelegate, SPUStand
         if let homebrew { HomebrewUpdates.shared.present(homebrew) }
         else { check() }
     }
+    func showHomebrewPackages() {
+        guard let homebrew else { return }
+        let packages = HomebrewUpdates.shared.packages
+        packages.installation = homebrew
+        packages.present()
+    }
     func beginHomebrewRestart(build: String) { installingBuild = build }
     func cancelHomebrewRestart() { if homebrew != nil { installingBuild = nil } }
     func scheduleHomebrewRelaunch() throws {
@@ -207,6 +213,9 @@ struct UpdateMenuItem: View {
     @ObservedObject private var updates = AppUpdates.shared
     var body: some View {
         Button("Zkontrolovat aktualizace…") { updates.check() }.disabled(!updates.canCheck)
+        if updates.homebrew != nil {
+            Button("Další aktualizace Homebrew") { updates.showHomebrewPackages() }
+        }
         Button("Novinky v Termichu") { updates.showCurrentNotes() }
     }
 }
@@ -248,6 +257,9 @@ struct UpdateSettings: View {
             Text("Nové verze se kontrolují při spuštění, při návratu do aplikace a každých pět minut.").font(.caption).foregroundStyle(.secondary)
             Toggle("Po aktualizaci obnovit spojení a rozložení", isOn: $updates.restoreConnections)
             UpdateMenuItem()
+            if updates.homebrew != nil {
+                Button("Další aktualizace Homebrew") { updates.showHomebrewPackages() }
+            }
             Text("SSH se znovu připojí; běžící programy a neuložené úpravy se neobnoví. Před restartem dokončete práci.")
                 .font(.caption).foregroundStyle(.secondary)
         }

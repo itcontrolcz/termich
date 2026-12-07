@@ -85,10 +85,11 @@ final class TerminalSurface: LocalProcessTerminalView {
         }
         return menu
     }
+    var optionMetaMode: OptionMetaMode = .none
     override func keyDown(with event: NSEvent) {
         if clipboardShortcut(event) { return }
         if event.modifierFlags.contains(.command) { return }
-        optionAsMetaKey = false
+        optionAsMetaKey = optionMetaMode.matches(event.modifierFlags)
         if event.modifierFlags.intersection([.command, .control, .option, .shift]) == .control,
            event.keyCode == 17, let onNewConnection {
             onNewConnection()
@@ -101,7 +102,7 @@ final class TerminalSurface: LocalProcessTerminalView {
         }
         // Printable characters produced by the keyboard layout take precedence
         // over Control translation for combinations such as Czech Option+Control.
-        if event.modifierFlags.contains([.option, .control]), let text = event.characters,
+        if !optionAsMetaKey, event.modifierFlags.contains([.option, .control]), let text = event.characters,
            !text.isEmpty, text.unicodeScalars.allSatisfy({ $0.value >= 32 && $0.value < 0xF700 }) {
             send(txt: text)
             return
@@ -241,6 +242,12 @@ final class Store: ObservableObject {
     @Published var highlightingPaused = false {
         didSet { sessions.forEach { $0.terminal.highlightingPaused = highlightingPaused; $0.terminal.needsDisplay = true } }
     }
+    @Published var optionMetaMode: OptionMetaMode {
+        didSet {
+            preferences.set(optionMetaMode.rawValue, forKey: "optionMetaMode")
+            sessions.forEach { $0.terminal.optionMetaMode = optionMetaMode }
+        }
+    }
     @Published var languageChoice: String {
         didSet {
             preferences.set(languageChoice, forKey: "appLanguage")
@@ -279,6 +286,7 @@ final class Store: ObservableObject {
         self.preferences = preferences
         self.commandHistory = commandHistory
         self.historyResults = HistoryResults(history: commandHistory)
+        self.optionMetaMode = OptionMetaMode(rawValue: preferences.string(forKey: "optionMetaMode") ?? "none") ?? .none
         self.languageChoice = preferences.string(forKey: "appLanguage") ?? ""
         self.fontName = preferences.string(forKey: "fontName") ?? ""
         let storedSize = preferences.double(forKey: "fontSize")
@@ -348,6 +356,7 @@ final class Store: ObservableObject {
         showCommandHistory = false
         let s = Session(c, theme: theme)
         s.promptStyle = promptStyle
+        s.terminal.optionMetaMode = optionMetaMode
         s.terminal.highlightingPaused = highlightingPaused
         s.terminal.font = TerminalFonts.resolve(theme.fontName ?? fontName, theme.fontSize ?? fontSize)
         s.onTermination = { [weak self, weak s] in
@@ -513,19 +522,19 @@ struct SessionRow: View {
             Button(action: select) {
                 HStack(spacing: 10) {
                     Circle().fill(session.ended ? Color.gray : green).frame(width: 6, height: 6)
-                    VStack(alignment: .leading, spacing: 5) {
+                    VStack(alignment: .leading, spacing: 3) {
                         Text(session.title).lineLimit(1).font(.system(size: 13, weight: .medium, design: .monospaced))
                         Text(session.ended ? tr("Ukončeno") : session.connection.detail).font(.system(size: 10)).foregroundStyle(.secondary).lineLimit(1)
                     }
                     Spacer(minLength: 0)
                 }
                 .padding(.leading, 14).padding(.trailing, 4)
-                .frame(maxWidth: .infinity).frame(height: 62)
+                .frame(maxWidth: .infinity).frame(height: 44)
                 .contentShape(Rectangle())
             }.buttonStyle(.plain).help(String(format: tr("Přepnout na %@"), session.connection.detail))
             Button(action: close) {
                 Image(systemName: "xmark").font(.system(size: 10))
-                    .frame(width: 36, height: 62).contentShape(Rectangle())
+                    .frame(width: 36, height: 44).contentShape(Rectangle())
             }.buttonStyle(.plain).help("Zavřít spojení")
         }
         .background(RoundedRectangle(cornerRadius: 8).fill(selected ? green.opacity(0.10) : Color.clear))
@@ -598,13 +607,8 @@ struct ContentView: View {
     var body: some View {
         VStack(spacing: 0) {
             HStack(spacing: 16) {
-                Button { expanded.toggle() } label: { Image(systemName: "sidebar.left") }
-                    .help("Levý panel · pravým kliknutím nastavit chování")
-                    .contextMenu {
-                        Button { mode = "Trvale" } label: { Text((mode == "Trvale" ? "✓ " : "") + tr("Trvale viditelný")) }
-                        Button { mode = "Kliknutí" } label: { Text((mode == "Kliknutí" ? "✓ " : "") + tr("Zobrazit kliknutím")) }
-                        Button { mode = "Automaticky" } label: { Text((mode == "Automaticky" ? "✓ " : "") + tr("Automaticky skrývat")) }
-                    }
+                SidebarControl(mode: $mode, tint: themeNSColor(theme.accent), toggle: { expanded.toggle() }, openSettings: { store.showSettings = true })
+                    .frame(width: 30, height: 30)
                 Text("TERMICH").font(.system(size: 11, weight: .bold, design: .monospaced)).tracking(3)
                 Spacer()
                 UpdateToolbar()
@@ -637,13 +641,13 @@ struct ContentView: View {
             Rectangle().fill(theme.foregroundColor.opacity(0.10)).frame(height: 1)
             HStack(spacing: 0) {
                 if visible {
-                    VStack(alignment: .leading, spacing: 12) {
-                        HStack { Text("OTEVŘENÁ SPOJENÍ").font(.system(size: 10, weight: .semibold)).tracking(1); Spacer(); Text("\(store.sessions.count)").font(.caption) }.foregroundStyle(green.opacity(0.65)).padding(.horizontal, 14).padding(.top, 18)
+                    VStack(alignment: .leading, spacing: 8) {
+                        HStack { Text("OTEVŘENÁ SPOJENÍ").font(.system(size: 10, weight: .semibold)).tracking(1); Spacer(); Text("\(store.sessions.count)").font(.caption) }.foregroundStyle(green.opacity(0.65)).padding(.horizontal, 14).padding(.top, 12)
                         TextField("Hledat otevřená spojení…", text: $store.query)
                             .textFieldStyle(.roundedBorder).padding(.horizontal, 12)
                             .help("Hledat v názvech, cílech a obsahu otevřených spojení")
                         ScrollView {
-                            LazyVStack(spacing: 3) {
+                            LazyVStack(spacing: 1) {
                                 ForEach(filtered) { s in
                                     SessionRow(session: s, selected: !store.showCommandHistory && s.id == store.activeID, select: { store.select(s.id) }, close: { if s.ended { store.close(s) } else { store.pendingClose = s } })
                                 }
@@ -704,7 +708,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
         let updates = AppUpdates.shared
-        if HomebrewUpdates.shared.phase == .updating {
+        if HomebrewUpdates.shared.isBusy {
             let alert = NSAlert(); alert.messageText = tr("Nejprve dokončete aktualizaci Homebrew.")
             alert.informativeText = tr("Sestavení právě běží. Spojení zůstávají otevřená."); alert.runModal()
             return .terminateCancel
@@ -766,8 +770,18 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                     Button(store.secondary == nil ? tr("Dvě spojení vedle sebe") : tr("Zrušit rozdělení")) { store.toggleSplit() }
                         .keyboardShortcut("d", modifiers: .command).disabled(store.sessions.isEmpty)
                 }
+                CommandMenu("Klávesnice") {
+                    Picker("Používat Option jako Meta", selection: $store.optionMetaMode) {
+                        ForEach(OptionMetaMode.allCases, id: \.self) { mode in Text(mode.title).tag(mode) }
+                    }
+                }
                 CommandGroup(after: .textEditing) {
                     Button("Historie příkazů") { store.openCommandHistory() }.keyboardShortcut("r", modifiers: [.command, .shift])
+                }
+                CommandMenu("Klávesnice") {
+                    Picker("Používat Option jako Meta", selection: $store.optionMetaMode) {
+                        ForEach(OptionMetaMode.allCases, id: \.self) { mode in Text(mode.title).tag(mode) }
+                    }
                 }
                 CommandGroup(after: .textEditing) { Button("Hledat ve výstupu") { if store.showCommandHistory { store.historyFindRequest += 1 } else { store.findShown.toggle() } }.keyboardShortcut("f", modifiers: .command) }
                 CommandGroup(after: .newItem) { Button("Zavřít spojení") { if let s = store.active { if s.ended { store.close(s) } else { store.pendingClose = s } } }.keyboardShortcut("w", modifiers: .command) }
