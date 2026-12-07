@@ -15,7 +15,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   publish:
-    runs-on: macos-14
+    runs-on: ubuntu-latest
     permissions:
       contents: write
     env:
@@ -37,7 +37,7 @@ jobs:
           public_key=$(python3 -c 'import plistlib,zipfile,sys; print(plistlib.loads(zipfile.ZipFile(sys.argv[1]).read("Termich.app/Contents/Info.plist"))["SUPublicEDKey"])' "$archive")
           cp "$archive.sig" "$RUNNER_TEMP/archive.sig"
           signature=$(cat "$RUNNER_TEMP/archive.sig")
-          swift scripts/verify-update.swift "$public_key" "$signature" "$archive"
+          python3 scripts/verify-update.py "$public_key" "$signature" "$archive"
       - name: Create downloadable preview release
         env:
           GH_TOKEN: ${{ github.token }}

@@ -9,7 +9,7 @@ import re
 import subprocess
 import xml.etree.ElementTree as ET
 import zipfile
-import tempfile
+import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SPARKLE = 'http://www.andymatuschak.org/xml-namespaces/sparkle'
@@ -42,8 +42,7 @@ def main():
     else:
         parser.error('Provide --signature-file or a local Sparkle signing tool')
     # Verify using only the public key; avoid a second Keychain prompt.
-    with tempfile.TemporaryDirectory(prefix='termich-verify.') as cache:
-        subprocess.run(['swift', '-module-cache-path', cache, str(ROOT / 'scripts/verify-update.swift'), info['SUPublicEDKey'], signature, str(archive)], check=True)
+    subprocess.run([sys.executable, str(ROOT / 'scripts/verify-update.py'), info['SUPublicEDKey'], signature, str(archive)], check=True)
     feed = ROOT / 'appcast.xml'
     if feed.exists():
         tree = ET.parse(feed)
