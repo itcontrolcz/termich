@@ -32,7 +32,7 @@ Run from the checkout so localization fixtures can be found. See [testing](TESTI
 
 ## Public release preparation
 
-The current script produces a local ad-hoc signature. Termich is MIT licensed. The preview is ad-hoc signed; Apple Developer ID signing/notarization is not yet configured. Release notes and verification of the final downloaded archive are required. No Windows/Linux package is produced by this script. Intel macOS requires its own verified build or a future universal package.
+The default script produces a local ad-hoc signature. Use `./build.command --distribute` with a Developer ID Application identity and a notarytool Keychain profile for Apple signing and notarization; see [macOS distribution](MACOS-DISTRIBUTION.md). Termich is MIT licensed. The preview is ad-hoc signed; Apple Developer ID signing/notarization is not yet configured. Release notes and verification of the final downloaded archive are required. No Windows/Linux package is produced by this script. Intel macOS requires its own verified build or a future universal package.
 
 ## Documentation screenshots
 
