@@ -1,6 +1,6 @@
 # Termich – česky
 
-Termich je nativní terminál od **ITcontrol** pro více místních a SSH relací. Aktuální verze **0.12.0** funguje na macOS 13+; ověřené sestavení je pro Apple Silicon. Linux a Windows jsou zatím plán, nikoli hotové verze.
+Termich je nativní terminál od **ITcontrol** pro více místních a SSH relací. Aktuální verze **0.13.0** funguje na macOS 13+; ověřené sestavení je pro Apple Silicon. Linux a Windows jsou zatím plán, nikoli hotové verze.
 
 ## Co umí
 
@@ -57,7 +57,7 @@ Termich je dostupný pod [licencí MIT](../LICENSE). Licence knihoven a dalšíc
 
 ## Aktualizace z aplikace
 
-Ikona aktualizací v horní liště a nabídka **Termich → Zkontrolovat aktualizace…** otevřou kontrolu nové verze. Automatická kontrola probíhá při spuštění a každé čtyři hodiny během běhu aplikace. Dostupná verze se ohlásí v liště a nepřeruší psaní. Novinky lze zobrazit před instalací i kdykoliv později; po instalaci nové verze se otevřou automaticky.
+Ikona aktualizací v horní liště a nabídka **Termich → Zkontrolovat aktualizace…** otevřou kontrolu nové verze. Automatická kontrola probíhá při spuštění a každých pět minut během běhu aplikace. Dostupná verze se ohlásí v liště a nepřeruší psaní. Novinky lze zobrazit před instalací i kdykoliv později; po instalaci nové verze se otevřou automaticky.
 
 V **Nastavení → Obecné** lze zapnout obnovu spojení po aktualizaci. Obnoví se cíle SSH, místní shelly, rozložení, aktivní panel a společný posun; místní adresář jen tehdy, pokud jej shell oznámil. SSH může znovu požádat o přihlášení. **Běžící programy, neuložené úpravy ani předchozí obrazovka terminálu se neobnoví.** Před restartem dokončete práci. Z verze starší než 0.11.0 je potřeba jednou stáhnout nový balíček ručně.
 
@@ -70,3 +70,18 @@ Ikona hodin nebo **⌘⇧R** otevře prohledávání zaznamenaných příkazů. 
 Zaznamenávají se rozpoznané viditelné příkazové řádky od zapnutí funkce. Nejde o import staré historie serveru ani úplný audit: nerozpoznané či víceřádkové prompty, skrytá hesla, celoobrazovkové programy a víceřádkové vložení se přeskakují. Viditelné argumenty příkazů se ukládají; příkaz začínající mezerou se neuloží.
 
 **Option + ←/→** posouvá po slovech. **⌘T** i **Ctrl+T** otevřou nové spojení s výchozím místním shellem na prvním místě; stačí Enter.
+
+## Instalace přes Homebrew
+
+Vedle nenotarizovaného ZIPu nabízíme místní sestavení přes vlastní tap. Vyžaduje Homebrew a Swift 5.9+ z Xcode/Command Line Tools:
+
+```sh
+brew tap itcontrolcz/termich https://github.com/itcontrolcz/termich
+brew trust --formula itcontrolcz/termich/termich
+brew install --formula itcontrolcz/termich/termich
+termich
+```
+
+U staršího Homebrew bez příkazu `brew trust` tento řádek vynechte. Před spuštěním ukončete starší ZIP variantu. Aplikace se sestaví na vašem Macu; nevypíná se Gatekeeper ani se nemaže karanténa.
+
+Aplikace rozpozná Homebrew instalaci. Tlačítko **Aktualizovat přes Homebrew** spustí na pozadí `brew update` a `brew upgrade --formula itcontrolcz/termich/termich`, zobrazí průběh a po dokončení nabídne restart s obnovou cílů spojení a rozložení. Do potvrzeného restartu zůstanou relace otevřené. Běžící programy a neuložené úpravy se při restartu neobnoví; SSH se připojí znovu. Podrobnosti jsou v [návodu Homebrew](HOMEBREW.md).

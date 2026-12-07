@@ -1,8 +1,9 @@
-Command history and keyboard navigation
+Homebrew source installation and updates
 
-• Open the toolbar clock or ⌘⇧R to search locally recorded commands from the current connection or all connections.
-• Copy a command or insert it into the terminal without running it. Older results remain available through Show More.
-• Recording can be disabled and local history can be deleted. Visible command arguments are saved; a command starting with a space is not saved.
-• The recognizer handles common user@host prompts. Unrecognized prompts, hidden password entry and full-screen applications are skipped. Old server history is not imported.
-• Option+Left/Right move backward/forward by words.
-• ⌘T or Ctrl+T opens the connection picker with the configured default local shell selected first. Enter opens it.
+• Choose a ready-to-run, non-notarized app ZIP or install from source through our Homebrew tap.
+• Homebrew builds update through Homebrew from inside Termich. A progress window shows brew update and a targeted brew upgrade; sessions remain open until you confirm a restart.
+• After a successful build, restart into the new Homebrew app and optionally restore connection targets and pane layout. SSH reconnects; running programs and unsaved edits do not survive restart.
+• New versions have an orange toolbar button, red badge and version label. With automatic checks enabled, discovery runs every five minutes and on app activation. Dismissing the dialog no longer hides the reminder.
+• ZIP builds still use Sparkle and may require macOS security approval because they are not Apple-notarized.
+
+- Improved Fn-drag text selection in mouse-aware applications such as MC.

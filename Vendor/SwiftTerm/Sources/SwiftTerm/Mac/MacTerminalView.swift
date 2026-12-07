@@ -483,6 +483,7 @@ open class TerminalView: NSView, NSTextInputClient, NSUserInterfaceValidations, 
     }
     
     public override func resignFirstResponder() -> Bool {
+        functionKeyHeld = false
         let response = super.resignFirstResponder()
         if response {
             caretView.disableAnimations()
@@ -541,7 +542,11 @@ open class TerminalView: NSView, NSTextInputClient, NSUserInterfaceValidations, 
     // We monitor the flags changed to enable URL previews on mouse-hover like iTerm
     // when the Command key is pressed.
     
+    private var functionKeyHeld = false
+
+
     public override func flagsChanged(with event: NSEvent) {
+        functionKeyHeld = event.modifierFlags.contains(.function)
         if event.modifierFlags.contains(.command){
             commandActive = true
             startTracking()
@@ -937,7 +942,7 @@ open class TerminalView: NSView, NSTextInputClient, NSUserInterfaceValidations, 
     private var localSelectionGesture = false
     open override func mouseDown(with event: NSEvent) {
         // Fn selects terminal text on macOS, including inside mouse-aware applications.
-        localSelectionGesture = event.modifierFlags.contains(.function) || !allowMouseReporting || !terminal.mouseMode.sendButtonPress()
+        localSelectionGesture = event.modifierFlags.contains(.function) || NSEvent.modifierFlags.contains(.function) || functionKeyHeld || !allowMouseReporting || !terminal.mouseMode.sendButtonPress()
         if !localSelectionGesture && allowMouseReporting && terminal.mouseMode.sendButtonPress() {
             sharedMouseEvent(with: event)
             return

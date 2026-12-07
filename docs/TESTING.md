@@ -41,3 +41,17 @@ The production app has no HTTP/ATS exceptions. Production archives are verified 
 ## Command history and navigation (0.12.0)
 
 Checks cover conservative prompt recognition, excluded password/passphrase prompts, leading-space exclusions, persistence, active/all-connection search, literal SQL-safe queries, recording disabled, clearing history, unsubmitted lines, wrapped text, full-screen exclusion and the actual Return observation hook. The database uses isolated test files. Keyboard checks verify Option-arrow word sequences and preserved Czech Option character input. Picker checks put recent SSH ahead of a local shell in history and verify the default shell still appears first; Ctrl+T and Enter are exercised through native views/events.
+
+
+## Homebrew distribution
+
+The updater checks use a temporary fake Homebrew executable to verify command order
+(`update`, then a targeted `upgrade`), duplicate-run prevention, success detection
+and failure handling without changing installed packages.
+
+A source formula installation was attempted locally. Homebrew downloaded and
+verified the source archive, but refused the installed Xcode 15.0.1 and Command
+Line Tools on macOS 27 before compilation. A complete Homebrew install/upgrade/
+relaunch has therefore not been verified on this machine. Use developer tools
+supported by both the installed macOS and Homebrew. Direct Swift builds do not
+exercise Homebrew's toolchain checks.

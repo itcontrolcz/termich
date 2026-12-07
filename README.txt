@@ -1,4 +1,4 @@
-Termich 0.12.0
+Termich 0.13.0
 
 Native macOS terminal with a searchable left session list, 1–4 live panes,
 SSH suggestions from history and ~/.ssh/config, configurable shell, editable
@@ -17,6 +17,15 @@ Run ./build.command to build a standalone .app and ZIP, or swift build -c releas
 SwiftTerm is vendored; no package downloads are needed.
 The build script signs locally with an ad-hoc signature, without Apple notarization.
 
+HOMEBREW (local source build, Apple Silicon)
+Requires Homebrew and current Xcode/Command Line Tools compatible with your macOS.
+brew tap itcontrolcz/termich https://github.com/itcontrolcz/termich
+brew trust --formula itcontrolcz/termich/termich
+brew install --formula itcontrolcz/termich/termich
+Launch with: termich
+The Homebrew build updates from the app using brew update and targeted brew upgrade.
+See docs/HOMEBREW.md for details.
+
 SHORTCUTS
 Command-N: new local shell
 Command-T: choose a connection
@@ -29,7 +38,8 @@ Settings > Profiles: import .itermcolors and edit profile colors, font and size.
 Built-in profiles are copied when edited; custom/imported profiles can be updated.
 Font controls are always visible in the profile editor, with a live font preview.
 SSH keys, agent and host-key checks are handled by the system OpenSSH client.
-History stores connection targets, never passwords or command/output history.
+Connection history stores targets. Optional local command history stores recognized
+shell commands; passwords and arbitrary terminal input are not recorded.
 
 VERIFICATION
 After building, run .build/release/Termich --self-test.

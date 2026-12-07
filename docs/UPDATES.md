@@ -2,10 +2,14 @@
 
 Termich embeds Sparkle 2.10.1; no separate runtime or package manager is required. The application uses an HTTPS appcast at `https://raw.githubusercontent.com/itcontrolcz/termich/main/appcast.xml` and downloads signed archives from GitHub Releases. macOS 13+ / Apple Silicon is the currently published platform.
 
+## Distribution channels
+
+ZIP builds use Sparkle binary installation and remain subject to macOS security approval because they are not Apple-notarized. Homebrew source builds use the same release metadata and reminder UI, but run `brew update` followed by a targeted `brew upgrade` instead of starting Sparkle’s installer. See [Homebrew](HOMEBREW.md).
+
 ## User behavior
 
 - Manual checks: toolbar update menu, Termich menu and Settings → General.
-- Scheduled checks: at launch and every four hours while the app is running. Disable them in Settings → General. No push notification service or background daemon is installed.
+- Scheduled checks: at launch, when returning to the app and every five minutes while the app is running. Disable them in Settings → General. No push notification service or background daemon is installed.
 - Scheduled results show the available version in the toolbar and preserve terminal focus. Clicking the menu brings up the update dialog; installation is never automatic.
 - Release notes appear before installation and once after a newly installed build launches. Bundled Czech/English notes are available offline from the application menu.
 - Before quitting for installation, Termich asks for confirmation. Cancel preserves running sessions.

@@ -11,6 +11,30 @@ func checkUpdateConfiguration(check: (Bool, String) -> Void) {
           && !AppUpdates.validConfiguration(["SUFeedURL": "https://user:password@updates.example.test/feed", "SUPublicEDKey": key])
           && !AppUpdates.validConfiguration(["SUFeedURL": "https://updates.example.test/feed", "SUPublicEDKey": "invalid"]),
           "Updater stays disabled for missing configuration, insecure feeds, embedded credentials and invalid keys")
+    let signature = Data(repeating: 2, count: 64).base64EncodedString()
+    func feed(_ minimum: String = "13.0") -> Data {
+        Data("""
+        <rss xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle"><channel><item><sparkle:version>31</sparkle:version><sparkle:shortVersionString>0.12.1</sparkle:shortVersionString><sparkle:minimumSystemVersion>\(minimum)</sparkle:minimumSystemVersion><description>Notes</description><enclosure url="https://github.com/itcontrolcz/termich/releases/download/v0.12.1/app.zip" sparkle:edSignature="\(signature)"/></item></channel></rss>
+        """.utf8)
+    }
+    let notice = UpdateNoticeParser.latest(in: feed(), systemVersion: "14.0", arm64: true)
+    check(notice?.build == "31" && notice?.version == "0.12.1" && notice?.notes == "Notes",
+          "Toolbar update notice reads version and notes from the public appcast format")
+    check(UpdateNoticeParser.latest(in: feed("99.0"), systemVersion: "14.0", arm64: true) == nil
+        && UpdateNoticeParser.latest(in: Data("broken XML".utf8), systemVersion: "14.0", arm64: true) == nil,
+        "Incompatible systems and malformed metadata cannot create an update badge")
+    let suite = "TermichUpdateNotice." + UUID().uuidString
+    let preferences = UserDefaults(suiteName: suite)!
+    defer { preferences.removePersistentDomain(forName: suite) }
+    let updates = AppUpdates(preferences: preferences, installedBuild: "30")
+    if let notice { updates.remember(notice) }
+    updates.standardUserDriverWillFinishUpdateSession()
+    check(updates.newVersion == "0.12.1", "Dismissing the updater dialog keeps the available-version reminder")
+    let reopened = AppUpdates(preferences: preferences, installedBuild: "30")
+    check(reopened.newVersion == "0.12.1", "Available update badge persists across application launches")
+    let installed = AppUpdates(preferences: preferences, installedBuild: "31")
+    check(installed.newVersion == nil, "Installing the announced build clears the cached update badge")
+
 }
 
 func checkUpdateWorkspace(in directory: URL, check: (Bool, String) -> Void) {

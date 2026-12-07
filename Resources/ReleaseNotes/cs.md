@@ -1,8 +1,9 @@
-Historie příkazů a pohyb klávesnicí
+Místní instalace a aktualizace přes Homebrew
 
-• Ikona hodin nebo ⌘⇧R otevře hledání místně zaznamenaných příkazů z aktuálního spojení nebo všech spojení.
-• Příkaz lze zkopírovat nebo vložit do terminálu bez spuštění. Starší výsledky zpřístupní Zobrazit další.
-• Záznam lze vypnout a místní historii smazat. Ukládají se viditelné argumenty příkazů; příkaz s mezerou na začátku se neuloží.
-• Rozpoznávají se běžné prompty user@host. Nerozpoznané prompty, skrytá hesla a celoobrazovkové programy se přeskočí. Stará historie serveru se neimportuje.
-• Option + ←/→ posouvá po slovech.
-• ⌘T nebo Ctrl+T otevře výběr spojení s výchozím místním shellem na prvním místě. Enter jej otevře.
+• Zvolte hotový nenotarizovaný ZIP nebo místní sestavení přes náš Homebrew tap.
+• Homebrew varianta se aktualizuje přímo z Termichu přes Homebrew. Okno průběhu ukáže brew update a cílený brew upgrade; spojení zůstanou otevřená do potvrzeného restartu.
+• Po úspěšném sestavení lze restartovat novou aplikaci a obnovit cíle spojení i rozložení. SSH se připojí znovu; běžící programy a neuložené úpravy se neobnoví.
+• Nová verze má oranžové tlačítko, červený odznak a číslo verze v liště. Automatická kontrola probíhá každých pět minut a při návratu do aplikace. Zavření dialogu upozornění neschová.
+• ZIP nadále používá Sparkle a může vyžadovat bezpečnostní schválení macOS, protože není notarizovaný Applem.
+
+- Spolehlivější označování textu přes Fn a tažení v aplikacích jako MC.

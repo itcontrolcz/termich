@@ -16,9 +16,72 @@ final class AppUpdates: NSObject, ObservableObject, SPUUpdaterDelegate, SPUStand
     }
     private(set) var installingBuild: String?
     var prepareWorkspace: (() throws -> Void)?
+    let homebrew = HomebrewInstallation.detect(Bundle.main.infoDictionary ?? [:])
+    private var started = false
     private var controller: SPUStandardUpdaterController?
     private var notesWindow: NSWindow?
     private var availableNotes: String?
+    private let preferences: UserDefaults
+    private let installedBuild: String
+    private var notice: UpdateNotice?
+    private var noticeTimer: Timer?
+    private var activationObserver: AnyCancellable?
+    private var metadataTask: URLSessionDataTask?
+    private var lastMetadataCheck = Date.distantPast
+    init(preferences: UserDefaults = .standard, installedBuild: String = AppUpdates.currentBuild) {
+        self.preferences = preferences; self.installedBuild = installedBuild
+        super.init()
+        if let data = preferences.data(forKey: "availableUpdateNotice"),
+           let saved = try? JSONDecoder().decode(UpdateNotice.self, from: data), saved.isNewer(than: installedBuild) {
+            notice = saved; newVersion = saved.version; availableNotes = saved.notes
+        }
+    }
+    func remember(_ candidate: UpdateNotice) {
+        guard candidate.isNewer(than: installedBuild) else { return }
+        if let notice, SUStandardVersionComparator.default.compareVersion(candidate.build, toVersion: notice.build) == .orderedAscending { return }
+        notice = candidate; newVersion = candidate.version; availableNotes = candidate.notes
+        preferences.set(try? JSONEncoder().encode(candidate), forKey: "availableUpdateNotice")
+    }
+    private func refreshNotice(force: Bool = false, manual: Bool = false) {
+        guard automaticChecks || manual, metadataTask == nil,
+              force || Date().timeIntervalSince(lastMetadataCheck) >= 60,
+              let raw = Bundle.main.object(forInfoDictionaryKey: "SUFeedURL") as? String,
+              let url = URL(string: raw), url.scheme == "https" else { return }
+        lastMetadataCheck = Date()
+        var request = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 20)
+        request.setValue("no-cache", forHTTPHeaderField: "Cache-Control")
+        metadataTask = URLSession.shared.dataTask(with: request) { [weak self] data, response, error in
+            DispatchQueue.main.async {
+                guard let self else { return }
+                self.metadataTask = nil
+                guard error == nil, (response as? HTTPURLResponse)?.statusCode == 200, let data else {
+                    if manual { let alert = NSAlert(); alert.messageText = tr("Kontrola aktualizace selhala."); alert.runModal() }
+                    return
+                }
+                let os = ProcessInfo.processInfo.operatingSystemVersion
+                #if arch(arm64)
+                let arm64 = true
+                #else
+                let arm64 = false
+                #endif
+                guard let latest = UpdateNoticeParser.latest(in: data, systemVersion: "\(os.majorVersion).\(os.minorVersion).\(os.patchVersion)", arm64: arm64) else {
+                    if manual { let alert = NSAlert(); alert.messageText = tr("Kontrola aktualizace selhala."); alert.runModal() }
+                    return
+                }
+                if latest.isNewer(than: self.installedBuild) { self.remember(latest) }
+                else {
+                    self.notice = nil; self.newVersion = nil; self.availableNotes = nil
+                    self.preferences.removeObject(forKey: "availableUpdateNotice")
+                }
+                if manual {
+                    if self.newVersion != nil { self.showAvailableNotes() }
+                    else { let alert = NSAlert(); alert.messageText = tr("Máte aktuální verzi Termichu."); alert.runModal() }
+                }
+            }
+        }
+        metadataTask?.resume()
+    }
+
 
     static func validConfiguration(_ info: [String: Any]) -> Bool {
         guard let raw = info["SUFeedURL"] as? String, let url = URL(string: raw),
@@ -27,12 +90,20 @@ final class AppUpdates: NSObject, ObservableObject, SPUUpdaterDelegate, SPUStand
         return true
     }
     func start() {
-        guard controller == nil, Self.validConfiguration(Bundle.main.infoDictionary ?? [:]) else { return }
-        let controller = SPUStandardUpdaterController(startingUpdater: false, updaterDelegate: self, userDriverDelegate: self)
-        self.controller = controller
-        controller.updater.publisher(for: \.canCheckForUpdates).receive(on: RunLoop.main).assign(to: &$canCheck)
-        controller.updater.publisher(for: \.automaticallyChecksForUpdates).receive(on: RunLoop.main).assign(to: &$automaticChecks)
-        controller.startUpdater()
+        guard !started, Self.validConfiguration(Bundle.main.infoDictionary ?? [:]) else { return }
+        started = true
+        if notice == nil { preferences.removeObject(forKey: "availableUpdateNotice") }
+        if homebrew != nil {
+            automaticChecks = preferences.object(forKey: "homebrewAutomaticChecks") as? Bool ?? true
+            canCheck = true
+        } else {
+            let controller = SPUStandardUpdaterController(startingUpdater: false, updaterDelegate: self, userDriverDelegate: self)
+            self.controller = controller
+            controller.updater.publisher(for: \.canCheckForUpdates).receive(on: RunLoop.main).assign(to: &$canCheck)
+            controller.updater.publisher(for: \.automaticallyChecksForUpdates).receive(on: RunLoop.main).assign(to: &$automaticChecks)
+            controller.startUpdater()
+            automaticChecks = controller.updater.automaticallyChecksForUpdates
+        }
         available = true
         // Show bundled/offline notes once for each newly installed build.
         let previous = UserDefaults.standard.string(forKey: "lastLaunchedBuild")
@@ -40,28 +111,47 @@ final class AppUpdates: NSObject, ObservableObject, SPUUpdaterDelegate, SPUStand
         if previous != Self.currentBuild {
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) { self.showCurrentNotes() }
         }
+        noticeTimer = Timer.scheduledTimer(withTimeInterval: 300, repeats: true) { [weak self] _ in self?.refreshNotice() }
+        activationObserver = NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification).sink { [weak self] _ in self?.refreshNotice() }
+        refreshNotice(force: true)
         // Scheduled checks never steal terminal focus; their result appears in the toolbar.
-        if controller.updater.automaticallyChecksForUpdates {
+        if let controller, controller.updater.automaticallyChecksForUpdates {
             DispatchQueue.main.asyncAfter(deadline: .now() + 5) { controller.updater.checkForUpdatesInBackground() }
         }
     }
-    func check() { controller?.checkForUpdates(nil) }
-    func setAutomaticChecks(_ enabled: Bool) { controller?.updater.automaticallyChecksForUpdates = enabled }
+    func check() {
+        if homebrew != nil {
+            refreshNotice(force: true, manual: true)
+        } else { refreshNotice(force: true); controller?.checkForUpdates(nil) }
+    }
+    func install() {
+        if let homebrew { HomebrewUpdates.shared.present(homebrew) }
+        else { check() }
+    }
+    func beginHomebrewRestart(build: String) { installingBuild = build }
+    func cancelHomebrewRestart() { if homebrew != nil { installingBuild = nil } }
+    func scheduleHomebrewRelaunch() throws {
+        if homebrew != nil, installingBuild != nil { try HomebrewUpdates.shared.scheduleRelaunch() }
+    }
+    func setAutomaticChecks(_ enabled: Bool) {
+        controller?.updater.automaticallyChecksForUpdates = enabled
+        if homebrew != nil { automaticChecks = enabled; preferences.set(enabled, forKey: "homebrewAutomaticChecks") }
+        if enabled { refreshNotice(force: true) }
+        else { metadataTask?.cancel(); metadataTask = nil }
+    }
     var supportsGentleScheduledUpdateReminders: Bool { true }
     func standardUserDriverShouldHandleShowingScheduledUpdate(_ update: SUAppcastItem, andInImmediateFocus immediateFocus: Bool) -> Bool { false }
     func standardUserDriverWillHandleShowingUpdate(_ handleShowingUpdate: Bool, forUpdate update: SUAppcastItem, state: SPUUserUpdateState) {
-        newVersion = update.displayVersionString
-        availableNotes = update.itemDescription
+        remember(.init(build: update.versionString, version: update.displayVersionString, notes: update.itemDescription))
     }
     func updater(_ updater: SPUUpdater, didFindValidUpdate item: SUAppcastItem) {
-        newVersion = item.displayVersionString
-        availableNotes = item.itemDescription
+        remember(.init(build: item.versionString, version: item.displayVersionString, notes: item.itemDescription))
     }
     func updater(_ updater: SPUUpdater, willInstallUpdate item: SUAppcastItem) { installingBuild = item.versionString }
     func updater(_ updater: SPUUpdater, didFinishUpdateCycleFor updateCheck: SPUUpdateCheck, error: Error?) {
         installingBuild = nil
     }
-    func standardUserDriverWillFinishUpdateSession() { newVersion = nil; availableNotes = nil }
+    func standardUserDriverWillFinishUpdateSession() { /* Keep the reminder until a newer build is installed. */ }
     func standardUserDriverShowVersionHistory(for item: SUAppcastItem) {
         showNotes(version: item.displayVersionString, text: item.itemDescription ?? bundledNotes())
     }
@@ -105,7 +195,7 @@ struct ReleaseNotesView: View {
             Divider()
             HStack {
                 if offersUpdate {
-                    Button("Stáhnout a aktualizovat…") { updates.check() }.disabled(!updates.canCheck)
+                    Button(updates.homebrew == nil ? tr("Stáhnout a aktualizovat…") : tr("Aktualizovat přes Homebrew")) { updates.install() }.disabled(!updates.canCheck)
                 } else { UpdateMenuItem() }
                 Spacer()
                 Link("Všechna vydání", destination: URL(string: "https://github.com/itcontrolcz/termich/releases")!)
@@ -127,13 +217,19 @@ struct UpdateToolbar: View {
             if let version = updates.newVersion {
                 Text(String(format: tr("Dostupná verze %@"), version))
                 Button("Zobrazit novinky nové verze") { updates.showAvailableNotes() }
-                Button("Stáhnout a aktualizovat…") { updates.check() }.disabled(!updates.canCheck)
+                Button(updates.homebrew == nil ? tr("Stáhnout a aktualizovat…") : tr("Aktualizovat přes Homebrew")) { updates.install() }.disabled(!updates.canCheck)
                 Divider()
             }
             UpdateMenuItem()
         } label: {
             if let version = updates.newVersion {
-                Label(version, systemImage: "arrow.down.circle.fill").font(.system(size: 12, weight: .semibold))
+                HStack(spacing: 6) {
+                    Image(systemName: "arrow.down.circle.fill").foregroundStyle(Color.orange)
+                        .overlay(alignment: .topTrailing) { Circle().fill(Color.red).frame(width: 6, height: 6).offset(x: 2, y: -2) }
+                    Text(version).foregroundStyle(Color.primary)
+                }.font(.system(size: 12, weight: .bold)).padding(.horizontal, 9).padding(.vertical, 6)
+                    .background(Color.orange.opacity(0.18), in: Capsule())
+                    .overlay(Capsule().stroke(Color.orange.opacity(0.65), lineWidth: 1))
             } else { Image(systemName: "arrow.down.circle") }
         }.help("Aktualizace aplikace a přehled novinek")
             .accessibilityLabel(Text("Aktualizace"))
@@ -145,8 +241,11 @@ struct UpdateSettings: View {
         VStack(alignment: .leading, spacing: 10) {
             Divider()
             Text("Aktualizace").font(.headline)
+            Text(updates.homebrew == nil ? tr("Instalace ze ZIPu · bez notarizace Apple") : tr("Instalace a aktualizace přes Homebrew"))
+                .font(.caption).foregroundStyle(.secondary)
             Toggle("Automaticky kontrolovat nové verze", isOn: Binding(get: { updates.automaticChecks }, set: updates.setAutomaticChecks))
                 .disabled(!updates.available)
+            Text("Nové verze se kontrolují při spuštění, při návratu do aplikace a každých pět minut.").font(.caption).foregroundStyle(.secondary)
             Toggle("Po aktualizaci obnovit spojení a rozložení", isOn: $updates.restoreConnections)
             UpdateMenuItem()
             Text("SSH se znovu připojí; běžící programy a neuložené úpravy se neobnoví. Před restartem dokončete práci.")

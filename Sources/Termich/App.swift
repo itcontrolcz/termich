@@ -680,13 +680,21 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
         let updates = AppUpdates.shared
+        if HomebrewUpdates.shared.phase == .updating {
+            let alert = NSAlert(); alert.messageText = tr("Nejprve dokončete aktualizaci Homebrew.")
+            alert.informativeText = tr("Sestavení právě běží. Spojení zůstávají otevřená."); alert.runModal()
+            return .terminateCancel
+        }
         let alert = NSAlert()
         alert.messageText = tr(updates.installingBuild == nil ? "Ukončit Termich?" : "Restartovat a aktualizovat Termich?")
         alert.informativeText = tr(updates.installingBuild == nil ? "Otevřené terminálové relace budou ukončeny." : "Běžící programy a neuložené úpravy budou ukončeny. Při zapnuté obnově se po aktualizaci znovu otevřou spojení a rozložení panelů. SSH může vyžadovat přihlášení.")
         alert.addButton(withTitle: tr(updates.installingBuild == nil ? "Ukončit" : "Restartovat a aktualizovat"))
         alert.addButton(withTitle: tr("Zrušit"))
-        guard alert.runModal() == .alertFirstButtonReturn else { return .terminateCancel }
-        do { try updates.prepareWorkspace?() }
+        guard alert.runModal() == .alertFirstButtonReturn else { updates.cancelHomebrewRestart(); return .terminateCancel }
+        do {
+            try updates.prepareWorkspace?()
+            try updates.scheduleHomebrewRelaunch()
+        }
         catch {
             let failure = NSAlert(); failure.messageText = tr("Obnovu spojení nelze uložit.")
             failure.informativeText = error.localizedDescription; failure.runModal()

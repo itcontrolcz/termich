@@ -4,7 +4,7 @@
 
 A fast, native terminal by **ITcontrol**, built for working with several local and SSH sessions side by side.
 
-**Current version: 0.12.0 · macOS 13+ · Apple Silicon build verified.** Windows and Linux are planned, not implemented. End users do not need Node.js, Java, Python, Homebrew, or Rust to run the macOS app.
+**Current version: 0.13.0 · macOS 13+ · Apple Silicon build verified.** Windows and Linux are planned, not implemented. End users do not need Node.js, Java, Python, Homebrew, or Rust to run the macOS app.
 
 [Česky](docs/README.cs.md) · [User guide](docs/USAGE.md) · [Build](docs/BUILD.md) · [Architecture](docs/ARCHITECTURE.md) · [Roadmap](docs/ROADMAP.md)
 
@@ -38,9 +38,23 @@ Lock scrolling across selected visible terminals using the chain icon. This is u
 
 Typed commands are **never broadcast**. This links navigation, not file contents: different wrapping, file lengths and editor layouts can affect alignment. See [linked scrolling details](docs/USAGE.md).
 
-## Download
+## Install
 
-[Download Termich 0.12.0 for macOS Apple Silicon](https://github.com/itcontrolcz/termich/releases/tag/v0.12.0) — a ready-to-run app ZIP; no development tools required. This is a preview release, ad-hoc signed and not Apple-notarized. Requires macOS 13 or later. Intel, Linux and Windows binaries are not available yet.
+Choose either option for macOS 13+ on Apple Silicon:
+
+| Option | How it works |
+| --- | --- |
+| [Download the app ZIP](https://github.com/itcontrolcz/termich/releases/tag/v0.13.0) | Ready to run; no build tools required. **Not Apple-notarized:** macOS can require manual security approval on installation or an update. |
+| **Homebrew source build** | Compiles on your Mac. Requires Homebrew and Swift 5.9+ from Xcode/Command Line Tools. Updates from the app run Homebrew in the background. |
+
+```sh
+brew tap itcontrolcz/termich https://github.com/itcontrolcz/termich
+brew trust --formula itcontrolcz/termich/termich
+brew install --formula itcontrolcz/termich/termich
+termich
+```
+
+Older Homebrew versions without `brew trust` can omit that line. This is our own tap. The app builds locally; it does not disable Gatekeeper. Quit any older ZIP copy before opening the Homebrew version. See [Homebrew installation and updates](docs/HOMEBREW.md). Intel, Linux and Windows binaries are not available yet.
 
 ## Screenshots
 
@@ -103,7 +117,7 @@ Use **Home / Fn+Left** to jump to the beginning of terminal history and **End / 
 
 ### In-app updates
 
-Use the update icon in the top toolbar or **Termich → Check for Updates…**. Automatic checks run at launch and every four hours while Termich is running; a new version appears in the toolbar without interrupting typing. Review release notes before installing. Each newly installed build also opens its bundled release notes, available again through **What’s New in Termich**.
+Use the update icon in the top toolbar or **Termich → Check for Updates…**. Automatic checks run at launch, when returning to the app and every five minutes while Termich is running; a new version appears in the toolbar without interrupting typing. Review release notes before installing. Each newly installed build also opens its bundled release notes, available again through **What’s New in Termich**.
 
 Updates download and install in the app after verification of their Ed25519 signature. In **Settings → General**, choose whether to check automatically and restore sessions after updating. Restoration reopens local shells/SSH targets, pane layout, focus and linked scrolling. Local directories return when reported by the shell. SSH may require authentication again. **Running programs, unsaved edits and the previous terminal screen cannot survive the restart.** Finish work before choosing Restart and Update. Versions before 0.11.0 require one manual download to enable in-app updates.
 

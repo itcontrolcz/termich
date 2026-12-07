@@ -5,7 +5,7 @@ on:
       tag:
         description: Existing version tag
         required: true
-        default: v0.12.0
+        default: v0.13.0
   push:
     tags: ['v*']
 permissions:
@@ -60,7 +60,8 @@ jobs:
           python3 scripts/update-appcast.py "$version" "$archive" --signature-file "$RUNNER_TEMP/archive.sig"
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add appcast.xml
+          python3 scripts/update-homebrew-formula.py "$version"
+          git add appcast.xml Formula/termich.rb
           if ! git diff --cached --quiet; then
             git commit -m "Publish update feed for $RELEASE_TAG"
             git push origin HEAD:main

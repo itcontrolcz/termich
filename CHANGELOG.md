@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.13.0 — 2026-12-07
+
+- Improve Fn-drag selection when mouse events omit the Fn modifier in MC.
+- Add a Homebrew source-build distribution and in-app Homebrew update/restart workflow.
+- Highlight available updates with an orange toolbar button, red badge and version label.
+- Discover new versions every five minutes and on app activation when automatic checks are enabled.
+- Keep update reminders after dismissing the dialog and across launches; clear them after installation.
+
+
 ## 0.12.0 — 2026-12-07
 
 - Add local searchable command history by connection or across all connections, with clipboard copy and insertion without execution.
