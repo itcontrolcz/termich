@@ -1,0 +1,35 @@
+<?xml version='1.0' encoding='utf-8'?>
+<rss xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle" version="2.0">
+  <channel>
+    <title>Termich Updates</title>
+    <link>https://github.com/itcontrolcz/termich</link>
+    <description>Termich for macOS</description>
+    <language>en</language>
+    <item>
+      <title>Termich 0.11.0</title>
+      <pubDate>Mon, 07 Dec 2026 09:51:22 +0000</pubDate>
+      <sparkle:version>28</sparkle:version>
+      <sparkle:shortVersionString>0.11.0</sparkle:shortVersionString>
+      <sparkle:minimumSystemVersion>13.0.0</sparkle:minimumSystemVersion>
+      <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
+      <description sparkle:format="markdown">Updates from inside Termich
+
+• Check for updates from the top toolbar or the Termich menu.
+• New versions appear in the toolbar without interrupting your work. Automatic checks run at launch and every four hours while the app is running.
+• Read release notes before installing and reopen them at any time.
+• Updates download and install directly in the app, with signature verification.
+• After updating, optionally reconnect local/SSH sessions and restore pane layout, focus and linked scrolling.
+• Local working directories are restored when the shell reports them. SSH may ask for authentication again.
+
+Selection and copying
+
+• Fixed mouse selection in live output and scrollback history.
+• Short drags now start at the click location.
+• Hold Shift while dragging inside MC or other mouse-aware applications, then use ⌘C or the Copy context menu.
+
+Finish your work before restarting: running commands, remote applications and unsaved edits cannot be restored. The previous terminal screen is not replayed.
+</description>
+      <enclosure url="https://github.com/itcontrolcz/termich/releases/download/v0.11.0/Termich-0.11.0-macOS-arm64.zip" sparkle:edSignature="WFyFyOEglVP0Ao4p4Ldndfzvd4U85NoH6c60zlKG8V5u+HCGyzixu4DQlxbZRCjokEvi6z+VW4ItonVFnzoFCg==" sparkle:os="macos" length="3625393" type="application/octet-stream" />
+    </item>
+  </channel>
+</rss>
