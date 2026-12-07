@@ -6,6 +6,24 @@
     <description>Termich for macOS</description>
     <language>en</language>
     <item>
+      <title>Termich 0.14.0</title>
+      <pubDate>Mon, 07 Dec 2026 13:23:35 +0000</pubDate>
+      <sparkle:version>33</sparkle:version>
+      <sparkle:shortVersionString>0.14.0</sparkle:shortVersionString>
+      <sparkle:minimumSystemVersion>13.0.0</sparkle:minimumSystemVersion>
+      <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
+      <description sparkle:format="markdown"># Termich 0.14.0
+
+- Command history now opens in the main workspace with its own item in the left panel.
+- Search live in the top bar: unrelated rows disappear and matching text is highlighted.
+- Browse large histories with indexed background searches and 200-row pages. Copy commands or insert them into the last active terminal without running them.
+- Optional **Encrypt local command history** in Settings → General protects commands and the search index. The key stays in this Mac's Keychain. Enabling or disabling encryption converts existing history; searching may be slower.
+
+Encryption is off by default. Commands can contain passwords in their arguments. Close older app copies before enabling encryption; older builds cannot read encrypted history. Losing the Keychain key makes encrypted history unreadable.
+</description>
+      <enclosure url="https://github.com/itcontrolcz/termich/releases/download/v0.14.0/Termich-0.14.0-macOS-arm64.zip" sparkle:edSignature="J0OgINlJXK60Bs/Bh7ZC4gsmbtdKB4FqzaC7VZFXCNue2L3vO9u17h4aK54wSGRJgudmiJuHWTZ6Dxbhye2wAg==" sparkle:os="macos" length="4373282" type="application/octet-stream" />
+    </item>
+    <item>
       <title>Termich 0.13.0</title>
       <pubDate>Mon, 07 Dec 2026 12:28:49 +0000</pubDate>
       <sparkle:version>32</sparkle:version>
