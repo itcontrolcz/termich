@@ -78,7 +78,7 @@ extension TerminalView {
         self.cellDimension = computeFontDimensions ()
         
         let terminalOptions = TerminalOptions(cols: Int(width / cellDimension.width),
-                                              rows: Int(height / cellDimension.height))
+                                              rows: Int(height / cellDimension.height), scrollback: -1)
         
         if terminal == nil {
             terminal = Terminal(delegate: self, options: terminalOptions)

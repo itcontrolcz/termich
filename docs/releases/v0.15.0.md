@@ -1,5 +1,6 @@
 # Termich 0.15.0
 
+- Unlimited terminal output scrollback replaces the 500-line limit; older rows use a private session file and a bounded cell cache.
 - More compact session/history rows, with copy and insert icons beside each command.
 - Drag selections to the terminal's top or bottom edge to scroll and select more available text automatically.
 - Sidebar visibility works through native right-click/Control-click and Settings → General.

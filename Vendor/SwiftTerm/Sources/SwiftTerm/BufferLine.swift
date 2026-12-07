@@ -23,7 +23,34 @@ public final class BufferLine: CustomDebugStringConvertible {
     }
     var isWrapped: Bool
     var renderMode: RenderLineMode = .single
-    private var data: [CharData]
+    private var residentData: [CharData] = []
+    private var diskRow: ScrollbackStorage.Row?
+    private var data: [CharData] {
+        get {
+            if let row = diskRow { return row.store.entry(row).cells }
+            return residentData
+        }
+        set {
+            if let row = diskRow {
+                let entry = row.store.entry(row)
+                entry.cells = newValue
+                entry.dirty = true
+            } else { residentData = newValue }
+        }
+        _modify {
+            if let row = diskRow {
+                let entry = row.store.entry(row)
+                entry.dirty = true
+                yield &entry.cells
+            } else { yield &residentData }
+        }
+    }
+    internal func useScrollbackStorage(_ store: ScrollbackStorage) {
+        guard diskRow == nil else { return }
+        diskRow = store.insert(residentData)
+        residentData = []
+        store.maintain()
+    }
     private var dataSize: Int
     
     private var fillCharacter: CharData //used to initialise data
@@ -33,7 +60,7 @@ public final class BufferLine: CustomDebugStringConvertible {
     public init (cols: Int, fillData: CharData? = nil, isWrapped: Bool = false)
     {
         self.fillCharacter = (fillData == nil) ? CharData.Null : fillData!
-        data = Array(repeating: fillCharacter, count: cols)
+        residentData = Array(repeating: self.fillCharacter, count: cols)
         dataSize = cols
         self.isWrapped = isWrapped
     }
@@ -42,7 +69,7 @@ public final class BufferLine: CustomDebugStringConvertible {
     {
         fillCharacter = other.fillCharacter
         isWrapped = other.isWrapped
-        data = Array(other.data)
+        residentData = Array(other.data)
         dataSize = other.dataSize
     }
     

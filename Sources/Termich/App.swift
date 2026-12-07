@@ -302,12 +302,12 @@ final class Store: ObservableObject {
         if startInitial, !restoreUpdateWorkspace(build: Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "") { openDefaultShell() }
     }
     var matchingSessions: [Session] {
-        sessions.filter { query.isEmpty || $0.title.localizedCaseInsensitiveContains(query) || $0.connection.detail.localizedCaseInsensitiveContains(query) || $0.text.localizedCaseInsensitiveContains(query) }
+        sessions.filter { query.isEmpty || $0.title.localizedCaseInsensitiveContains(query) || $0.connection.detail.localizedCaseInsensitiveContains(query) || $0.terminal.getTerminal().searchBufferLines(containing: query, resultLimit: 0, stopAfterFirst: true).total > 0 }
     }
-    var matchingOutputLines: [String] {
-        guard !outputQuery.isEmpty else { return [] }
-        return (active?.text ?? "").components(separatedBy: .newlines).filter { $0.localizedCaseInsensitiveContains(outputQuery) }
+    var outputSearch: (lines: [String], total: Int) {
+        active?.terminal.getTerminal().searchBufferLines(containing: outputQuery) ?? ([], 0)
     }
+    var matchingOutputLines: [String] { outputSearch.lines }
     var activeID: UUID? { extraFocus ?? (focusedRight ? secondary : selected) }
     var active: Session? { sessions.first { $0.id == activeID } }
     var primarySession: Session? { sessions.first { $0.id == selected } }
@@ -603,8 +603,8 @@ struct ContentView: View {
         let _ = revision
         return store.matchingSessions
     }
-    var results: [String] { store.matchingOutputLines }
     var body: some View {
+        let results = store.findShown && !store.showCommandHistory ? store.outputSearch : (lines: [String](), total: 0)
         VStack(spacing: 0) {
             HStack(spacing: 16) {
                 SidebarControl(mode: $mode, tint: themeNSColor(theme.accent), toggle: { expanded.toggle() }, openSettings: { store.showSettings = true })
@@ -676,8 +676,8 @@ struct ContentView: View {
                     }
                     if store.findShown && !store.showCommandHistory {
                         VStack(alignment: .leading, spacing: 8) {
-                            HStack { Text("VÝSLEDKY V AKTIVNÍM TERMINÁLU").font(.system(size: 10, weight: .semibold)); Spacer(); Text(String(format: tr("%d řádků"), results.count)).font(.caption); Button { store.findShown = false } label: { Image(systemName: "xmark") }.buttonStyle(.plain).help("Zavřít výsledky hledání.") }
-                            ScrollView { VStack(alignment: .leading, spacing: 4) { ForEach(Array(results.prefix(200).enumerated()), id: \.offset) { _, line in Text(line).font(.system(size: 12, design: .monospaced)).textSelection(.enabled).frame(maxWidth: .infinity, alignment: .leading) } } }.frame(height: 140)
+                            HStack { Text("VÝSLEDKY V AKTIVNÍM TERMINÁLU").font(.system(size: 10, weight: .semibold)); Spacer(); Text(String(format: tr("%d řádků"), results.total)).font(.caption); Button { store.findShown = false } label: { Image(systemName: "xmark") }.buttonStyle(.plain).help("Zavřít výsledky hledání.") }
+                            ScrollView { VStack(alignment: .leading, spacing: 4) { ForEach(Array(results.lines.enumerated()), id: \.offset) { _, line in Text(line).font(.system(size: 12, design: .monospaced)).textSelection(.enabled).frame(maxWidth: .infinity, alignment: .leading) } } }.frame(height: 140)
                         }.padding(12).background(ink)
                     }
                 }.frame(maxWidth: .infinity, maxHeight: .infinity)

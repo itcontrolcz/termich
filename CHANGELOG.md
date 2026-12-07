@@ -2,6 +2,7 @@
 
 ## 0.15.0 — 2026-12-07
 
+- Remove the 500-line terminal output limit and page scrollback cells to a private session file.
 - Compact session and history rows and keep copy/insert actions beside each command.
 - Autoscroll and extend a selection at the terminal's top/bottom edges.
 - Restore native sidebar right-click/Control-click controls and add visibility modes to General settings.

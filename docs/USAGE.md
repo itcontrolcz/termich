@@ -62,6 +62,12 @@ Drag with the mouse to select text, then press **⌘C** or right-click and choos
 
 Inside mouse-aware programs such as MC, hold **Fn** while dragging to select terminal text. Ordinary clicks remain available to the program. **⌘V** pastes text, while **Ctrl+C** remains the terminal interrupt. Copy preserves the original plain text; automatic color highlighting does not change it.
 
+## Terminal output scrollback
+
+Terminal output has no configured line-count limit. Older rows are paged to a private, session-only disk file with a bounded cell cache; scrolling, selection, search and resizing can read them back. Lightweight row metadata stays in memory. Available disk space and memory remain physical limits. If disk writes fail, Termich keeps retained cells in memory rather than dropping the oldest output.
+
+The temporary file is opened with owner-only permissions and immediately unlinked, so it is removed automatically when its last handle closes. It is not a transcript saved across application restarts. Closing a terminal session, explicitly clearing scrollback or resetting the terminal can remove its output. Full-screen programs keep their normal alternate-screen behavior. Output already discarded by an earlier build cannot be recovered.
+
 ## Command history
 
 Open the toolbar clock icon or **⌘⇧R**. History opens as a full-size tab in the main workspace and appears in the left list. Switching back to a connection preserves its search text and leaves the shell running. Closing the history tab does not close a connection.

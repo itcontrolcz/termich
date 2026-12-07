@@ -23,6 +23,7 @@ func runChecks() -> Never {
         checkUpdateWorkspace(in: dir, check: check)
         checkApplicationColors(in: dir, check: check)
         checkOutputHighlighting(in: dir, check: check)
+        checkUnlimitedScrollback(check: check)
         checkKeyboard(check: check)
         checkMouseSelection(check: check)
         checkSelectionAutoScroll(check: check)

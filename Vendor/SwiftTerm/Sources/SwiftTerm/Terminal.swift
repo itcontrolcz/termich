@@ -622,6 +622,11 @@ open class Terminal {
     /// The line is counted  from start of scroll back, not what the terminal has visible right now.
     /// - Parameter row: the row to retrieve, relative to the scroll buffer, not the visible display
     /// - Returns: nil if the col or row are out of bounds, or the BufferLine  otherwise
+    @_spi(TermichDiagnostics)
+    public var scrollbackStorageMetrics: (residentRows: Int, diskBytes: UInt64) {
+        normalBuffer.lines.storageMetrics
+    }
+
     public func getScrollInvariantLine (row: Int) -> BufferLine? {
         if row < buffer.linesTop || row >= buffer.lines.count + buffer.linesTop {
             return nil
@@ -5169,6 +5174,24 @@ open class Terminal {
         }
     }
     
+    /// Scan retained rows without materializing the entire transcript in memory.
+    /// All matches are counted, but only resultLimit strings are retained for display.
+    public func searchBufferLines(containing text: String, resultLimit: Int = 200,
+                                  stopAfterFirst: Bool = false) -> (lines: [String], total: Int) {
+        guard !text.isEmpty else { return ([], 0) }
+        var matches: [String] = []
+        var total = 0
+        for index in 0..<buffer.lines.count {
+            let line = buffer.lines[index].translateToString(trimRight: true)
+            if line.localizedCaseInsensitiveContains(text) {
+                total += 1
+                if matches.count < resultLimit { matches.append(line) }
+                if stopAfterFirst { break }
+            }
+        }
+        return (matches, total)
+    }
+
     /// Returns the contents of the specified terminal buffer encoded as UTF8 in the provided Data buffer
     /// - Parameter kind: which buffer to retrive the data for
     /// - Parameter encoding: which encoding to use for the returned value, defaults to utf8

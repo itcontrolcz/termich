@@ -52,7 +52,7 @@ public struct TerminalOptions {
     public var cursorStyle: CursorStyle
     /// Deprecated?   The new accessibility work will make this useless
     public var screenReaderMode: Bool
-    /// Size of the scrollback buffer, defaults to 500 lines
+    /// Size of the scrollback buffer, defaults to 500 lines. Use -1 for disk-backed unlimited scrollback.
     public var scrollback: Int
     /// Default size of the tabs, defaults to 8
     public var tabStopWidth: Int

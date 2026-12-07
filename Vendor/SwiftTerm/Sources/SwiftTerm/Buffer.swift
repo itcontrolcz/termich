@@ -239,14 +239,15 @@ public final class Buffer {
         self._rows = rows
         self.scrollback = scrollback
         
-        let len = hasScrollback ? (scrollback ?? 0) + rows : rows
-        _lines = CircularBufferLineList (maxLength: len)
+        let len = hasScrollback ? max(0, scrollback ?? 0) + rows : rows
+        _lines = CircularBufferLineList (maxLength: len, unlimited: scrollback == -1)
         _lines.makeEmpty = { [unowned self] line in getBlankLine(attribute: CharData.defaultAttr, isWrapped: false) }
         setupTabStops (tabStopWidth: tabStopWidth)
     }
         
     public func getCorrectBufferLength (_ rows: Int) -> Int
     {
+        if scrollback == -1 { return Int.max }
         if hasScrollback {
             let correct = rows + (scrollback ?? 0)
             return correct > Int32.max ? Int (Int32.max) : correct
@@ -305,7 +306,7 @@ public final class Buffer {
         x = 0
         y = 0
         
-        _lines = CircularBufferLineList (maxLength: getCorrectBufferLength(rows))
+        _lines = CircularBufferLineList (maxLength: getCorrectBufferLength(rows), unlimited: scrollback == -1)
         _lines.makeEmpty = { [unowned self] line in getBlankLine(attribute: CharData.defaultAttr, isWrapped: false) }
         scrollTop = 0
         scrollBottom = rows - 1
@@ -368,7 +369,7 @@ public final class Buffer {
             // Deal with columns increasing (reducing needs to happen after reflow)
             
             if cols < newCols {
-                for i in 0..<lines.maxLength {
+                for i in 0..<lines.count {
                     lines [i].resize (cols: newCols, fillData: CharData.Null)
                 }
 
@@ -450,7 +451,7 @@ public final class Buffer {
             reflow (newCols, newRows)
             // Trim the end of the line off if cols shrunk
             if cols > newCols {
-                for i in 0..<lines.maxLength {
+                for i in 0..<lines.count {
                     lines [i].resize (cols: newCols, fillData: CharData.Null)
                 }
             }
@@ -458,7 +459,7 @@ public final class Buffer {
         
         // DEBUG: Post-condition
         if lines.count > 0 {
-            for i in 0..<lines.maxLength {
+            for i in 0..<lines.count {
                 let line = lines [i]
                 if line.count < newCols {
                     print ("stop here newCols=\(newCols) but the element has: \(line.count)")
@@ -952,7 +953,7 @@ public final class Buffer {
             // let insertEvents : [Int] = []
 
             // Record original lines so they don't get overridden when we rearrange the list
-            let originalLines = CircularBufferLineList (maxLength: lines.maxLength)
+            let originalLines = CircularBufferLineList (maxLength: lines.maxLength, unlimited: scrollback == -1)
             for i in 0..<lines.count {
                 originalLines.push (lines [i])
             }
@@ -1122,7 +1123,7 @@ public final class Buffer {
     func dumpConsole ()
     {
         let debugBuffer = self
-        for y in 0..<debugBuffer._lines.maxLength {
+        for y in 0..<debugBuffer._lines.count {
             let flag = y == debugBuffer.yDisp ? "D" : " "
             let yb   = y == debugBuffer.yBase ? "B" : " "
             let istr = String (format: "%03d", y)
