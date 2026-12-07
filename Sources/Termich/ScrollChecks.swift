@@ -18,6 +18,12 @@ func checkLinkedScroll(in directory: URL, check: (Bool, String) -> Void) {
     store.handleScroll(from: a, request: ScrollRequest(amount: -7))
     check(a.terminal.getTerminal().getTopVisibleRow() == oldA - 7 && b.terminal.getTerminal().getTopVisibleRow() == oldB - 7 && c.terminal.getTerminal().getTopVisibleRow() == oldC, "Linked histories move by equal rows; unselected pane stays still")
     check(aBytes.isEmpty && bBytes.isEmpty, "History scrolling sends no input to shells")
+    store.handleScroll(from: a, request: ScrollRequest(amount: -1, boundary: .top))
+    check(a.terminal.getTerminal().getTopVisibleRow() == 0 && b.terminal.getTerminal().getTopVisibleRow() == 0 && c.terminal.getTerminal().getTopVisibleRow() == oldC,
+          "Linked Home jumps linked histories to the beginning and leaves unlinked panes unchanged")
+    store.handleScroll(from: a, request: ScrollRequest(amount: 1, boundary: .bottom))
+    check(a.terminal.getTerminal().getTopVisibleRow() == oldA && b.terminal.getTerminal().getTopVisibleRow() == oldB && aBytes.isEmpty && bBytes.isEmpty,
+          "Linked End returns linked histories to live output without broadcasting shell input")
     store.toggleScrollLink(b.id)
     let beforeB = b.terminal.getTerminal().getTopVisibleRow()
     store.handleScroll(from: a, request: ScrollRequest(amount: -3))

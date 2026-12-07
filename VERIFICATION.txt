@@ -1,6 +1,6 @@
-Termich 0.10.1 — macOS Apple Silicon
-Verified 2026-12-06
-139 functional checks passed.
+Termich 0.10.2 — macOS Apple Silicon
+Verified 2026-12-07
+146 functional checks passed.
 
 PASS Alternate-screen application colors stay pixel-identical across every terminal profile
 PASS Leaving an application restores the selected shell palette and highlighting
@@ -31,6 +31,11 @@ PASS New sessions inherit the current quick-pause state
 PASS Option character uses macOS keyboard layout
 PASS Czech layout Option-Control character reaches terminal unchanged
 PASS Control-C remains terminal interrupt
+PASS Home or Fn-Left jumps to the first scrollback row without shell input
+PASS End or Fn-Right jumps to live output without shell input
+PASS Fn-arrow navigation is recognized by translated Home/End characters as well as dedicated key codes
+PASS Full-screen applications receive Home and End instead of history scrolling
+PASS Home and End honor application cursor mode
 PASS Command-C copies Unicode selection without clearing it or sending input
 PASS Command-V sends Unicode clipboard text
 PASS Paste respects shell bracketed paste mode
@@ -97,6 +102,8 @@ PASS Language choice persists for the next launch
 PASS System language selection removes application override
 PASS Linked histories move by equal rows; unselected pane stays still
 PASS History scrolling sends no input to shells
+PASS Linked Home jumps linked histories to the beginning and leaves unlinked panes unchanged
+PASS Linked End returns linked histories to live output without broadcasting shell input
 PASS Unlink stops shared scrolling immediately
 PASS Typed input is never broadcast to linked panes
 PASS Editor without mouse uses one PageDown; shell receives no navigation bytes

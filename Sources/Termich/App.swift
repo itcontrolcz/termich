@@ -94,6 +94,14 @@ final class TerminalSurface: LocalProcessTerminalView {
             send(txt: text)
             return
         }
+        let navigationCharacter = event.charactersIgnoringModifiers?.unicodeScalars.first?.value
+        let isHome = event.keyCode == 115 || navigationCharacter == 0xF729
+        let isEnd = event.keyCode == 119 || navigationCharacter == 0xF72B
+        if (isHome || isEnd) && event.modifierFlags.intersection([.command, .control, .option, .shift]).isEmpty {
+            let request = ScrollRequest(amount: isHome ? -1 : 1, boundary: isHome ? .top : .bottom)
+            if let onScrollRequest { onScrollRequest(request) } else { performScroll(request) }
+            return
+        }
         if (event.keyCode == 116 || event.keyCode == 121) && event.modifierFlags.intersection([.command, .control, .option, .shift]).isEmpty {
             let request = ScrollRequest(amount: event.keyCode == 116 ? -1 : 1, page: true)
             if let onScrollRequest { onScrollRequest(request) } else { performScroll(request) }

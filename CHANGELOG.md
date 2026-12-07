@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.10.2
+
+- Fixed Home/End navigation to the first history row and latest terminal output.
+- Linked panes follow history boundary navigation.
+- Full-screen applications retain their normal Home/End input, including application cursor mode.
+
+
 ## 0.10.1
 
 - Kept Midnight Commander and other alternate-screen application colors stable when switching terminal themes.

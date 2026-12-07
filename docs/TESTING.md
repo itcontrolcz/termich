@@ -23,3 +23,7 @@ The self-test covers status word boundaries, strict IPv4/IPv6 validation, MAC ad
 ## Stable application colors
 
 Native bitmap comparisons verify identical alternate-screen rendering across every built-in profile, including ANSI foreground/background, bold, default colors, truecolor and 256-color samples. A real locally installed MC runs with isolated configuration and fixture files; its full rendered screen must remain pixel-identical across profile switches. Returning to the normal screen must restore profile colors without cache leakage.
+
+## Home and End
+
+Synthetic native key events cover dedicated Home/End and translated Fn-arrow characters, exact scrollback boundaries without shell input, linked histories and unchanged unlinked panes. Alternate-screen applications receive normal or application-cursor Home/End sequences.

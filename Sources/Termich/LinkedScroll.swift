@@ -3,8 +3,11 @@ import Foundation
 import AppKit
 import SwiftTerm
 
+enum ScrollBoundary { case top, bottom }
+
 struct ScrollRequest {
     var amount: Int // Positive moves down.
+    var boundary: ScrollBoundary? = nil
     var page = false
     var fromWheel = false
     var x: Double = 0.5
@@ -17,6 +20,15 @@ extension TerminalSurface {
     func performScroll(_ request: ScrollRequest, pageLines: Int? = nil) {
         guard request.amount != 0 else { return }
         let terminal = getTerminal()
+        if let boundary = request.boundary {
+            if applicationHandlesScroll {
+                let prefix = terminal.applicationCursor ? "\u{1B}O" : "\u{1B}["
+                send(txt: prefix + (boundary == .top ? "H" : "F"))
+            } else {
+                scroll(toPosition: boundary == .top ? 0 : 1)
+            }
+            return
+        }
         let amount = min(max(request.amount, -5000), 5000)
         if applicationHandlesScroll {
             if request.page || needsPageScrolling {
@@ -47,6 +59,10 @@ extension Store {
         guard !source.ended, request.amount != 0 else { return }
         let linked = linkedVisibleSessions
         let group = linkedScrollIDs.contains(source.id) && linked.count >= 2 ? linked : [source]
+        if request.boundary != nil {
+            for session in group { session.terminal.performScroll(request) }
+            return
+        }
         var action = request
         if group.contains(where: { $0.terminal.needsPageScrolling }) {
             action.page = true

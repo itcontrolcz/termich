@@ -1,0 +1,1 @@
+29110aba4ef4189903ced6d9a0073d5b2a30b35a440301ac5b53ec772160aaa3  Termich-0.10.2-macOS-arm64.zip

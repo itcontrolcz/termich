@@ -15,6 +15,28 @@ func checkKeyboard(check: (Bool, String) -> Void) {
     bytes = []
     key("c", .control)
     check(bytes == [3], "Control-C remains terminal interrupt")
+    terminal.feed(text: (1...300).map { "LINE_\($0)\r\n" }.joined())
+    let bottom = terminal.getTerminal().getTopVisibleRow()
+    bytes = []
+    key("\u{f729}", .function, code: 115)
+    check(terminal.getTerminal().getTopVisibleRow() == 0 && bytes.isEmpty, "Home or Fn-Left jumps to the first scrollback row without shell input")
+    key("\u{f72b}", .function, code: 119)
+    check(terminal.getTerminal().getTopVisibleRow() == bottom && bytes.isEmpty, "End or Fn-Right jumps to live output without shell input")
+    key("\u{f729}", .function, code: 123)
+    let fnTop = terminal.getTerminal().getTopVisibleRow()
+    key("\u{f72b}", .function, code: 124)
+    check(fnTop == 0 && terminal.getTerminal().getTopVisibleRow() == bottom && bytes.isEmpty,
+          "Fn-arrow navigation is recognized by translated Home/End characters as well as dedicated key codes")
+    terminal.feed(text: "\u{1b}[?1049h")
+    key("\u{f729}", .function, code: 115)
+    key("\u{f72b}", .function, code: 119)
+    check(bytes == Array("\u{1b}[H\u{1b}[F".utf8), "Full-screen applications receive Home and End instead of history scrolling")
+    bytes = []
+    terminal.feed(text: "\u{1b}[?1h")
+    key("\u{f729}", .function, code: 115)
+    key("\u{f72b}", .function, code: 119)
+    check(bytes == Array("\u{1b}OH\u{1b}OF".utf8), "Home and End honor application cursor mode")
+    terminal.feed(text: "\u{1b}[?1049l\u{1b}[?1l\u{1b}[2J\u{1b}[H")
     let board = NSPasteboard.general
     let saved = board.pasteboardItems?.map { item in item.types.compactMap { type in item.data(forType: type).map { (type, $0) } } } ?? []
     defer {
