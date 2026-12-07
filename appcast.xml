@@ -6,6 +6,24 @@
     <description>Termich for macOS</description>
     <language>en</language>
     <item>
+      <title>Termich 0.12.0</title>
+      <pubDate>Mon, 07 Dec 2026 11:47:49 +0000</pubDate>
+      <sparkle:version>30</sparkle:version>
+      <sparkle:shortVersionString>0.12.0</sparkle:shortVersionString>
+      <sparkle:minimumSystemVersion>13.0.0</sparkle:minimumSystemVersion>
+      <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
+      <description sparkle:format="markdown">Command history and keyboard navigation
+
+• Open the toolbar clock or ⌘⇧R to search locally recorded commands from the current connection or all connections.
+• Copy a command or insert it into the terminal without running it. Older results remain available through Show More.
+• Recording can be disabled and local history can be deleted. Visible command arguments are saved; a command starting with a space is not saved.
+• The recognizer handles common user@host prompts. Unrecognized prompts, hidden password entry and full-screen applications are skipped. Old server history is not imported.
+• Option+Left/Right move backward/forward by words.
+• ⌘T or Ctrl+T opens the connection picker with the configured default local shell selected first. Enter opens it.
+</description>
+      <enclosure url="https://github.com/itcontrolcz/termich/releases/download/v0.12.0/Termich-0.12.0-macOS-arm64.zip" sparkle:edSignature="h72SobcY4DmZSVht8H8HpLfqHcpDZK9Q7VUT8sfupTwADKmko00tVgU3YHoZCdpCit4d1WGBDknHT8B1r00WAg==" sparkle:os="macos" length="3664577" type="application/octet-stream" />
+    </item>
+    <item>
       <title>Termich 0.11.1</title>
       <pubDate>Mon, 07 Dec 2026 10:11:46 +0000</pubDate>
       <sparkle:version>29</sparkle:version>
