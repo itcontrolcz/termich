@@ -27,3 +27,5 @@ Native bitmap comparisons verify identical alternate-screen rendering across eve
 ## Home and End
 
 Synthetic native key events cover dedicated Home/End and translated Fn-arrow characters, exact scrollback boundaries without shell input, linked histories and unchanged unlinked panes. Alternate-screen applications receive normal or application-cursor Home/End sequences.
+
+Path-detection regressions use synthetic encoded fragments followed immediately by a shell prompt. They verify that key-like data is not colored as a path, the prompt working directory is independently recognized, and division operators are left unchanged. No real key material is used in fixtures.

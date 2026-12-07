@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.10.3
+
+- Fixed false path highlighting in wrapped encoded/key output.
+- Stopped path matches at shell prompt delimiters so adjacent prompts keep their own colors.
+- Preserved highlighting for ordinary, partial and relative paths.
+
+
 ## 0.10.2
 
 - Fixed Home/End navigation to the first history row and latest terminal output.

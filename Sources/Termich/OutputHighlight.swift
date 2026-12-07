@@ -85,7 +85,19 @@ final class OutputHighlighter {
         (.info, regex(#"\binfo\d?\b"#)), (.debug, regex(#"\b(?:debug\d?|trace)\b"#))
     ]
     private static let urls = regex(#"\b(?:https?|ssh|sftp|ftp)://[^\s<>\"']+"#)
-    private static let paths = regex(#"(?<![\w/])(?:~?/|\.{1,2}/)[^\s<>\"']+"#)
+    // A slash inside encoded data is not a token boundary. Stop before prompt
+    // separators so a missing newline cannot swallow user@host or the next prompt.
+    private static let paths = regex(#"(?<![^\s\"'=(\[{,:;])(?:~?/|\.{1,2}/)[^\s<>\"'`|&;(){}\[\],:@#$%]+"#)
+    private static func plausiblePath(_ value: String) -> Bool {
+        let component = value.dropFirst()
+        guard value.hasPrefix("/"), !component.contains("/"), component.count >= 16 else { return true }
+        // Wrapped Base64/key fragments can start with '/'. Treat opaque single
+        // components conservatively; real nested paths and named files still work.
+        guard component.allSatisfy({ $0.isASCII && ($0.isLetter || $0.isNumber || "+=".contains($0)) }) else { return true }
+        let upper = component.filter { $0.isUppercase }.count
+        let lower = component.filter { $0.isLowercase }.count
+        return !component.contains("+") && !component.contains("=") && !(upper >= 4 && lower >= 4)
+    }
     private static let ipv4 = regex(#"(?<![\w.])(?:\d{1,3}\.){3}\d{1,3}(?![\w.])"#)
     private static let ipv6 = regex(#"(?<![\w:])(?:[a-f0-9]{0,4}:){2,}[a-f0-9:.]*(?![\w:])"#)
     private static let mac = regex(#"(?<![\w])(?:(?:[a-f0-9]{2}:){5}[a-f0-9]{2}|(?:[a-f0-9]{2}-){5}[a-f0-9]{2}|(?:[a-f0-9]{4}\.){2}[a-f0-9]{4})(?![\w])"#)
@@ -150,7 +162,7 @@ final class OutputHighlighter {
             var value = in6_addr()
             return address.withCString { inet_pton(AF_INET6, $0, &value) } == 1
         }
-        match(Self.paths, .path)
+        match(Self.paths, .path, valid: Self.plausiblePath)
         for (group, rule) in Self.levels { match(rule, group) }
         match(Self.time, .timestamp)
         if order.count >= 256 { cache.removeValue(forKey: order.removeFirst()) }

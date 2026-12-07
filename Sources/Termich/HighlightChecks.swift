@@ -24,6 +24,18 @@ func checkOutputHighlighting(in directory: URL, check: (Bool, String) -> Void) {
     check(matched("2026-12-06T12:35:10Z DEBUG", .timestamp) == ["2026-12-06T12:35:10Z"]
           && matched("https://example.test/error /srv/app", .path).count == 2,
           "Recognizes timestamps, URLs and paths with stable priority")
+    let encoded = "/" + String(repeating: "AbCdEfGhIjKlMnOp", count: 3)
+    let joinedPrompt = encoded + "root@server:/usr/local/etc # "
+    check(matched(joinedPrompt, .path) == ["/usr/local/etc"],
+          "Wrapped encoded output is not mistaken for a path or allowed to swallow an adjacent prompt")
+    check(matched("AAAA+/BBBBCCCCDDDDEEEEFFFF====", .path).isEmpty
+          && matched(encoded + "==", .path).isEmpty,
+          "Base64 slashes and padded key fragments stay unhighlighted")
+    check(matched("root@host:/usr/local/etc# cat /var/keys/default.pub", .path) == ["/usr/local/etc", "/var/keys/default.pub"]
+          && matched("cd /u; ./script.sh ../config ~/Documents /", .path) == ["/u", "./script.sh", "../config", "~/Documents"],
+          "Prompt separators, partial paths and relative paths remain correctly delimited")
+    check(matched("10 / 2 and a/b", .path).isEmpty,
+          "Division operators and slashes inside ordinary tokens are not classified as paths")
     let examples: [(String, HighlightGroup, String)] = [
         ("drwxr-xr-x 3 root wheel 512 Dec 6 12:35 Moje složky", .directory, "Moje složky"),
         ("drwxr-xr-x@ 2 me staff 64 2026-12-06 12:35:10 +0100 Projects", .directory, "Projects"),

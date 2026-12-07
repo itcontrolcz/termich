@@ -1,6 +1,6 @@
-Termich 0.10.2 — macOS Apple Silicon
+Termich 0.10.3 — macOS Apple Silicon
 Verified 2026-12-07
-146 functional checks passed.
+150 functional checks passed.
 
 PASS Alternate-screen application colors stay pixel-identical across every terminal profile
 PASS Leaving an application restores the selected shell palette and highlighting
@@ -11,6 +11,10 @@ PASS Highlights status groups across case and log formats
 PASS Status rules respect word boundaries
 PASS Validates IPv4 and IPv6 and recognizes MAC formats without coloring clock times as addresses
 PASS Recognizes timestamps, URLs and paths with stable priority
+PASS Wrapped encoded output is not mistaken for a path or allowed to swallow an adjacent prompt
+PASS Base64 slashes and padded key fragments stay unhighlighted
+PASS Prompt separators, partial paths and relative paths remain correctly delimited
+PASS Division operators and slashes inside ordinary tokens are not classified as paths
 PASS Long listings distinguish directories, executables, regular files and symlinks with Unicode and spaces
 PASS Long listings distinguish permissions, owner, group, size and date
 PASS Does not invent file types for ambiguous plain names
