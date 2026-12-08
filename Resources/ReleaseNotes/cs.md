@@ -1,5 +1,5 @@
-# Termich 0.15.1
+# Termich 0.15.2
 
-- Dvojklik s Fn označí celou IP adresu, název serveru, cestu, e-mail či běžnou URL i při kliknutí na tečku, lomítko nebo dvojtečku.
-- Dlouhé adresy a cesty lze označit i přes automaticky zalomené řádky. Kopírování kvůli zalomení nepřidává nové řádky.
-- Běžné ovládání myší zůstává dostupné MC a dalším terminálovým aplikacím.
+- Šipky nahoru a dolů nyní vybírají nalezená spojení i při psaní do vyhledávacího pole.
+- Vybrané spojení zůstává viditelné i v dlouhém seznamu. Pole zůstává aktivní pro psaní a šipky doleva/doprava dál ovládají kurzor.
+- Enter otevře vybrané spojení.

@@ -29,6 +29,7 @@ func runChecks() -> Never {
         checkTokenDoubleClick(check: check)
         checkSelectionAutoScroll(check: check)
         checkNewConnectionDoubleAction(in: dir, check: check)
+        checkConnectionPickerKeyboard(in: dir, check: check)
         checkPrompts(in: dir, check: check)
         checkTerminalProtocols(check: check)
         checkFish(in: dir, check: check)

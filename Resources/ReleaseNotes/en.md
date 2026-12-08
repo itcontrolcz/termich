@@ -1,5 +1,5 @@
-# Termich 0.15.1
+# Termich 0.15.2
 
-- Fn-double-click selects complete IP addresses, hostnames, paths, email addresses and common URLs, including when you click a dot, slash or colon.
-- Long addresses and paths remain selected across soft-wrapped rows. Copying does not insert line breaks from wrapping.
-- Ordinary mouse actions remain available to MC and other mouse-aware applications.
+- Up and Down now navigate matching connections while the search field is focused.
+- The highlighted connection stays visible while navigating long result lists. Typing focus and normal Left/Right caret movement are preserved.
+- Enter opens the highlighted connection.

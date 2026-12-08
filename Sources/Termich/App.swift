@@ -553,7 +553,6 @@ struct NewConnection: View {
     @State private var query = ""
     @State private var selection: String?
     @State private var candidates: [Connection] = []
-    @FocusState private var searchFocused: Bool
     var matches: [Connection] {
         let q = query.trimmingCharacters(in: .whitespacesAndNewlines)
         var list = candidates.filter { q.isEmpty || $0.label.localizedCaseInsensitiveContains(q) || $0.detail.localizedCaseInsensitiveContains(q) }
@@ -563,6 +562,15 @@ struct NewConnection: View {
         return list
     }
     func connect() { if let c = matches.first(where: { $0.id == selection }) ?? matches.first { store.open(c) } }
+    func moveSelection(_ offset: Int) {
+        let list = matches
+        guard !list.isEmpty else { return }
+        guard let index = list.firstIndex(where: { $0.id == selection }) else {
+            selection = list.first?.id
+            return
+        }
+        selection = list[min(max(index + offset, 0), list.count - 1)].id
+    }
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
             HStack { Text("Nové spojení").font(.title2.bold()); Spacer(); Button("Zrušit") { dismiss() }.keyboardShortcut(.cancelAction) }
@@ -570,20 +578,18 @@ struct NewConnection: View {
                 Label(tr("Nový místní terminál") + " — " + URL(fileURLWithPath: store.defaultShell).lastPathComponent, systemImage: "terminal")
                     .frame(maxWidth: .infinity, alignment: .leading).padding(10).contentShape(Rectangle())
             }.buttonStyle(.bordered)
-            TextField("Hledat shell, SSH alias nebo user@host…", text: $query).textFieldStyle(.roundedBorder).focused($searchFocused).onSubmit { connect() }
+            ConnectionPickerSearch(text: $query, onMove: moveSelection, onSubmit: connect, onCancel: { dismiss() })
+                .frame(height: 22)
             Text("Historie a ~/.ssh/config · ↑ ↓ pro výběr · Enter pro otevření").font(.caption).foregroundStyle(.secondary)
             ConnectionPickerList(connections: matches, selection: $selection) { connection in
                 store.open(connection)
             }
             HStack { Spacer(); Button("Otevřít spojení") { connect() }.keyboardShortcut(.defaultAction).disabled(matches.isEmpty) }
-        }.padding(24).frame(width: 590, height: 460).onAppear { candidates = store.candidates(); selection = matches.first?.id; searchFocused = true }
+        }.padding(24).frame(width: 590, height: 460).onAppear { candidates = store.candidates(); selection = matches.first?.id }
             .onChange(of: query) { _ in selection = matches.first?.id }
             .onMoveCommand { direction in
-                let list = matches
-                guard !list.isEmpty else { return }
-                let index = list.firstIndex(where: { $0.id == selection }) ?? 0
-                if direction == .down { selection = list[min(index + 1, list.count - 1)].id }
-                if direction == .up { selection = list[max(index - 1, 0)].id }
+                if direction == .down { moveSelection(1) }
+                if direction == .up { moveSelection(-1) }
             }
     }
 }

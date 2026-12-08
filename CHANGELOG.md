@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.15.2 — 2026-12-08
+
+- Fix Up/Down navigation while typing a connection search; keep the editor focused and scroll the selected result into view.
+- Preserve normal caret editing and open the highlighted connection with Enter.
+
 ## 0.15.1 — 2026-12-08
 
 - Select complete addresses, hostnames, file paths, email addresses and URLs with Fn-double-click, including clicks on punctuation.
