@@ -22,9 +22,9 @@
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
-	<string>0.15.3</string>
+	<string>0.15.4</string>
 	<key>CFBundleVersion</key>
-	<string>37</string>
+	<string>38</string>
 	<key>LSMinimumSystemVersion</key>
 	<string>13.0</string>
 	<key>NSHighResolutionCapable</key>
@@ -43,5 +43,7 @@
 	<integer>14400</integer>
 	<key>SUVerifyUpdateBeforeExtraction</key>
 	<true/>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>Termich uses local network access when you connect to SSH servers or services on your local network.</string>
 </dict>
 </plist>

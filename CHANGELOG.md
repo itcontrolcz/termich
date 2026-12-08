@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.15.4 — 2026-12-08
+
+- Keep keyboard input and Control-C responsive during continuous terminal output. PTY reads are bounded and no longer overlap; unlimited scrollback uses a faster cache.
+- Redesign the Homebrew update window with a small activity indicator, actual operation status, elapsed time, last-output timing and a large selectable build log. Follow or pause output and copy the log without losing your reading position.
+- Read the Mac's hostname locally for connection labels without name-service resolution. Explain local-network access when connecting to LAN servers.
+
 ## 0.15.3 — 2026-12-08
 
 - Connection rows and pane headers show the reported user/server first, with the path and program beneath. MC no longer hides the endpoint. Original SSH aliases remain searchable and available in tooltips.

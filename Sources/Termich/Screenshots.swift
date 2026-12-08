@@ -12,11 +12,11 @@ func exportScreenshots(to path: String) -> Never {
     defer { try? FileManager.default.removeItem(at: fixtureDirectory) }
     let sampleHistory = CommandHistory(url: fixtureDirectory.appendingPathComponent("history.sqlite"), preferences: preferences)
     let store = Store(historyLocation: fixtureDirectory.appendingPathComponent("connections.json"), startInitial: false, preferences: preferences, commandHistory: sampleHistory)
-    func capture<V: View>(_ view: V, name: String, width: CGFloat, height: CGFloat, feed: (() -> Void)? = nil) throws {
+    func capture<V: View>(_ view: V, name: String, width: CGFloat, height: CGFloat, appearance: NSAppearance.Name = .darkAqua, feed: (() -> Void)? = nil) throws {
         let host = NSHostingView(rootView: view.environment(\.locale, Locale(identifier: "en")).frame(width: width, height: height))
         let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: width, height: height), styleMask: [.titled], backing: .buffered, defer: false)
         window.isReleasedWhenClosed = false
-        window.appearance = NSAppearance(named: .darkAqua)
+        window.appearance = NSAppearance(named: appearance)
         window.contentView = host
         window.orderFront(nil)
         host.layoutSubtreeIfNeeded()
@@ -108,6 +108,31 @@ func exportScreenshots(to path: String) -> Never {
             }
         }.padding(.vertical, 12).frame(width: 290).background(store.theme.sidebarColor).foregroundStyle(store.theme.foregroundColor)
         try capture(connections.environment(\.terminalTheme, store.theme), name: "connection-details.png", width: 290, height: 224)
+        // Preview the real updater using a harmless local fake, never the user's brew.
+        let previewPrefix = fixtureDirectory.appendingPathComponent("preview-brew")
+        let previewBin = previewPrefix.appendingPathComponent("bin")
+        try FileManager.default.createDirectory(at: previewBin, withIntermediateDirectories: true)
+        let marker = previewBin.appendingPathComponent("preview-running")
+        try Data().write(to: marker)
+        let executable = previewBin.appendingPathComponent("brew")
+        let previewScript = """
+        #!/bin/sh
+        if [ "$1" = update ]; then printf '==> Updating Homebrew...\\nAlready up-to-date.\\n'; exit 0; fi
+        printf '==> Fetching downloads for: termich\\n==> swift build --configuration release\\nBuilding for production...\\n'
+        for n in 1 2 3 4 5 6 7 8 9 10 11 12; do printf '[%s/16] Compiling Termich module\\n' "$n"; done
+        while [ -f "$(dirname "$0")/preview-running" ]; do sleep 0.1; done
+        exit 1
+        """
+        try previewScript.write(to: executable, atomically: true, encoding: .utf8)
+        try FileManager.default.setAttributes([.posixPermissions: 0o700], ofItemAtPath: executable.path)
+        let progress = HomebrewUpdates(installation: HomebrewInstallation(prefix: previewPrefix))
+        progress.start()
+        let deadline = Date().addingTimeInterval(2)
+        while progress.activity != .building && Date() < deadline { RunLoop.current.run(until: Date().addingTimeInterval(0.02)) }
+        try capture(HomebrewUpdateView(updates: progress).foregroundStyle(Color.primary).background(Color(nsColor: .windowBackgroundColor)).preferredColorScheme(.light), name: "homebrew-update.png", width: 840, height: 680, appearance: .aqua)
+        try capture(HomebrewUpdateView(updates: progress).foregroundStyle(Color.primary).background(Color(nsColor: .windowBackgroundColor)).preferredColorScheme(.dark), name: "homebrew-update-dark.png", width: 840, height: 680)
+        try FileManager.default.removeItem(at: marker)
+        RunLoop.current.run(until: Date().addingTimeInterval(0.15))
         preferences.removePersistentDomain(forName: suite)
         print("Exported application screenshots to \(output.path)")
         exit(0)

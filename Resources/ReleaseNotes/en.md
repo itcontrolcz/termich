@@ -1,5 +1,5 @@
-# Termich 0.15.3
+# Termich 0.15.4
 
-- Connection rows and pane headers show the reported user/server first, with the path and program beneath. MC no longer hides the endpoint. Original SSH aliases remain searchable and available in tooltips.
-- Coalesce fast wheel input, cap application wheel events and stop pending movement on a click or keypress. Remote programs do not receive inertial wheel input after release. Selection edge scrolling also stops if a mouse-up event is lost.
-- Preserve standard application color pairs in normal-screen dialogs such as FreeBSD make config, as well as alternate-screen applications. Foreground-only shell output still follows the selected theme.
+- Keep keyboard input and Control-C responsive during continuous terminal output. PTY reads are bounded and no longer overlap; unlimited scrollback uses a faster cache.
+- Redesign the Homebrew update window with a small activity indicator, actual operation status, elapsed time, last-output timing and a large selectable build log. Follow or pause output and copy the log without losing your reading position.
+- Read the Mac's hostname locally for connection labels without name-service resolution. Explain local-network access when connecting to LAN servers.

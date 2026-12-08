@@ -304,3 +304,23 @@
 "Použije se při příští Homebrew instalaci. Běžící aplikace se nemění." = "Použije se při příští Homebrew instalaci. Běžící aplikace se nemění.";
 "Nastavit lokální podpis…" = "Nastavit lokální podpis…";
 "Nastavuji lokální podpis…" = "Nastavuji lokální podpis…";
+
+"Seznam balíčků" = "Seznam balíčků";
+"Sestavení a instalace" = "Sestavení a instalace";
+"Ověření aplikace" = "Ověření aplikace";
+"Obnovuji seznam balíčků…" = "Obnovuji seznam balíčků…";
+"Připravuji aktualizaci Termichu…" = "Připravuji aktualizaci Termichu…";
+"Stahuji aplikaci a závislosti…" = "Stahuji aplikaci a závislosti…";
+"Sestavuji aplikaci a závislosti…" = "Sestavuji aplikaci a závislosti…";
+"Instaluji a podepisuji aplikaci…" = "Instaluji a podepisuji aplikaci…";
+"Ověřuji novou aplikaci…" = "Ověřuji novou aplikaci…";
+"Termich %@ je připravený" = "Termich %@ je připravený";
+"Aktualizace selhala" = "Aktualizace selhala";
+"Připraveno k aktualizaci" = "Připraveno k aktualizaci";
+"Kontrola dokončena" = "Kontrola dokončena";
+"Sestavování může chvíli probíhat bez nového výstupu." = "Sestavování může chvíli probíhat bez nového výstupu.";
+"Bez nového výstupu: %@" = "Bez nového výstupu: %@";
+"Výpis aktualizace" = "Výpis aktualizace";
+"Sledovat nový výstup" = "Sledovat nový výstup";
+"Při čtení staršího výpisu se sledování pozastaví. Zaškrtnutím přejdete na konec." = "Při čtení staršího výpisu se sledování pozastaví. Zaškrtnutím přejdete na konec.";
+"Kopírovat výpis" = "Kopírovat výpis";

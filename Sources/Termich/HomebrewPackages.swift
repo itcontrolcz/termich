@@ -131,7 +131,7 @@ final class HomebrewPackages: ObservableObject {
             for (handle, isJSON) in [(stdout.fileHandleForReading, json), (stderr.fileHandleForReading, false)] {
                 DispatchQueue.global(qos: .utility).async { [weak self] in
                     defer { try? handle.close(); group.leave() }
-                    while let data = try? handle.read(upToCount: 8192), !data.isEmpty {
+                    try? readProcessOutput(handle) { data in
                         if isJSON { captured.append(data) }
                         else {
                             let text = String(decoding: data, as: UTF8.self)

@@ -2,6 +2,8 @@ import Foundation
 
 func checkSessionPresentation(in directory: URL, check: (Bool, String) -> Void) {
     func pump() { RunLoop.current.run(until: Date().addingTimeInterval(0.06)) }
+    check(!SessionContext.localHostName.isEmpty && SessionContext.isLocalHost(SessionContext.localHostName),
+          "Local endpoint recognition uses the kernel hostname without network resolution")
     let remote = Session(Connection(kind: "ssh", target: "backup-alias"))
     check(remote.displayName == "backup-alias", "Session labels prioritize the saved SSH target before any application title")
     remote.terminal.feed(text: "\u{1b}]2;mc [root@backup.example.test]:/data/snapshots\u{7}")

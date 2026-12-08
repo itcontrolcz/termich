@@ -304,3 +304,23 @@
 "Použije se při příští Homebrew instalaci. Běžící aplikace se nemění." = "It will be used by the next Homebrew installation. The running app is not modified.";
 "Nastavit lokální podpis…" = "Set Up Local Signing…";
 "Nastavuji lokální podpis…" = "Setting up local signing…";
+
+"Seznam balíčků" = "Package lists";
+"Sestavení a instalace" = "Build and install";
+"Ověření aplikace" = "Verify app";
+"Obnovuji seznam balíčků…" = "Refreshing package lists…";
+"Připravuji aktualizaci Termichu…" = "Preparing the Termich update…";
+"Stahuji aplikaci a závislosti…" = "Downloading the app and dependencies…";
+"Sestavuji aplikaci a závislosti…" = "Building the app and dependencies…";
+"Instaluji a podepisuji aplikaci…" = "Installing and signing the app…";
+"Ověřuji novou aplikaci…" = "Verifying the new app…";
+"Termich %@ je připravený" = "Termich %@ is ready";
+"Aktualizace selhala" = "Update failed";
+"Připraveno k aktualizaci" = "Ready to update";
+"Kontrola dokončena" = "Check complete";
+"Sestavování může chvíli probíhat bez nového výstupu." = "Building may continue for a while without new output.";
+"Bez nového výstupu: %@" = "No new output: %@";
+"Výpis aktualizace" = "Update output";
+"Sledovat nový výstup" = "Follow new output";
+"Při čtení staršího výpisu se sledování pozastaví. Zaškrtnutím přejdete na konec." = "Following pauses when you read earlier output. Enable it to jump to the end.";
+"Kopírovat výpis" = "Copy output";

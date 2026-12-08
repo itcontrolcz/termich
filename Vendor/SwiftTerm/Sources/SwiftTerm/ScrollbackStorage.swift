@@ -9,19 +9,21 @@ internal final class ScrollbackStorage {
         var offset: UInt64?
         var length = 0
         init(store: ScrollbackStorage) { self.store = store }
-        deinit { store.cached.removeValue(forKey: ObjectIdentifier(self)) }
+        deinit { store.remove(self) }
     }
     final class Entry {
         weak var row: Row?
         var cells: [CharData]
         var dirty = true
-        var accessed: UInt64 = 0
+        weak var previous: Entry?
+        var next: Entry?
         init(row: Row, cells: [CharData]) { self.row = row; self.cells = cells }
     }
     private var file: FileHandle?
     private var url: URL?
     private var cached: [ObjectIdentifier: Entry] = [:]
-    private var clock: UInt64 = 0
+    private var oldest: Entry?
+    private var newest: Entry?
     private(set) var diskBytes: UInt64 = 0
     var residentCount: Int { cached.count }
     private var failed = false
@@ -43,15 +45,15 @@ internal final class ScrollbackStorage {
 
     func insert(_ cells: [CharData]) -> Row {
         let row = Row(store: self)
-        cached[ObjectIdentifier(row)] = Entry(row: row, cells: cells)
-        _ = entry(row)
+        let value = Entry(row: row, cells: cells)
+        cached[ObjectIdentifier(row)] = value
+        touch(value)
         return row
     }
 
     func entry(_ row: Row) -> Entry {
         let key = ObjectIdentifier(row)
-        clock &+= 1
-        if let result = cached[key] { result.accessed = clock; return result }
+        if let result = cached[key] { touch(result); return result }
         var cells = Array(repeating: CharData.Null, count: row.length / MemoryLayout<CharData>.stride)
         do {
             guard let file, let offset = row.offset else { throw CocoaError(.fileReadUnknown) }
@@ -65,10 +67,30 @@ internal final class ScrollbackStorage {
         }
         let result = Entry(row: row, cells: cells)
         result.dirty = false
-        result.accessed = clock
         cached[key] = result
+        touch(result)
         evict(except: key)
         return result
+    }
+
+    private func unlink(_ entry: Entry) {
+        if let previous = entry.previous { previous.next = entry.next }
+        else if oldest === entry { oldest = entry.next }
+        if let next = entry.next { next.previous = entry.previous }
+        else if newest === entry { newest = entry.previous }
+        entry.previous = nil
+        entry.next = nil
+    }
+    private func touch(_ entry: Entry) {
+        guard newest !== entry else { return }
+        unlink(entry)
+        entry.previous = newest
+        newest?.next = entry
+        newest = entry
+        if oldest == nil { oldest = entry }
+    }
+    private func remove(_ row: Row) {
+        if let entry = cached.removeValue(forKey: ObjectIdentifier(row)) { unlink(entry) }
     }
 
     func maintain() { evict(except: nil) }
@@ -76,8 +98,9 @@ internal final class ScrollbackStorage {
     private func evict(except protected: ObjectIdentifier?) {
         guard !failed else { return }
         while cached.count > residentRows {
-            guard let victim = cached.filter({ $0.key != protected }).min(by: { $0.value.accessed < $1.value.accessed }) else { return }
-            let value = victim.value
+            guard let value = oldest, let owner = value.row else { return }
+            let key = ObjectIdentifier(owner)
+            guard key != protected else { return }
             if let row = value.row, value.dirty {
                 do {
                     guard let file else { throw CocoaError(.fileWriteUnknown) }
@@ -98,7 +121,8 @@ internal final class ScrollbackStorage {
                     return
                 }
             }
-            cached.removeValue(forKey: victim.key)
+            cached.removeValue(forKey: key)
+            unlink(value)
         }
     }
     private func reportFailure() {

@@ -122,3 +122,9 @@ The primary session label is the endpoint reported by a structured terminal titl
 Wheel updates are coalesced with one bounded pending update, rather than queued as many synthetic events. Click or press a key to cancel pending wheel motion. Local scrollback can use macOS momentum; terminal applications receive bounded direct input without release momentum. Edge scrolling for a text selection stops on mouse release even if the corresponding event is lost.
 
 Explicit foreground/background color pairs use the standard application palette in normal-screen dialogs, including make config. Alternate-screen programs retain their application palette, and foreground-only shell colors use the selected profile.
+
+## Large output and local-network prompts
+
+PTY output is processed in bounded, non-overlapping reads so keyboard events can run between batches. Control-C follows the ordinary terminal path to the foreground program; it does not close the connection. Already displayed scrollback remains retained without a configured line-count limit.
+
+Connection-label comparisons read the kernel hostname directly, without resolving the Mac's network name. macOS can still request local-network permission when SSH or a command connects to a server on your LAN. The permission belongs to the responsible app, including its child commands; a remote MC program does not itself need discovery access on your Mac. See [Apple's local network privacy documentation](https://developer.apple.com/documentation/technotes/tn3179-understanding-local-network-privacy).

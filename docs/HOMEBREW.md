@@ -111,3 +111,9 @@ the same opt-in setup. Do not remove/recreate the identity at every update. If i
 key is missing or inaccessible, signing fails rather than falling back to an
 ad-hoc identity and silently losing continuity. ZIP updates do not currently use
 this local Homebrew signing step.
+
+## Update progress
+
+The update window shows three real stages: refresh package lists, upgrade/build, and verify the installed app. Download/build/install activity follows Homebrew's output; no percentage is estimated. Elapsed time and time since the last output remain visible during quiet compiler steps. The build log has a resizable native viewport, text selection, horizontal scrolling, optional tail-following and a Copy output button. Scrolling back pauses following; enable it again to jump to the end. Connections remain running until you explicitly restart.
+
+![Homebrew update progress](screenshots/homebrew-update.png)

@@ -55,7 +55,15 @@ public protocol LocalProcessDelegate: AnyObject {
  * The `childfd` property has the Unix file descriptor for the primary side of the created pseudo-terminal.
  */
 public class LocalProcess {
-    let readSize = 128*1024
+    // Bound a delivery batch so parsing cannot monopolize keyboard handling.
+    let readSize = 4*1024
+    private var bytesInRead = 0
+
+    private func beginRead() {
+        guard childfd >= 0 else { return }
+        bytesInRead = 0
+        io?.read(offset: 0, length: readSize, queue: readQueue, ioHandler: childProcessRead)
+    }
     
     /* The file descriptor used to communicate with the child process */
     public private(set) var childfd: Int32 = -1
@@ -132,15 +140,23 @@ public class LocalProcess {
     /* Total number of bytes read */
     var totalRead = 0
     func childProcessRead (done: Bool, data: DispatchData?, errno: Int32) {
-        guard let data else {
-            return
+        let data = data ?? DispatchData.empty
+        bytesInRead += data.count
+        defer {
+            if done && errno == 0 && bytesInRead >= readSize {
+                // Re-arm only after the entire read completes. Partial callbacks
+                // must not start overlapping reads and an unbounded output backlog.
+                readQueue.asyncAfter(deadline: .now() + 0.001) { [weak self] in self?.beginRead() }
+            }
         }
+        if errno != 0 { childfd = -1; return }
         if debugIO {
             totalRead += data.count
             print ("[READ] count=\(data.count) received from host total=\(totalRead)")
         }
         
         if data.count == 0 {
+            if !done || bytesInRead >= readSize { return }
             childfd = -1
             if running {
                 running = false
@@ -166,7 +182,6 @@ public class LocalProcess {
         dispatchQueue.sync {
             delegate?.dataReceived(slice: b[...])
         }
-        io?.read(offset: 0, length: readSize, queue: readQueue, ioHandler: childProcessRead)
     }
 
 #if os(macOS)
@@ -233,7 +248,7 @@ public class LocalProcess {
             }
             io.setLimit(lowWater: 1)
             io.setLimit(highWater: readSize)
-            io.read(offset: 0, length: readSize, queue: readQueue, ioHandler: childProcessRead)
+            readQueue.async { [weak self] in self?.beginRead() }
         }
     }
 

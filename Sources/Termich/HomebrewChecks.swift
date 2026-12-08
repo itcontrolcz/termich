@@ -22,6 +22,13 @@ func checkHomebrewUpdates(in directory: URL, check: (Bool, String) -> Void) {
         #!/bin/sh
         printf '%s\\n' "$*" >> "$(dirname "$0")/calls"
         if [ "$1" = outdated ]; then printf '%s\\n' '{"formulae":[{"name":"example-tool","installed_versions":["1.0"],"current_version":"2.0","pinned":false}],"casks":[]}'; fi
+        if [ "$1" = upgrade ]; then
+            printf '==> swi'
+            sleep 0.02
+            printf 'ft build --configuration release\\nBuilding for production...\\n'
+            sleep 0.12
+            printf 'TERMICH_FINAL_OUTPUT_WITHOUT_NEWLINE'
+        fi
         exit 0
         """
         try script.write(to: executable, atomically: true, encoding: .utf8)
@@ -34,7 +41,14 @@ func checkHomebrewUpdates(in directory: URL, check: (Bool, String) -> Void) {
         let updates = HomebrewUpdates(installation: installation)
         updates.start(); updates.start()
         let deadline = Date().addingTimeInterval(4)
-        while updates.phase == .updating && Date() < deadline { RunLoop.current.run(until: Date().addingTimeInterval(0.02)) }
+        var sawBuild = false
+        while updates.phase == .updating && Date() < deadline {
+            RunLoop.current.run(until: Date().addingTimeInterval(0.02))
+            if updates.stage == .upgrade && updates.activity == .building { sawBuild = true }
+        }
+        if !sawBuild { print("Homebrew build activity was not observed; final stage: \(updates.stage), phase: \(updates.phase)") }
+        check(sawBuild && updates.log.hasSuffix("TERMICH_FINAL_OUTPUT_WITHOUT_NEWLINE") && updates.stage == .verify && updates.finishedAt != nil,
+              "Homebrew progress detects split build messages and drains the final output before completion")
         let packagesDeadline = Date().addingTimeInterval(3)
         while updates.packages.busy && Date() < packagesDeadline { RunLoop.current.run(until: Date().addingTimeInterval(0.02)) }
         let calls = try String(contentsOf: bin.appendingPathComponent("calls"))

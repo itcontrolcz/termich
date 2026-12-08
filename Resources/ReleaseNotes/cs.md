@@ -1,5 +1,5 @@
-# Termich 0.15.3
+# Termich 0.15.4
 
-- Seznam spojení a záhlaví panelů zobrazují nejprve oznámeného uživatele/server. Cesta a program jsou pod ním, takže MC nezakrývá název serveru. Původní SSH alias zůstává dostupný ve vyhledávání a popisku.
-- Rychlé rolování se slučuje do malých průběžných posunů. Kliknutí nebo klávesa zruší čekající pohyb a vzdáleným programům se neposílá setrvačné rolování po puštění. Posouvání při výběru textu se zastaví i při ztracené události puštění myši.
-- Dialogy jako FreeBSD make config zachovávají standardní barevné kombinace i na běžné obrazovce terminálu. Barevný výstup shellu bez vlastního pozadí dál používá zvolené téma.
+- Terminál zůstává ovladatelný při nepřetržitém výpisu a reaguje na Ctrl+C. Čtení PTY se nepřekrývá a neomezená historie používá rychlejší cache.
+- Nové okno aktualizace Homebrew má malý stavový indikátor, skutečný aktuální krok, čas běhu, čas od posledního výstupu a velký kopírovatelný výpis. Lze sledovat konec nebo si v klidu číst starší řádky.
+- Název Macu pro popisky spojení se čte lokálně bez síťového rozlišování. Žádost o místní síť vysvětluje připojování k serverům v LAN.

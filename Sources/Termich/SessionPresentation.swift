@@ -1,4 +1,5 @@
 import Foundation
+import Darwin
 
 /// Information reported by terminal titles/OSC 7, for display only. It never
 /// changes the saved connection, SSH arguments, credentials or history identity.
@@ -57,9 +58,20 @@ struct SessionContext {
             if url.path.hasPrefix("/") { directory = url.path }
         } else if value.hasPrefix("/") { directory = value }
     }
+    // Read the kernel hostname directly. Foundation host resolution can involve
+    // name-service traffic; display labels must not browse the local network.
+    static let localHostName: String = {
+        var name = [CChar](repeating: 0, count: 1024)
+        let result = name.withUnsafeMutableBufferPointer { gethostname($0.baseAddress!, $0.count) }
+        guard result == 0 else { return "" }
+        name[name.count - 1] = 0
+        return String(cString: name)
+    }()
     static func isLocalHost(_ value: String) -> Bool {
         let host = value.lowercased().trimmingCharacters(in: CharacterSet(charactersIn: ".[]"))
-        let local = ProcessInfo.processInfo.hostName.lowercased().trimmingCharacters(in: CharacterSet(charactersIn: "."))
+        if ["localhost", "127.0.0.1", "::1"].contains(host) { return true }
+        let local = localHostName.lowercased().trimmingCharacters(in: CharacterSet(charactersIn: "."))
+        guard !local.isEmpty else { return false }
         let short = local.split(separator: ".").first.map(String.init) ?? local
         return ["localhost", "127.0.0.1", "::1", local, short, short + ".local"].contains(host)
     }
