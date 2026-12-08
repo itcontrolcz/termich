@@ -1,0 +1,1 @@
+5c2eeaeb5475790e08294312cddbb1bbaed76da0a243bc4780d018cba61d2a1b  Termich-0.15.5-macOS-arm64.zip
