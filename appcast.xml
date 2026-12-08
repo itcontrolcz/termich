@@ -6,6 +6,21 @@
     <description>Termich for macOS</description>
     <language>en</language>
     <item>
+      <title>Termich 0.15.4</title>
+      <pubDate>Tue, 08 Dec 2026 15:26:21 +0000</pubDate>
+      <sparkle:version>38</sparkle:version>
+      <sparkle:shortVersionString>0.15.4</sparkle:shortVersionString>
+      <sparkle:minimumSystemVersion>13.0.0</sparkle:minimumSystemVersion>
+      <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
+      <description sparkle:format="markdown"># Termich 0.15.4
+
+- Keep keyboard input and Control-C responsive during continuous terminal output. PTY reads are bounded and no longer overlap; unlimited scrollback uses a faster cache.
+- Redesign the Homebrew update window with a small activity indicator, actual operation status, elapsed time, last-output timing and a large selectable build log. Follow or pause output and copy the log without losing your reading position.
+- Read the Mac's hostname locally for connection labels without name-service resolution. Explain local-network access when connecting to LAN servers.
+</description>
+      <enclosure url="https://github.com/itcontrolcz/termich/releases/download/v0.15.4/Termich-0.15.4-macOS-arm64.zip" sparkle:edSignature="OW9yGqCbklNaEzvuWTlM1mKnM7vPt1zcbiXDXyoGH3ePicu7nW0rEA8do3TsWyQwL22jE75VQ86CUSx/90zPDA==" sparkle:os="macos" length="4589165" type="application/octet-stream" />
+    </item>
+    <item>
       <title>Termich 0.15.3</title>
       <pubDate>Tue, 08 Dec 2026 14:24:25 +0000</pubDate>
       <sparkle:version>37</sparkle:version>
