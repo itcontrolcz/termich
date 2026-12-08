@@ -55,8 +55,10 @@ public protocol LocalProcessDelegate: AnyObject {
  * The `childfd` property has the Unix file descriptor for the primary side of the created pseudo-terminal.
  */
 public class LocalProcess {
-    // Bound a delivery batch so parsing cannot monopolize keyboard handling.
-    let readSize = 4*1024
+    // One bounded operation, delivered in short callbacks. A larger operation
+    // avoids a dispatch/timer round trip for every tiny piece of a fast stream.
+    let readSize = 16*1024
+    let deliverySize = 4*1024
     private var bytesInRead = 0
 
     private func beginRead() {
@@ -75,6 +77,8 @@ public class LocalProcess {
     /* number of sent requests */
     var sendCount = 0
     var total = 0
+    private let inputQueue = DispatchQueue(label: "termich.pty.input", qos: .userInteractive)
+    private(set) var priorityInterrupts = 0
 
     weak var delegate: LocalProcessDelegate?
     
@@ -100,7 +104,7 @@ public class LocalProcess {
     {
         self.delegate = delegate
         self.dispatchQueue = dispatchQueue ?? DispatchQueue.main
-        self.readQueue = DispatchQueue(label: "sender")
+        self.readQueue = DispatchQueue(label: "termich.pty.read", qos: .userInitiated)
     }
     
     /**
@@ -109,31 +113,26 @@ public class LocalProcess {
      */
     public func send (data: ArraySlice<UInt8>)
     {
-        guard running else {
+        guard running, !data.isEmpty else {
             return
         }
+        guard let io else { return }
         let copy = sendCount
         sendCount += 1
+        if data.count == 1 && data.first == 3 { priorityInterrupts += 1 }
         data.withUnsafeBytes { ptr in
             let ddata = DispatchData(bytes: ptr)
             let copyCount = ddata.count
-            if debugIO {
-                print ("[SEND-\(copy)] Queuing data to client: \(data) ")
+            // Reuse the owned full-duplex channel: writes are independent of
+            // reads and preserve input order, including pastes before Ctrl-C.
+            io.write(offset: 0, data: ddata, queue: inputQueue) { done, _, error in
+                if done { self.total += copyCount }
+                if self.debugIO { print("[SEND-\(copy)] completed=\(done) bytes=\(self.total)") }
+                if error != 0 { print("Error writing data to the child, errno=\(error)") }
             }
-
-            DispatchIO.write(toFileDescriptor: childfd, data: ddata, runningHandlerOn: DispatchQueue.global(qos: .userInitiated), handler:  { dd, errno in
-                self.total += copyCount
-                if self.debugIO {
-                    print ("[SEND-\(copy)] completed bytes=\(self.total)")
-                }
-                if errno != 0 {
-                    print ("Error writing data to the child, errno=\(errno)")
-                }
-            })
         }
-
     }
-    
+
     /* Used to generate the next file name counter */
     var logFileCounter = 0
     
@@ -146,7 +145,7 @@ public class LocalProcess {
             if done && errno == 0 && bytesInRead >= readSize {
                 // Re-arm only after the entire read completes. Partial callbacks
                 // must not start overlapping reads and an unbounded output backlog.
-                readQueue.asyncAfter(deadline: .now() + 0.001) { [weak self] in self?.beginRead() }
+                readQueue.async { [weak self] in self?.beginRead() }
             }
         }
         if errno != 0 { childfd = -1; return }
@@ -247,7 +246,7 @@ public class LocalProcess {
                 return
             }
             io.setLimit(lowWater: 1)
-            io.setLimit(highWater: readSize)
+            io.setLimit(highWater: deliverySize)
             readQueue.async { [weak self] in self?.beginRead() }
         }
     }

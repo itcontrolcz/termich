@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.15.5 — 2026-12-08
+
+- Reduce Control-C delay during large or continuously highlighted output. Send the interrupt before repainting and keep input independent of output processing.
+- Process output in smaller batches without an artificial pause. Keep recent terminal rows in memory while preserving unlimited older scrollback on disk.
+
 ## 0.15.4 — 2026-12-08
 
 - Keep keyboard input and Control-C responsive during continuous terminal output. PTY reads are bounded and no longer overlap; unlimited scrollback uses a faster cache.

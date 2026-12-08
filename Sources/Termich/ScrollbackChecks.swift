@@ -12,8 +12,8 @@ func checkUnlimitedScrollback(check: (Bool, String) -> Void) {
     check(row(0) == "RETAINED_1" && row(10_000) == "RETAINED_10001" && row(total - 1) == "RETAINED_20000",
           "Unlimited scrollback retains first, middle and last rows of a 20,000-line stream")
     let metrics = terminal.scrollbackStorageMetrics
-    check(metrics.residentRows <= 256 && metrics.diskBytes > 1_000_000,
-          "Large scrollback pages cell data to disk with at most 256 resident rows")
+    check(metrics.residentRows <= 768 && metrics.diskBytes > 1_000_000,
+          "Large scrollback pages cell data to disk with a bounded live window and 256 archived cache rows")
     let search = terminal.searchBufferLines(containing: "RETAINED_", resultLimit: 5)
     check(search.total == total && search.lines.count == 5 && search.lines.first == "RETAINED_1",
           "Search scans every retained disk row while keeping only the requested result page")

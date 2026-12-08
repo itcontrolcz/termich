@@ -51,6 +51,11 @@ public final class BufferLine: CustomDebugStringConvertible {
         residentData = []
         store.maintain()
     }
+    internal func useResidentStorage() {
+        guard let row = diskRow else { return }
+        residentData = row.store.entry(row).cells
+        diskRow = nil
+    }
     private var dataSize: Int
     
     private var fillCharacter: CharData //used to initialise data

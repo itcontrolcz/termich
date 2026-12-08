@@ -27,6 +27,7 @@ func runChecks() -> Never {
         checkOutputHighlighting(in: dir, check: check)
         checkUnlimitedScrollback(check: check)
         checkOutputFlow(in: dir, check: check)
+        checkVisibleOutputInterrupt(in: dir, check: check)
         checkKeyboard(check: check)
         checkMouseSelection(check: check)
         checkTokenDoubleClick(check: check)

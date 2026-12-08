@@ -219,8 +219,16 @@ class CircularList<T> {
 internal class CircularBufferLineList {
     private let unlimited: Bool
     private let storage: ScrollbackStorage?
+    var liveRows = 512 {
+        didSet {
+            guard let storage, liveRows < oldValue else { return }
+            for index in max(0, count - oldValue)..<max(0, count - liveRows) {
+                array[getCyclicIndex(index)]?.useScrollbackStorage(storage)
+            }
+        }
+    }
     var storageMetrics: (residentRows: Int, diskBytes: UInt64) {
-        (storage?.residentCount ?? count, storage?.diskBytes ?? 0)
+        (storage.map { $0.residentCount + min(count, liveRows) } ?? count, storage?.diskBytes ?? 0)
     }
     private var array: [BufferLine?]
 
@@ -232,7 +240,11 @@ internal class CircularBufferLineList {
         array = replacement
         startIndex = 0
     }
-    private func attach(_ line: BufferLine) { if let storage { line.useScrollbackStorage(storage) } }
+    private func attach(_ line: BufferLine, at index: Int) {
+        guard let storage else { return }
+        if index < count - liveRows { line.useScrollbackStorage(storage) }
+        else { line.useResidentStorage() }
+    }
     private var startIndex: Int
     var count: Int {
         get {
@@ -248,7 +260,14 @@ internal class CircularBufferLineList {
                     array.append (nil)
                 }
             }
+            let oldColdEnd = max(0, _count - liveRows)
             _count = newValue
+            let newColdEnd = max(0, _count - liveRows)
+            if let storage, newColdEnd > oldColdEnd {
+                for index in oldColdEnd..<newColdEnd {
+                    array[getCyclicIndex(index)]?.useScrollbackStorage(storage)
+                }
+            }
         }
     }
     
@@ -308,18 +327,19 @@ internal class CircularBufferLineList {
         get {
             let idx = getCyclicIndex(index)
             if let p = array [idx] {
+                attach(p, at: index)
                 return p
             } else {
                 // print ("Making empty for \(index) on type \(String (describing: self))")
                 let new = makeEmpty! (idx)
-                attach(new)
+                attach(new, at: index)
                 array [idx] = new
                 return new
             }
         }
         set (newValue){
             ensureCapacity(index + 1)
-            attach(newValue)
+            attach(newValue, at: index)
             array [getCyclicIndex(index)] = newValue
       }
     }
@@ -327,7 +347,7 @@ internal class CircularBufferLineList {
     func push (_ value: BufferLine)
     {
         ensureCapacity(count + 1)
-        attach(value)
+        attach(value, at: count)
         array [getCyclicIndex(count)] = value
         if count == array.count {
             startIndex = startIndex + 1
@@ -362,7 +382,7 @@ internal class CircularBufferLineList {
     func splice (start: Int, deleteCount: Int, items: [BufferLine], change: (Int) -> Void)
     {
         ensureCapacity(count + items.count)
-        for item in items { attach(item) }
+        for (offset, item) in items.enumerated() { attach(item, at: start + offset) }
         if deleteCount > 0 {
             var i = start
             let limit = count-deleteCount
@@ -435,7 +455,8 @@ internal class CircularBufferLineList {
             }
             let expandListBy = start + count + offset - self.count
             if expandListBy > 0 {
-                self._count += expandListBy
+                if unlimited { self.count += expandListBy }
+                else { self._count += expandListBy }
                 while self._count > maxLength {
                     self._count -= 1
                     startIndex += 1

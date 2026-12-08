@@ -241,6 +241,7 @@ public final class Buffer {
         
         let len = hasScrollback ? max(0, scrollback ?? 0) + rows : rows
         _lines = CircularBufferLineList (maxLength: len, unlimited: scrollback == -1)
+        _lines.liveRows = max(512, rows * 2)
         _lines.makeEmpty = { [unowned self] line in getBlankLine(attribute: CharData.defaultAttr, isWrapped: false) }
         setupTabStops (tabStopWidth: tabStopWidth)
     }
@@ -307,6 +308,7 @@ public final class Buffer {
         y = 0
         
         _lines = CircularBufferLineList (maxLength: getCorrectBufferLength(rows), unlimited: scrollback == -1)
+        _lines.liveRows = max(512, rows * 2)
         _lines.makeEmpty = { [unowned self] line in getBlankLine(attribute: CharData.defaultAttr, isWrapped: false) }
         scrollTop = 0
         scrollBottom = rows - 1
@@ -361,6 +363,7 @@ public final class Buffer {
         if marginLeft >= marginRight {
             marginLeft = marginRight
         }
+        lines.liveRows = max(512, newRows * 2)
         let newMaxLength = getCorrectBufferLength(newRows)
         if newMaxLength > lines.maxLength {
             lines.maxLength = newMaxLength
@@ -954,6 +957,7 @@ public final class Buffer {
 
             // Record original lines so they don't get overridden when we rearrange the list
             let originalLines = CircularBufferLineList (maxLength: lines.maxLength, unlimited: scrollback == -1)
+            originalLines.liveRows = lines.liveRows
             for i in 0..<lines.count {
                 originalLines.push (lines [i])
             }

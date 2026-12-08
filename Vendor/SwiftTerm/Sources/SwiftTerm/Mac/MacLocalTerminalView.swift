@@ -92,6 +92,7 @@ open class LocalProcessTerminalView: TerminalView, TerminalViewDelegate, LocalPr
     /// Host hook for explicitly closing a terminal session.
     public func terminateProcess() { let pid = process.shellPid; if pid > 0 { kill(-pid, SIGHUP); kill(pid, SIGHUP) } }
 
+    @_spi(TermichDiagnostics) public var priorityInterruptCount: Int { process.priorityInterrupts }
     public weak var processDelegate: LocalProcessTerminalViewDelegate?
     
     /**

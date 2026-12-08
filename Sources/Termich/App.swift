@@ -18,6 +18,20 @@ final class TerminalSurface: LocalProcessTerminalView {
     var onScrollRequest: ((ScrollRequest) -> Void)?
     var inputSink: ((ArraySlice<UInt8>) -> Void)?
     var highlightingPaused = false
+    var outputTimingProbe: ((Int, Double) -> Void)?
+    var renderTimingProbe: ((Double) -> Void)?
+    override func dataReceived(slice: ArraySlice<UInt8>) {
+        guard let probe = outputTimingProbe else { super.dataReceived(slice: slice); return }
+        let start = ProcessInfo.processInfo.systemUptime
+        super.dataReceived(slice: slice)
+        probe(slice.count, ProcessInfo.processInfo.systemUptime - start)
+    }
+    override func draw(_ dirtyRect: NSRect) {
+        guard let probe = renderTimingProbe else { super.draw(dirtyRect); return }
+        let start = ProcessInfo.processInfo.systemUptime
+        super.draw(dirtyRect)
+        probe(ProcessInfo.processInfo.systemUptime - start)
+    }
     private var highlighter: OutputHighlighter?
     func configureHighlighting(_ theme: TerminalTheme) {
         if let highlighter { highlighter.configure(theme) } else { highlighter = OutputHighlighter(theme: theme) }
@@ -98,6 +112,16 @@ final class TerminalSurface: LocalProcessTerminalView {
         cancelSelectionScrolling()
         if clipboardShortcut(event) { return }
         if event.modifierFlags.contains(.command) { return }
+        if event.modifierFlags.intersection([.command, .control, .option]) == .control,
+           event.charactersIgnoringModifiers?.lowercased() == "c" || event.characters == "\u{3}" {
+            // Submit ETX before any caret reveal, screen drawing or text services.
+            send(source: self, data: [UInt8(3)][...])
+            DispatchQueue.main.async { [weak self] in
+                guard let self, !self.getTerminal().isCurrentBufferAlternate else { return }
+                self.scroll(toPosition: 1)
+            }
+            return
+        }
         optionAsMetaKey = optionMetaMode.matches(event.modifierFlags)
         if event.modifierFlags.intersection([.command, .control, .option, .shift]) == .control,
            event.keyCode == 17, let onNewConnection {
@@ -768,6 +792,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     init() {
         if let index = CommandLine.arguments.firstIndex(of: "--export-screenshots"), CommandLine.arguments.count > index + 1 { exportScreenshots(to: CommandLine.arguments[index + 1]) }
         if CommandLine.arguments.contains("--localization-check") { runLocalizationSmokeCheck() }
+        if CommandLine.arguments.contains("--interrupt-check") { runInterruptChecks() }
         if CommandLine.arguments.contains("--self-test") { runChecks() }
     }
     var body: some Scene {

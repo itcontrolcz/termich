@@ -4,7 +4,7 @@ import SQLCipher
 
 final class CommandHistory: ObservableObject {
     static let shared: CommandHistory = {
-        if CommandLine.arguments.contains("--self-test") {
+        if (CommandLine.arguments.contains("--self-test") || CommandLine.arguments.contains("--interrupt-check")) {
             let id = UUID().uuidString
             return CommandHistory(url: FileManager.default.temporaryDirectory.appendingPathComponent("termich-isolated-history-" + id + ".sqlite"), preferences: UserDefaults(suiteName: "TermichHistoryChecks." + id)!, keyProvider: { Data(repeating: 0x42, count: 32) })
         }
