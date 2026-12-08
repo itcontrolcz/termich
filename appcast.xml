@@ -6,6 +6,21 @@
     <description>Termich for macOS</description>
     <language>en</language>
     <item>
+      <title>Termich 0.15.1</title>
+      <pubDate>Tue, 08 Dec 2026 08:16:40 +0000</pubDate>
+      <sparkle:version>35</sparkle:version>
+      <sparkle:shortVersionString>0.15.1</sparkle:shortVersionString>
+      <sparkle:minimumSystemVersion>13.0.0</sparkle:minimumSystemVersion>
+      <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
+      <description sparkle:format="markdown"># Termich 0.15.1
+
+- Fn-double-click selects complete IP addresses, hostnames, paths, email addresses and common URLs, including when you click a dot, slash or colon.
+- Long addresses and paths remain selected across soft-wrapped rows. Copying does not insert line breaks from wrapping.
+- Ordinary mouse actions remain available to MC and other mouse-aware applications.
+</description>
+      <enclosure url="https://github.com/itcontrolcz/termich/releases/download/v0.15.1/Termich-0.15.1-macOS-arm64.zip" sparkle:edSignature="ShBEfCquJ/9+QT5x/Lvx2FNaRapY6exArpgD58JbRXxx49ZmkGD+tDAycnQp4HIb7ma2Iw0T3RppJ2OIJhH8Dw==" sparkle:os="macos" length="4496125" type="application/octet-stream" />
+    </item>
+    <item>
       <title>Termich 0.15.0</title>
       <pubDate>Mon, 07 Dec 2026 15:38:57 +0000</pubDate>
       <sparkle:version>34</sparkle:version>
