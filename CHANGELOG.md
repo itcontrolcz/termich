@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.15.1 — 2026-12-08
+
+- Select complete addresses, hostnames, file paths, email addresses and URLs with Fn-double-click, including clicks on punctuation.
+- Continue token selection across soft-wrapped rows, preserving hard line breaks and MC mouse controls.
+
 ## 0.15.0 — 2026-12-07
 
 - Remove the 500-line terminal output limit and page scrollback cells to a private session file.

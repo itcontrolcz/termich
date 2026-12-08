@@ -319,34 +319,43 @@ class SelectionService: CustomDebugStringConvertible {
      */
     func simpleScanSelection (from position: Position, in buffer: Buffer, includeFunc: (Character)-> Bool)
     {
-        // Look backward
-        var colScan = position.col
-        var left = colScan
-        while colScan >= 0 {
-            let ch = buffer.getChar(atBufferRelative: Position (col: colScan, row: position.row)).getCharacter()
-            if !includeFunc (ch) {
-                break
-            }
-            left = colScan
-            colScan -= 1
-        }
-        
-        // Look forward
-        colScan = position.col
-        var right = colScan
-        let limit = terminal.cols
-        while colScan < limit {
-            let ch = buffer.getChar(atBufferRelative: Position (col: colScan, row: position.row)).getCharacter()
-            if !includeFunc (ch) {
-                break
-            }
-            colScan += 1
-            right = colScan
-        }
-        start = Position (col: left, row: position.row)
-        end = Position(col: right, row: position.row)
+        start = scanBoundary(position: position, in: buffer, direction: -1, include: includeFunc)
+        end = scanBoundary(position: position, in: buffer, direction: 1, include: includeFunc)
     }
-    
+
+    /// Use the same character class for the clicked cell and both scan directions.
+    /// In particular, clicking a dot must select an address just like clicking a digit.
+    private func isTokenCharacter(_ character: Character) -> Bool {
+        character.isLetter || character.isNumber || "._-/:@~+%?#=&$\\".contains(character)
+    }
+
+    private func scanBoundary(position: Position, in buffer: Buffer, direction: Int,
+                              acrossWrappedLines: Bool = false,
+                              include: (Character) -> Bool) -> Position {
+        var cursor = position
+        var result = position
+        while cursor.row >= 0 && cursor.row < buffer.lines.count {
+            var cell = buffer.getChar(atBufferRelative: cursor)
+            if cell.width == 0 && cursor.col > 0 {
+                cell = buffer.getChar(atBufferRelative: Position(col: cursor.col - 1, row: cursor.row))
+            }
+            guard include(cell.getCharacter()) else { break }
+            result = direction < 0 ? cursor : Position(col: cursor.col + 1, row: cursor.row)
+            if direction < 0 {
+                if cursor.col > 0 { cursor.col -= 1 }
+                else if acrossWrappedLines && cursor.row > 0 && buffer.lines[cursor.row].isWrapped {
+                    cursor = Position(col: terminal.cols - 1, row: cursor.row - 1)
+                } else { break }
+            } else {
+                if cursor.col + 1 < terminal.cols { cursor.col += 1 }
+                else if acrossWrappedLines && cursor.row + 1 < buffer.lines.count && buffer.lines[cursor.row + 1].isWrapped {
+                    cursor = Position(col: 0, row: cursor.row + 1)
+                } else { break }
+            }
+        }
+        return result
+    }
+
     /**
      * Performs a forward search for the `end` character, but this can extend across matching subexpressions
      * made of pais of parenthesis, braces and brackets.
@@ -442,38 +451,14 @@ class SelectionService: CustomDebugStringConvertible {
             includeFunc = { ch in ch == Character(UnicodeScalar(0)) }
         case " ":
             includeFunc = { ch in ch == " " }
-        case let ch where ch.isLetter || ch.isNumber:
-            includeFunc = { ch in ch.isLetter || ch.isNumber || ch == "." || ch == "_" || ch == "-" }
+        case let ch where isTokenCharacter(ch):
+            return scanBoundary(position: position, in: buffer, direction: direction,
+                                acrossWrappedLines: true, include: isTokenCharacter)
         default:
             return position
         }
         
-        var result = position
-        if direction < 0 {
-            // Extend backward
-            var col = position.col
-            while col >= 0 {
-                let testCh = buffer.getChar(atBufferRelative: Position(col: col, row: position.row)).getCharacter()
-                if !includeFunc(testCh) {
-                    break
-                }
-                result.col = col
-                col -= 1
-            }
-        } else {
-            // Extend forward
-            var col = position.col
-            while col < terminal.cols {
-                let testCh = buffer.getChar(atBufferRelative: Position(col: col, row: position.row)).getCharacter()
-                if !includeFunc(testCh) {
-                    break
-                }
-                col += 1
-                result.col = col
-            }
-        }
-        
-        return result
+        return scanBoundary(position: position, in: buffer, direction: direction, include: includeFunc)
     }
     /**
      * Implements the behavior to select the word at the specified position or an expression
@@ -481,19 +466,22 @@ class SelectionService: CustomDebugStringConvertible {
      */
     public func selectWordOrExpression (at uncheckedPosition: Position, in buffer: Buffer)
     {
-//        let position = Position(
-//            col: max (min (uncheckedPosition.col, buffer.cols-1), 0),
-//            row: max (min (uncheckedPosition.row, buffer.rows-1+buffer.yDisp), buffer.yDisp))
-        let position = Position (col: (min (terminal.cols, max (uncheckedPosition.col, 0))),
-                                 row: (max (uncheckedPosition.row, 0)))
+        var position = Position(col: min(terminal.cols - 1, max(uncheckedPosition.col, 0)),
+                                row: min(max(buffer.lines.count - 1, 0), max(uncheckedPosition.row, 0)))
+        if buffer.getChar(atBufferRelative: position).width == 0 && position.col > 0 {
+            position.col -= 1
+        }
         switch buffer.getChar(atBufferRelative: position).getCharacter() {
         case Character(UnicodeScalar(0)):
             simpleScanSelection (from: position, in: buffer) { ch in ch == nullChar }
         case " ":
             // Select all white space
             simpleScanSelection (from: position, in: buffer) { ch in ch == " " }
-        case let ch where ch.isLetter || ch.isNumber:
-            simpleScanSelection (from: position, in: buffer) { ch in ch.isLetter || ch.isNumber || ch == "." || ch == "_" || ch == "-" }
+        case let ch where isTokenCharacter(ch):
+            start = scanBoundary(position: position, in: buffer, direction: -1,
+                                 acrossWrappedLines: true, include: isTokenCharacter)
+            end = scanBoundary(position: position, in: buffer, direction: 1,
+                               acrossWrappedLines: true, include: isTokenCharacter)
         case "{":
             fallthrough
         case "(":
@@ -507,9 +495,10 @@ class SelectionService: CustomDebugStringConvertible {
         case "}":
             balancedSearchBackward(from: position, in: buffer)
         default:
-            // For other characters, we just stop there
+            // A standalone symbol is still a non-empty selection.
             start = position
-            end = position
+            let width = max(1, Int(buffer.getChar(atBufferRelative: position).width))
+            end = Position(col: min(terminal.cols, position.col + width), row: position.row)
         }
         selectionMode = .word
         setActiveAndNotify()

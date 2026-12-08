@@ -60,6 +60,8 @@ If Oh My Zsh exists in `~/.oh-my-zsh` or the inherited `ZSH` directory, installe
 
 Drag with the mouse to select text, then press **⌘C** or right-click and choose **Copy**. Double-click selects a word; triple-click selects a line. Selection works in live output and in scrollback history.
 
+Hold **Fn** and double-click to select a complete IP address, hostname, path, email address or common URL, including clicks on dots and other internal separators. Selection follows automatic line wrapping but stops at a hard line break.
+
 Inside mouse-aware programs such as MC, hold **Fn** while dragging to select terminal text. Ordinary clicks remain available to the program. **⌘V** pastes text, while **Ctrl+C** remains the terminal interrupt. Copy preserves the original plain text; automatic color highlighting does not change it.
 
 ## Terminal output scrollback

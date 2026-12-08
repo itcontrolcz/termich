@@ -26,6 +26,7 @@ func runChecks() -> Never {
         checkUnlimitedScrollback(check: check)
         checkKeyboard(check: check)
         checkMouseSelection(check: check)
+        checkTokenDoubleClick(check: check)
         checkSelectionAutoScroll(check: check)
         checkNewConnectionDoubleAction(in: dir, check: check)
         checkPrompts(in: dir, check: check)
