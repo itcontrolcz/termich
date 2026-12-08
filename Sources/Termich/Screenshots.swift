@@ -99,6 +99,15 @@ func exportScreenshots(to path: String) -> Never {
         store.themeID = "homebrew-blue"
         store.openCommandHistory(); store.historyQuery = "systemctl"
         try capture(ContentView(store: store).environment(\.terminalTheme, store.theme), name: "command-history.png", width: 1400, height: 850)
+        for (index, session) in store.sessions.enumerated() {
+            session.title = "mc [deploy@\(session.connection.target)]:/srv/\(index == 2 ? "database" : "app")/config"
+        }
+        let connections = VStack(spacing: 4) {
+            ForEach(store.sessions) { session in
+                SessionRow(session: session, selected: session.id == store.selected, select: {}, close: {})
+            }
+        }.padding(.vertical, 12).frame(width: 290).background(store.theme.sidebarColor).foregroundStyle(store.theme.foregroundColor)
+        try capture(connections.environment(\.terminalTheme, store.theme), name: "connection-details.png", width: 290, height: 224)
         preferences.removePersistentDomain(forName: suite)
         print("Exported application screenshots to \(output.path)")
         exit(0)

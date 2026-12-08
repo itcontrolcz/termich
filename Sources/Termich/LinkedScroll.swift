@@ -12,6 +12,7 @@ struct ScrollRequest {
     var fromWheel = false
     var x: Double = 0.5
     var y: Double = 0.5
+    var isMomentum = false
 }
 
 extension TerminalSurface {
@@ -29,7 +30,8 @@ extension TerminalSurface {
             }
             return
         }
-        let amount = min(max(request.amount, -5000), 5000)
+        let amount = request.fromWheel && applicationHandlesScroll
+            ? (request.amount < 0 ? -1 : 1) : min(max(request.amount, -5000), 5000)
         if applicationHandlesScroll {
             if request.page || needsPageScrolling {
                 // Navigation only, and only while a full-screen/mouse-aware program is active.
@@ -64,6 +66,8 @@ extension Store {
             return
         }
         var action = request
+        let applicationGroup = group.contains { $0.terminal.applicationHandlesScroll }
+        if request.fromWheel && request.isMomentum && applicationGroup { return }
         if group.contains(where: { $0.terminal.needsPageScrolling }) {
             action.page = true
             action.amount = request.amount < 0 ? -1 : 1
@@ -73,6 +77,13 @@ extension Store {
                 guard now - (lastLinkedPageTimes[key] ?? 0) > 0.16 else { return }
                 lastLinkedPageTimes[key] = now
             }
+        }
+        if action.fromWheel && applicationGroup && !action.page {
+            let now = ProcessInfo.processInfo.systemUptime
+            let key = group.first?.id ?? source.id
+            guard now - (lastLinkedPageTimes[key] ?? 0) > 0.04 else { return }
+            lastLinkedPageTimes[key] = now
+            action.amount = action.amount < 0 ? -1 : 1
         }
         let pageLines = group.map { max(1, $0.terminal.getTerminal().rows - 1) }.min() ?? 1
         if group.allSatisfy({ !$0.terminal.applicationHandlesScroll }) {
@@ -101,7 +112,7 @@ struct LinkedScrollMenu: View {
                 Menu {
                     Button("Propojit všechny viditelné panely") { store.linkedScrollIDs = Set(store.visibleIDs) }
                     ForEach(Array(store.visibleSessions.enumerated()), id: \.element.id) { index, session in
-                        Toggle("\(index + 1). \(session.title)", isOn: Binding(get: { store.linkedScrollIDs.contains(session.id) }, set: { enabled in
+                        Toggle("\(index + 1). \(session.displayName)", isOn: Binding(get: { store.linkedScrollIDs.contains(session.id) }, set: { enabled in
                             if enabled { store.linkedScrollIDs.insert(session.id) } else { store.linkedScrollIDs.remove(session.id) }
                         }))
                     }

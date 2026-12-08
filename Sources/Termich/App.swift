@@ -27,30 +27,34 @@ final class TerminalSurface: LocalProcessTerminalView {
         }
         needsDisplay = true
     }
-    private var wheelRemainder: CGFloat = 0
+    lazy var wheelScrolling = WheelScrolling { [weak self] request in
+        guard let self else { return }
+        if let onScrollRequest = self.onScrollRequest { onScrollRequest(request) }
+        else { self.performScroll(request) }
+    }
     override func send(source: SwiftTerm.TerminalView, data: ArraySlice<UInt8>) {
         if let inputSink { inputSink(data) } else { super.send(source: source, data: data) }
     }
     override func scrollWheel(with event: NSEvent) {
-        guard event.scrollingDeltaY != 0 else { return }
-        var amount: Int
-        if event.hasPreciseScrollingDeltas {
-            if event.phase == .began { wheelRemainder = 0 }
-            wheelRemainder += event.scrollingDeltaY / max(10, font.pointSize * 1.2)
-            let whole = Int(wheelRemainder)
-            guard whole != 0 else { return }
-            wheelRemainder -= CGFloat(whole)
-            amount = -whole
-        } else {
-            let delta = abs(event.scrollingDeltaY)
-            let velocity = delta > 9 ? min(getTerminal().rows, 20) : delta > 5 ? 10 : delta > 1 ? 3 : 1
-            amount = event.scrollingDeltaY > 0 ? -velocity : velocity
-        }
+        cancelSelectionScrolling()
         let point = convert(event.locationInWindow, from: nil)
-        let x = min(max(Double(point.x / max(bounds.width, 1)), 0), 0.999)
-        let y = min(max(1 - Double(point.y / max(bounds.height, 1)), 0), 0.999)
-        let request = ScrollRequest(amount: amount, fromWheel: true, x: x, y: y)
-        if let onScrollRequest { onScrollRequest(request) } else { performScroll(request) }
+        wheelScrolling.receive(delta: event.scrollingDeltaY, precise: event.hasPreciseScrollingDeltas,
+            phase: event.phase, momentum: event.momentumPhase, application: applicationHandlesScroll,
+            lineHeight: max(10, font.pointSize * 1.2), rows: getTerminal().rows,
+            x: min(max(Double(point.x / max(bounds.width, 1)), 0), 0.999),
+            y: min(max(1 - Double(point.y / max(bounds.height, 1)), 0), 0.999))
+    }
+    override func resignFirstResponder() -> Bool {
+        wheelScrolling.cancel()
+        return super.resignFirstResponder()
+    }
+    override func viewDidMoveToWindow() {
+        super.viewDidMoveToWindow()
+        userScrollbarInteraction = { [weak self] in
+            self?.wheelScrolling.cancel()
+            self?.cancelSelectionScrolling()
+        }
+        if window == nil { wheelScrolling.cancel() }
     }
     private func clipboardShortcut(_ event: NSEvent) -> Bool {
         guard event.modifierFlags.intersection([.command, .control, .option, .shift]) == .command else { return false }
@@ -63,6 +67,7 @@ final class TerminalSurface: LocalProcessTerminalView {
         return true
     }
     override func performKeyEquivalent(with event: NSEvent) -> Bool {
+        if window?.firstResponder === self { wheelScrolling.cancel(); cancelSelectionScrolling() }
         if window?.firstResponder === self, clipboardShortcut(event) { return true }
         return super.performKeyEquivalent(with: event)
     }
@@ -76,6 +81,8 @@ final class TerminalSurface: LocalProcessTerminalView {
         send(txt: getTerminal().bracketedPasteMode ? "\u{1b}[200~" + text + "\u{1b}[201~" : text)
     }
     override func menu(for event: NSEvent) -> NSMenu? {
+        wheelScrolling.cancel()
+        cancelSelectionScrolling()
         onFocus?()
         window?.makeFirstResponder(self)
         let menu = NSMenu()
@@ -87,6 +94,8 @@ final class TerminalSurface: LocalProcessTerminalView {
     }
     var optionMetaMode: OptionMetaMode = .none
     override func keyDown(with event: NSEvent) {
+        wheelScrolling.cancel()
+        cancelSelectionScrolling()
         if clipboardShortcut(event) { return }
         if event.modifierFlags.contains(.command) { return }
         optionAsMetaKey = optionMetaMode.matches(event.modifierFlags)
@@ -138,6 +147,7 @@ final class TerminalSurface: LocalProcessTerminalView {
         }
     }
     override func mouseDown(with event: NSEvent) {
+        wheelScrolling.cancel()
         onFocus?()
         window?.makeFirstResponder(self)
         super.mouseDown(with: event)
@@ -148,7 +158,8 @@ final class Session: NSObject, ObservableObject, Identifiable, LocalProcessTermi
     let id = UUID()
     let connection: Connection
     let terminal = TerminalSurface(frame: NSRect(x: 0, y: 0, width: 900, height: 650))
-    @Published var title: String
+    @Published var title: String { didSet { context.updateTitle(title) } }
+    @Published var context = SessionContext()
     @Published var ended = false
     var started = false
     var workingDirectory: String?
@@ -196,9 +207,17 @@ final class Session: NSObject, ObservableObject, Identifiable, LocalProcessTermi
     func sizeChanged(source: LocalProcessTerminalView, newCols: Int, newRows: Int) {}
     func setTerminalTitle(source: LocalProcessTerminalView, title: String) { DispatchQueue.main.async { self.title = title } }
     func hostCurrentDirectoryUpdate(source: TerminalView, directory: String?) {
-        guard connection.kind == "shell", let directory else { return }
-        let path = directory.hasPrefix("file:") ? URL(string: directory)?.path : directory
-        if let path, path.hasPrefix("/") { workingDirectory = path }
+        guard let directory else { return }
+        DispatchQueue.main.async {
+            self.context.updateDirectory(directory)
+            // A remote OSC 7 path must never become the local shell's restart directory.
+            let url = URL(string: directory)
+            let host = url?.host ?? ""
+            let localReport = directory.hasPrefix("/") ||
+                (url?.scheme?.lowercased() == "file" && (host.isEmpty || SessionContext.isLocalHost(host)))
+            if self.connection.kind == "shell", localReport, !self.context.reportsRemoteHost,
+               let path = self.context.directory, path.hasPrefix("/") { self.workingDirectory = path }
+        }
     }
     func processTerminated(source: TerminalView, exitCode: Int32?) {
         DispatchQueue.main.async {
@@ -302,7 +321,7 @@ final class Store: ObservableObject {
         if startInitial, !restoreUpdateWorkspace(build: Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "") { openDefaultShell() }
     }
     var matchingSessions: [Session] {
-        sessions.filter { query.isEmpty || $0.title.localizedCaseInsensitiveContains(query) || $0.connection.detail.localizedCaseInsensitiveContains(query) || $0.terminal.getTerminal().searchBufferLines(containing: query, resultLimit: 0, stopAfterFirst: true).total > 0 }
+        sessions.filter { query.isEmpty || $0.displayName.localizedCaseInsensitiveContains(query) || $0.displayDetail.localizedCaseInsensitiveContains(query) || $0.title.localizedCaseInsensitiveContains(query) || $0.connection.detail.localizedCaseInsensitiveContains(query) || $0.terminal.getTerminal().searchBufferLines(containing: query, resultLimit: 0, stopAfterFirst: true).total > 0 }
     }
     var outputSearch: (lines: [String], total: Int) {
         active?.terminal.getTerminal().searchBufferLines(containing: outputQuery) ?? ([], 0)
@@ -487,11 +506,14 @@ struct TerminalPane: View {
               Button(action: focus) {
                 HStack {
                     Circle().fill(focused ? green : green.opacity(0.25)).frame(width: 6, height: 6)
-                    Text(session.title).font(.system(size: 11, weight: .medium, design: .monospaced)).lineLimit(1)
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text(session.displayName).font(.system(size: 11, weight: .medium, design: .monospaced)).lineLimit(1)
+                        Text(session.displayDetail).font(.system(size: 10, design: .monospaced)).foregroundStyle(.secondary).lineLimit(1).truncationMode(.middle)
+                    }.layoutPriority(1)
                     Spacer()
                     Text(focused ? tr("AKTIVNÍ") : "").font(.system(size: 9)).foregroundStyle(green.opacity(0.6))
-                }.padding(.horizontal, 14).frame(height: 34).contentShape(Rectangle())
-              }.buttonStyle(.plain).help("Aktivovat tento terminál pro psaní.")
+                }.padding(.horizontal, 14).frame(height: 44).contentShape(Rectangle())
+              }.buttonStyle(.plain).help(tr("Aktivovat tento terminál pro psaní.") + "\n" + session.displaySummary)
               Button(action: toggleLink) {
                   Image(systemName: linked ? "link.circle.fill" : "link")
                       .foregroundStyle(linked ? green : theme.foregroundColor.opacity(0.35))
@@ -523,15 +545,15 @@ struct SessionRow: View {
                 HStack(spacing: 10) {
                     Circle().fill(session.ended ? Color.gray : green).frame(width: 6, height: 6)
                     VStack(alignment: .leading, spacing: 3) {
-                        Text(session.title).lineLimit(1).font(.system(size: 13, weight: .medium, design: .monospaced))
-                        Text(session.ended ? tr("Ukončeno") : session.connection.detail).font(.system(size: 10)).foregroundStyle(.secondary).lineLimit(1)
+                        Text(session.displayName).lineLimit(1).font(.system(size: 13, weight: .medium, design: .monospaced))
+                        Text(session.ended ? tr("Ukončeno") : session.displayDetail).font(.system(size: 10)).foregroundStyle(.secondary).lineLimit(1).truncationMode(.middle)
                     }
                     Spacer(minLength: 0)
                 }
                 .padding(.leading, 14).padding(.trailing, 4)
                 .frame(maxWidth: .infinity).frame(height: 44)
                 .contentShape(Rectangle())
-            }.buttonStyle(.plain).help(String(format: tr("Přepnout na %@"), session.connection.detail))
+            }.buttonStyle(.plain).help(String(format: tr("Přepnout na %@"), session.displaySummary))
             Button(action: close) {
                 Image(systemName: "xmark").font(.system(size: 10))
                     .frame(width: 36, height: 44).contentShape(Rectangle())

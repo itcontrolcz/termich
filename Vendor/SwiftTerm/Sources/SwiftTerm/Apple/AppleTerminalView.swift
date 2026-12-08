@@ -166,10 +166,10 @@ extension TerminalView {
         return CellDimension(width: max (1, cellWidth), height: max (min (cellHeight, 8192), 1))
     }
     
-    func mapColor (color: Attribute.Color, isFg: Bool, isBold: Bool, useBrightColors: Bool = true) -> TTColor
+    func mapColor (color: Attribute.Color, isFg: Bool, isBold: Bool, useBrightColors: Bool = true, applicationColors: Bool = false) -> TTColor
     {
         #if os(macOS)
-        let appPalette = terminal.isCurrentBufferAlternate ? alternateScreenPalette : nil
+        let appPalette = (terminal.isCurrentBufferAlternate || applicationColors) ? alternateScreenPalette : nil
         if let appPalette, appPalette.count == 16 {
             switch color {
             case .defaultColor: return TTColor.make(color: appPalette[isFg ? 7 : 0])
@@ -376,11 +376,15 @@ extension TerminalView {
             tf = fontSet.normal
         }
         
-        let fgColor = mapColor (color: fg, isFg: true, isBold: isBold, useBrightColors: useBrightColors)
+        // Dialog/bsddialog can draw a full-screen UI in the normal buffer.
+        // Explicit backgrounds form application color pairs, independent of the
+        // shell theme. Foreground-only shell output still uses its profile.
+        let applicationColors = bg != .defaultColor && bg != .defaultInvertedColor
+        let fgColor = mapColor (color: fg, isFg: true, isBold: isBold, useBrightColors: useBrightColors, applicationColors: applicationColors)
         var nsattr: [NSAttributedString.Key:Any] = [
             .font: tf,
             .foregroundColor: fgColor,
-            .backgroundColor: mapColor(color: bg, isFg: false, isBold: false)
+            .backgroundColor: mapColor(color: bg, isFg: false, isBold: false, applicationColors: applicationColors)
         ]
         if flags.contains (.underline) {
             nsattr [.underlineColor] = fgColor

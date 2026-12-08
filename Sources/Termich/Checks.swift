@@ -14,6 +14,7 @@ func runChecks() -> Never {
     do {
         try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: dir) }
+        checkSessionPresentation(in: dir, check: check)
         checkOptionMeta(check: check)
         checkSidebarControl(check: check)
         checkCommandHistory(in: dir, check: check)
@@ -28,6 +29,7 @@ func runChecks() -> Never {
         checkMouseSelection(check: check)
         checkTokenDoubleClick(check: check)
         checkSelectionAutoScroll(check: check)
+        checkWheelScrolling(check: check)
         checkNewConnectionDoubleAction(in: dir, check: check)
         checkConnectionPickerKeyboard(in: dir, check: check)
         checkPrompts(in: dir, check: check)

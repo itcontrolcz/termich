@@ -149,6 +149,8 @@ func checkSelectionAutoScroll(check: (Bool, String) -> Void) {
     window.isReleasedWhenClosed = false
     let view = TerminalSurface(frame: NSRect(x: 0, y: 0, width: 800, height: 400))
     view.mouseModifierFlags = { [] }
+    var heldButtons = 1
+    view.selectionMouseButtons = { heldButtons }
     window.contentView = view
     defer { window.close() }
     var bytes: [UInt8] = []
@@ -173,6 +175,13 @@ func checkSelectionAutoScroll(check: (Bool, String) -> Void) {
     let inside = view.getTerminal().getTopVisibleRow()
     wait()
     check(view.getTerminal().getTopVisibleRow() == inside, "Selection autoscroll stops when the pointer returns inside the terminal")
+    view.mouseDragged(with: event(.leftMouseDragged, row: -2))
+    heldButtons = 0 // Simulate a release whose mouseUp event never reaches the view.
+    let lostRelease = view.getTerminal().getTopVisibleRow()
+    wait()
+    check(view.getTerminal().getTopVisibleRow() == lostRelease,
+          "Physical button release stops selection autoscroll even when mouseUp is lost")
+    heldButtons = 1
     view.mouseUp(with: event(.leftMouseUp, row: 10))
     view.scroll(toPosition: 0.5)
     let middle = view.getTerminal().getTopVisibleRow()

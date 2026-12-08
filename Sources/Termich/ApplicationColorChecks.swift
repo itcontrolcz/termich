@@ -26,6 +26,27 @@ func checkApplicationColors(in directory: URL, check: (Bool, String) -> Void) {
     session.applyTheme(ThemeCatalog.all[0])
     check(pixels(view) == shellBaseline, "Application palette caches do not leak into restored shell colors")
 
+    // FreeBSD make config / bsddialog may remain in the normal screen buffer.
+    view.feed(text: "\u{1b}[0;37;44m\u{1b}[2J\u{1b}[H" +
+              "\u{1b}[8;8H\u{1b}[30;47m make config \u{1b}[34m node options \u{1b}[31m JIT " +
+              "\u{1b}[9;8H\u{1b}[30;47m [X] DOCS \u{1b}[1;33;44m OK \u{1b}[0;37;44m")
+    func interior(_ bytes: Data) -> Data {
+        guard bytes.count >= 900 * 650 * 4 else { return Data() }
+        var result = Data()
+        for row in 12..<638 { result.append(bytes.subdata(in: (row * 3600 + 40)..<(row * 3600 + 3560))) }
+        return result
+    }
+    let dialogBaseline = interior(pixels(view))
+    check(!view.getTerminal().isCurrentBufferAlternate && !dialogBaseline.isEmpty && ThemeCatalog.all.allSatisfy { theme in
+        session.applyTheme(theme)
+        return interior(pixels(view)) == dialogBaseline
+    }, "Normal-screen make config color pairs remain pixel-identical across every profile")
+    view.feed(text: "\u{1b}[0m\u{1b}[2J\u{1b}[H\u{1b}[34mBLUE\u{1b}[0m normal shell")
+    session.applyTheme(ThemeCatalog.all[0])
+    let restored = pixels(view)
+    session.applyTheme(ThemeCatalog.find("homebrew-blue"))
+    check(pixels(view) != restored, "Foreground-only shell output still follows its profile after a normal-screen dialog")
+
     guard let mc = ["/opt/homebrew/bin/mc", "/usr/local/bin/mc", "/usr/bin/mc"].first(where: { FileManager.default.isExecutableFile(atPath: $0) }) else {
         print("SKIP Actual MC is not installed"); return
     }

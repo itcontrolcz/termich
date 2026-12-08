@@ -4,13 +4,13 @@
 
 A fast, native terminal by **ITcontrol**, built for working with several local and SSH sessions side by side.
 
-**Current version: 0.15.2 · macOS 13+ · Apple Silicon build verified.** Windows and Linux are planned, not implemented. End users do not need Node.js, Java, Python, Homebrew, or Rust to run the macOS app.
+**Current version: 0.15.3 · macOS 13+ · Apple Silicon build verified.** Windows and Linux are planned, not implemented. End users do not need Node.js, Java, Python, Homebrew, or Rust to run the macOS app.
 
 [Česky](docs/README.cs.md) · [User guide](docs/USAGE.md) · [Build](docs/BUILD.md) · [Architecture](docs/ARCHITECTURE.md) · [Roadmap](docs/ROADMAP.md)
 
 ## Features
 
-- A left session list with pinned, click-to-show, and auto-hide modes.
+- A left session list with pinned, click-to-show, and auto-hide modes; reported user/server first, path and program beneath.
 - Separate searches for open sessions and active terminal output.
 - One to four live panes: two side by side, three columns, or a four-pane 2×2 grid.
 - Linked scrolling for selected visible panes, without broadcasting typed commands.
@@ -23,6 +23,12 @@ A fast, native terminal by **ITcontrol**, built for working with several local a
 - Automatic tab removal when a session exits.
 
 Homebrew Soft offers muted green text on a near-black background; Homebrew Blue uses a softer blue palette with the same minimal terminal style.
+
+## Connection labels
+
+MC and other structured terminal titles show the reported user/server first, with the path and program underneath. If a host is not reported, the saved connection alias stays visible. Hover for full details and the original alias.
+
+<img src="docs/screenshots/connection-details.png" width="290" alt="Connections show the server first and the path with MC beneath">
 
 ## Colorful prompts
 
@@ -53,7 +59,7 @@ Choose either option for macOS 13+ on Apple Silicon:
 
 | Option | How it works |
 | --- | --- |
-| [Download the app ZIP](https://github.com/itcontrolcz/termich/releases/tag/v0.15.2) | Ready to run; no build tools required. **Not Apple-notarized:** macOS can require manual security approval on installation or an update. |
+| [Download the app ZIP](https://github.com/itcontrolcz/termich/releases/tag/v0.15.3) | Ready to run; no build tools required. **Not Apple-notarized:** macOS can require manual security approval on installation or an update. |
 | **Homebrew source build** | Compiles on your Mac. Requires Homebrew and Swift 5.9+ from Xcode/Command Line Tools. Updates from the app run Homebrew in the background. |
 
 ```sh

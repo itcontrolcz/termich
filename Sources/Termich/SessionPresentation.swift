@@ -1,0 +1,80 @@
+import Foundation
+
+/// Information reported by terminal titles/OSC 7, for display only. It never
+/// changes the saved connection, SSH arguments, credentials or history identity.
+struct SessionContext {
+    private(set) var identity: String?
+    private(set) var host: String?
+    private(set) var directory: String?
+    private(set) var application: String?
+
+    private static let applicationTitle = try! NSRegularExpression(pattern: #"^([^\s\[\]]+)\s+\[([^\[\]]+)\]\s*:\s*(.*)$"#)
+    private static let shellTitle = try! NSRegularExpression(pattern: #"^([^\s@:/]+@(?:\[[^\]]+\]|[^\s:/]+))\s*:\s*(.*)$"#)
+    private static let endpoint = try! NSRegularExpression(pattern: #"^(?:([^\s@/\[\]]+)@)?(\[[0-9A-Fa-f:.]+\]|[\p{L}\p{N}_.:-]+)$"#)
+
+    private static func clean(_ value: String) -> String {
+        String(value.unicodeScalars.filter { !CharacterSet.controlCharacters.contains($0) }.prefix(4096)).trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+    private static func captures(_ regex: NSRegularExpression, _ value: String) -> [String]? {
+        let string = value as NSString
+        guard let match = regex.firstMatch(in: value, range: NSRange(location: 0, length: string.length)) else { return nil }
+        return (1..<match.numberOfRanges).map { index in
+            let range = match.range(at: index)
+            return range.location == NSNotFound ? "" : string.substring(with: range)
+        }
+    }
+    private mutating func setEndpoint(_ value: String) -> Bool {
+        guard let parts = Self.captures(Self.endpoint, value), !parts[1].isEmpty else { return false }
+        let hostname = parts[1].trimmingCharacters(in: CharacterSet(charactersIn: "[]"))
+        if host?.lowercased() != hostname.lowercased() { directory = nil; application = nil }
+        identity = value
+        host = hostname
+        return true
+    }
+    mutating func updateTitle(_ raw: String) {
+        let title = Self.clean(raw)
+        if let parts = Self.captures(Self.applicationTitle, title), setEndpoint(parts[1]) {
+            application = parts[0]
+            directory = parts[2].isEmpty ? nil : parts[2]
+        } else if let parts = Self.captures(Self.shellTitle, title), setEndpoint(parts[0]) {
+            application = nil
+            directory = parts[1].isEmpty ? nil : parts[1]
+        } else if title.hasPrefix("/") || title == "~" || title.hasPrefix("~/") {
+            directory = title
+            application = nil
+        } else {
+            // Programs may replace the title with only their name. Keep the
+            // last reported endpoint until a subsequent host report changes it.
+            application = title.isEmpty ? nil : title
+        }
+    }
+    mutating func updateDirectory(_ raw: String) {
+        let value = Self.clean(raw)
+        if let url = URL(string: value), url.scheme?.lowercased() == "file" {
+            if let hostname = url.host, !hostname.isEmpty {
+                if host?.lowercased() != hostname.lowercased() { _ = setEndpoint(hostname) }
+            }
+            if url.path.hasPrefix("/") { directory = url.path }
+        } else if value.hasPrefix("/") { directory = value }
+    }
+    static func isLocalHost(_ value: String) -> Bool {
+        let host = value.lowercased().trimmingCharacters(in: CharacterSet(charactersIn: ".[]"))
+        let local = ProcessInfo.processInfo.hostName.lowercased().trimmingCharacters(in: CharacterSet(charactersIn: "."))
+        let short = local.split(separator: ".").first.map(String.init) ?? local
+        return ["localhost", "127.0.0.1", "::1", local, short, short + ".local"].contains(host)
+    }
+    var reportsRemoteHost: Bool { host.map { !Self.isLocalHost($0) } ?? false }
+}
+
+extension Session {
+    var displayName: String { context.identity ?? connection.label }
+    var displayDetail: String {
+        let parts = [context.directory, context.application].compactMap { $0 }.filter { !$0.isEmpty && $0 != displayName }
+        return parts.isEmpty ? connection.detail : parts.joined(separator: " · ")
+    }
+    var displaySummary: String {
+        var lines = [displayName, displayDetail]
+        if !lines.contains(connection.detail) { lines.append(connection.detail) }
+        return lines.joined(separator: "\n")
+    }
+}

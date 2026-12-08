@@ -286,9 +286,11 @@ open class TerminalView: NSView, NSTextInputClient, NSUserInterfaceValidations, 
     
     /// Host callback for a user dragging/clicking the scrollback control.
     public var userScrollbarScrolled: ((Int) -> Void)?
+    public var userScrollbarInteraction: (() -> Void)?
     @objc
     func scrollerActivated ()
     {
+        userScrollbarInteraction?()
         let before = terminal.buffer.yDisp
         defer {
             let delta = terminal.buffer.yDisp - before
@@ -487,12 +489,12 @@ open class TerminalView: NSView, NSTextInputClient, NSUserInterfaceValidations, 
         return response
     }
     
-    public override func viewDidMoveToWindow() {
+    open override func viewDidMoveToWindow() {
         super.viewDidMoveToWindow()
         if window == nil { stopSelectionAutoScroll() }
     }
 
-    public override func resignFirstResponder() -> Bool {
+    open override func resignFirstResponder() -> Bool {
         stopSelectionAutoScroll()
         functionKeyHeld = false
         let response = super.resignFirstResponder()
@@ -978,6 +980,7 @@ open class TerminalView: NSView, NSTextInputClient, NSUserInterfaceValidations, 
 
     private func selectionAutoScrollTick() {
         guard localSelectionGesture, didSelectionDrag, selection.active,
+              selectionMouseButtons() & 1 != 0,
               window != nil, let point = selectionDragPoint else {
             stopSelectionAutoScroll()
             return
@@ -996,6 +999,9 @@ open class TerminalView: NSView, NSTextInputClient, NSUserInterfaceValidations, 
 
     /// Supplies the current keyboard state when mouse events omit modifier flags.
     public var mouseModifierFlags: () -> NSEvent.ModifierFlags = { NSEvent.modifierFlags }
+    /// A physical release must stop edge scrolling even if mouseUp is lost.
+    public var selectionMouseButtons: () -> Int = { NSEvent.pressedMouseButtons }
+    public func cancelSelectionScrolling() { stopSelectionAutoScroll() }
     private var localSelectionGesture = false
     open override func mouseDown(with event: NSEvent) {
         stopSelectionAutoScroll()

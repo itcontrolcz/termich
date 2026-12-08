@@ -114,3 +114,11 @@ The left session list and command-history rows use a compact layout. History's
 copy/insert icons retain tooltips and accessibility labels. Right-click (or
 Control-click) the sidebar icon for visibility modes, or use **Settings → General
 → Sidebar behavior**.
+
+## Connection labels and scrolling
+
+The primary session label is the endpoint reported by a structured terminal title (for example `mc [user@host]:/path`) or an OSC 7 directory report. The path and program are secondary. If no host has been reported, the saved connection alias remains primary. A program-only title retains the last reported endpoint; the next host report replaces it. These are display hints from the shell/program, not a separate verification of SSH identity. They do not change connection arguments, history grouping or saved reconnect targets. Tooltips include the full details and original connection alias.
+
+Wheel updates are coalesced with one bounded pending update, rather than queued as many synthetic events. Click or press a key to cancel pending wheel motion. Local scrollback can use macOS momentum; terminal applications receive bounded direct input without release momentum. Edge scrolling for a text selection stops on mouse release even if the corresponding event is lost.
+
+Explicit foreground/background color pairs use the standard application palette in normal-screen dialogs, including make config. Alternate-screen programs retain their application palette, and foreground-only shell colors use the selected profile.

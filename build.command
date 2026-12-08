@@ -38,6 +38,6 @@ else
 fi
 output_directory="${TERMICH_OUTPUT_DIR:-${PWD:h}}"
 mkdir -p "$output_directory"
-ditto -c -k --norsrc --noextattr --keepParent "$app_path" "$output_directory/Termich-0.15.2-macOS-arm64.zip"
+ditto -c -k --norsrc --noextattr --keepParent "$app_path" "$output_directory/Termich-0.15.3-macOS-arm64.zip"
 ditto --norsrc --noextattr "$app_path" "$output_directory/Termich.app"
 print "Done: Termich.app and the verified ZIP are in $output_directory."

@@ -1,5 +1,5 @@
-# Termich 0.15.2
+# Termich 0.15.3
 
-- Up and Down now navigate matching connections while the search field is focused.
-- The highlighted connection stays visible while navigating long result lists. Typing focus and normal Left/Right caret movement are preserved.
-- Enter opens the highlighted connection.
+- Connection rows and pane headers show the reported user/server first, with the path and program beneath. MC no longer hides the endpoint. Original SSH aliases remain searchable and available in tooltips.
+- Coalesce fast wheel input, cap application wheel events and stop pending movement on a click or keypress. Remote programs do not receive inertial wheel input after release. Selection edge scrolling also stops if a mouse-up event is lost.
+- Preserve standard application color pairs in normal-screen dialogs such as FreeBSD make config, as well as alternate-screen applications. Foreground-only shell output still follows the selected theme.
