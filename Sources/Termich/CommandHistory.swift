@@ -78,6 +78,12 @@ final class CommandHistory: ObservableObject {
         queue.async(execute: item)
         return item
     }
+    func export(_ query: String, target: String?, to url: URL, completion: @escaping (Result<Int, Error>) -> Void) {
+        queue.async { [self] in
+            let result = Result { try backend.export(query, target: target, to: url) }
+            DispatchQueue.main.async { completion(result) }
+        }
+    }
     func setEncryption(_ value: Bool) {
         guard !busy, value != encrypted else { return }
         busy = true
@@ -181,6 +187,25 @@ struct CommandHistoryView: View {
     @Environment(\.terminalTheme) private var theme
     @ObservedObject private var browser: HistoryResults
     @State private var confirmClear = false
+    @State private var exporting = false
+    @State private var exportMessage: String?
+    private func exportHistory() {
+        let query = store.historyQuery
+        let target = store.historyAllConnections ? nil : (store.active?.connection.id ?? "")
+        let panel = NSSavePanel()
+        panel.nameFieldStringValue = "termich-history.txt"
+        panel.title = tr("Exportovat výsledky do TXT")
+        panel.message = tr("Export je prostý text bez šifrování.")
+        guard panel.runModal() == .OK, let url = panel.url else { return }
+        exporting = true
+        history.export(query, target: target, to: url) { result in
+            exporting = false
+            switch result {
+            case .success(let count): exportMessage = String(format: tr("Exportováno %d záznamů."), count)
+            case .failure(let error): exportMessage = error.localizedDescription
+            }
+        }
+    }
     init(store: Store) { self.store = store; self.browser = store.historyResults; self.history = store.commandHistory }
     private var entries: [CommandHistory.Entry] { browser.entries }
     private func reload() {
@@ -191,6 +216,10 @@ struct CommandHistoryView: View {
             HStack(spacing: 16) {
                 Label("Historie příkazů", systemImage: "clock.arrow.circlepath").font(.headline)
                 Spacer()
+                if exporting { ProgressView().controlSize(.small) }
+                Button("Exportovat TXT…") { exportHistory() }
+                    .disabled(exporting || history.busy)
+                    .help("Exportovat všechny záznamy odpovídající hledání a vybranému spojení.")
                 Toggle("Všechna spojení", isOn: $store.historyAllConnections).toggleStyle(.checkbox)
                 Button { store.closeCommandHistory() } label: { Image(systemName: "xmark") }
                     .buttonStyle(.plain).help("Zavřít historii")
@@ -249,6 +278,9 @@ struct CommandHistoryView: View {
             .onChange(of: store.historyAllConnections) { _ in reload() }
             .onChange(of: store.activeID) { _ in if !store.historyAllConnections { reload() } }
             .onChange(of: history.revision) { _ in browser.refresh() }
+            .alert("Export historie", isPresented: Binding(get: { exportMessage != nil }, set: { if !$0 { exportMessage = nil } })) {
+                Button("OK") { exportMessage = nil }
+            } message: { Text(exportMessage ?? "") }
             .alert("Smazat místní historii příkazů?", isPresented: $confirmClear) {
                 Button("Smazat", role: .destructive) { history.clear() }
                 Button("Zrušit", role: .cancel) {}

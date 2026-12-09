@@ -45,7 +45,7 @@ final class WheelScrolling {
             if phase.contains(.began) { suppressMomentum = false }
         }
         lastApplicationMode = application
-        interval = application ? 0.04 : 1 / 60
+        interval = 1 / 60
         if phase.contains(.cancelled) { cancel(); return }
         if !momentum.isEmpty {
             // A remote editor cannot cancel mouse/page bytes already queued over SSH.
@@ -53,7 +53,7 @@ final class WheelScrolling {
             if momentum.contains(.ended) || momentum.contains(.cancelled) { discardPending(); remainder = 0; return }
         }
         if phase.contains(.ended) {
-            if application { discardPending() } else { deliver() }
+            deliver()
             remainder = 0
             return
         }
@@ -77,8 +77,8 @@ final class WheelScrolling {
         } else {
             amount = -nextDirection * min(3, max(1, Int(min(abs(delta.rounded()), 3))))
         }
-        let limit = application ? 1 : max(1, min(50, rows / 2))
-        let combined = application ? amount : (pending?.amount ?? 0) + amount
+        let limit = application ? 8 : max(1, min(50, rows / 2))
+        let combined = (pending?.amount ?? 0) + amount
         pending = ScrollRequest(amount: min(max(combined, -limit), limit), fromWheel: true, x: x, y: y, isMomentum: !momentum.isEmpty)
         let elapsed = ProcessInfo.processInfo.systemUptime - lastDelivery
         if elapsed >= interval { deliver() }

@@ -163,7 +163,7 @@ final class HistoryDatabase {
     func page(_ query: String, target: String?, before: Int64?, limit: Int) throws -> [CommandHistory.Entry] {
         let query = Self.folded(query)
         let limit = min(max(limit, 1), 501)
-        let cacheKey = ([query, target ?? "", before.map(String.init) ?? "", String(limit)] as NSArray).description as NSString
+        let cacheKey = ([query, target.map { "target:" + $0 } ?? "all", before.map(String.init) ?? "", String(limit)] as NSArray).description as NSString
         if let cached = cache.object(forKey: cacheKey) { return cached.entries }
         let filter = (target == nil ? "" : "c.target=? AND ") + "c.id<?"
         let filterValues: [String?] = (target.map { [$0] } ?? []) + [String(before ?? Int64.max), String(limit)]
@@ -179,6 +179,29 @@ final class HistoryDatabase {
         }
         cache.setObject(CachedPage(rows), forKey: cacheKey, cost: rows.reduce(0) { $0 + $1.command.utf8.count + $1.target.utf8.count + 128 })
         return rows
+    }
+    // Keyset paging keeps large filtered exports bounded in memory. The serial
+    // history worker prevents records changing between pages of this snapshot.
+    func export(_ query: String, target: String?, to destination: URL) throws -> Int {
+        let temporary = destination.deletingLastPathComponent().appendingPathComponent(".termich-export-" + UUID().uuidString)
+        guard FileManager.default.createFile(atPath: temporary.path, contents: nil, attributes: [.posixPermissions: 0o600]) else { throw CocoaError(.fileWriteUnknown) }
+        defer { try? FileManager.default.removeItem(at: temporary) }
+        let handle = try FileHandle(forWritingTo: temporary)
+        defer { try? handle.close() }
+        let format = ISO8601DateFormatter()
+        var before: Int64?, count = 0
+        while true {
+            let rows = try page(query, target: target, before: before, limit: 500)
+            guard !rows.isEmpty else { break }
+            for row in rows {
+                let text = "[" + format.string(from: row.date) + "] " + row.target + "\n" + row.command + "\n\n"
+                try handle.write(contentsOf: Data(text.utf8)); count += 1
+            }
+            before = rows.last!.id
+        }
+        try handle.synchronize()
+        guard rename(temporary.path, destination.path) == 0 else { throw CocoaError(.fileWriteUnknown) }
+        return count
     }
     func clear() throws { try execute("DELETE FROM commands; INSERT INTO command_index(command_index) VALUES('rebuild'); VACUUM;"); cache.removeAllObjects() }
     func setEncryption(_ enabled: Bool) throws {

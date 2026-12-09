@@ -39,6 +39,13 @@ func checkHistoryStorage(in directory: URL, check: (Bool, String) -> Void) {
         check(literal.count == 1 && scoped.count == 1,
               "Trigram history treats glob syntax literally and retains connection filtering")
         let originalIDs = try database!.page(secret, target: nil, before: nil, limit: 201).map(\.id)
+        let exportURL = directory.appendingPathComponent("filtered-history.txt")
+        let count = try database!.export("configuration", target: "ssh:benchmark.example.test", to: exportURL)
+        let exported = try String(contentsOf: exportURL, encoding: .utf8)
+        check(count > 20_000 && exported.contains("configuration-29999") && exported.contains("configuration-1\n") && !exported.contains(secret), "Filtered TXT export includes all pages and excludes non-matching commands")
+        let emptyCount = try database!.export("no-matching-fixture", target: nil, to: exportURL)
+        let emptyData = try Data(contentsOf: exportURL)
+        check(emptyCount == 0 && emptyData.isEmpty, "Empty export atomically replaces an existing destination")
         try database!.setEncryption(true)
         let encryptedIDs = try database!.page(secret, target: nil, before: nil, limit: 201).map(\.id)
         check(database!.encrypted && encryptedIDs == originalIDs,

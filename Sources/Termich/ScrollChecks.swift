@@ -43,9 +43,9 @@ func checkLinkedScroll(in directory: URL, check: (Bool, String) -> Void) {
     aBytes = Data(); bBytes = Data()
     store.handleScroll(from: a, request: ScrollRequest(amount: -100, fromWheel: true, isMomentum: true))
     check(aBytes.isEmpty && bBytes.isEmpty, "Linked applications receive no inertial wheel input after release")
-    for _ in 0..<100 { store.handleScroll(from: a, request: ScrollRequest(amount: -100, fromWheel: true)) }
-    check(String(decoding: aBytes, as: UTF8.self).components(separatedBy: "[<64;").count == 2 && aBytes == bBytes,
-          "Linked application wheel bursts are rate-limited to one event per update")
+    store.handleScroll(from: a, request: ScrollRequest(amount: -100, fromWheel: true))
+    check(String(decoding: aBytes, as: UTF8.self).components(separatedBy: "[<64;").count == 9 && aBytes == bBytes,
+          "Linked application wheel batches preserve equal bounded motion")
     store.setPaneCount(1)
     aBytes = Data(); bBytes = Data()
     store.handleScroll(from: a, request: ScrollRequest(amount: 1))

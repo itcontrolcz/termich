@@ -37,6 +37,10 @@ func checkOutputFlow(in directory: URL, check: (Bool, String) -> Void) {
     defer { heartbeat.invalidate() }
     view.send(txt: "/usr/bin/yes TERMICH_CONTINUOUS_OUTPUT\r")
     let flooded = wait({ view.getTerminal().getTopVisibleRow() > 200 }, timeout: 3)
+    // Keep the flood running long enough to sample the heartbeat. A fast
+    // machine can otherwise finish this fixture before its first 10 ms tick.
+    let sampleUntil = Date().addingTimeInterval(0.15)
+    while Date() < sampleUntil { RunLoop.current.run(until: Date().addingTimeInterval(0.005)) }
     let interruptStart = ProcessInfo.processInfo.systemUptime
     let controlC = NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: .control, timestamp: 0, windowNumber: 0, context: nil, characters: "c", charactersIgnoringModifiers: "c", isARepeat: false, keyCode: 8)!
     view.keyDown(with: controlC)

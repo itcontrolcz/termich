@@ -56,6 +56,12 @@ func exportScreenshots(to path: String) -> Never {
     }
     do {
         try FileManager.default.createDirectory(at: output, withIntermediateDirectories: true)
+        let sshDirectory = fixtureDirectory.appendingPathComponent("ssh")
+        try FileManager.default.createDirectory(at: sshDirectory.appendingPathComponent("conf.d"), withIntermediateDirectories: true)
+        let sshRoot = sshDirectory.appendingPathComponent("config")
+        try "Include conf.d/*.conf\n\nHost *\n    ServerAliveInterval 30\n    AddKeysToAgent yes\n".write(to: sshRoot, atomically: true, encoding: .utf8)
+        try "Host web-production\n    HostName web.example.test\n    User deploy\n    IdentityFile ~/.ssh/id_ed25519\n".write(to: sshDirectory.appendingPathComponent("conf.d/servers.conf"), atomically: true, encoding: .utf8)
+        try capture(SSHConfigEditor(root: sshRoot), name: "ssh-editor.png", width: 940, height: 640)
         for name in ["web-production", "web-staging", "database", "local-shell"] {
             let session = Session(Connection(kind: "ssh", target: name), theme: store.theme)
             session.started = true // Prevent TerminalHost from starting a real process.

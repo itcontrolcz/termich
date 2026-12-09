@@ -34,6 +34,7 @@ struct ShellSettings: View {
     @Environment(\.dismiss) private var dismiss
     @State private var importError: String?
     @State private var showEditor = false
+    @State private var showSSH = false
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
             HStack {
@@ -44,6 +45,12 @@ struct ShellSettings: View {
             TabView {
                 GeneralSettings(store: store).tabItem { Label("Obecné", systemImage: "globe") }
                 KeyboardSettings(store: store).tabItem { Label("Klávesnice", systemImage: "keyboard") }
+                VStack(alignment: .leading, spacing: 16) {
+                    Text("SSH konfigurace").font(.headline)
+                    Text("Upravte ~/.ssh/config i soubory načítané přes Include.")
+                    Button("Otevřít editor SSH…") { showSSH = true }
+                    Spacer()
+                }.padding(20).tabItem { Label("SSH", systemImage: "network") }
                 shellSettings.tabItem { Label("Shell", systemImage: "terminal") }
                 PromptSettings(store: store).tabItem { Label("Prompt", systemImage: "text.cursor") }
                 appearanceSettings.tabItem { Label("Profily", systemImage: "paintpalette") }
@@ -51,6 +58,7 @@ struct ShellSettings: View {
         }.padding(24).frame(width: 710, height: 490)
             .foregroundStyle(store.theme.foregroundColor)
             .preferredColorScheme(store.theme.light ? .light : .dark)
+            .sheet(isPresented: $showSSH) { SSHConfigEditor() }
             .sheet(isPresented: $showEditor) { ProfileEditor(store: store) }
             .alert("Téma nelze importovat", isPresented: Binding(get: { importError != nil }, set: { if !$0 { importError = nil } })) {
                 Button("OK") { importError = nil }

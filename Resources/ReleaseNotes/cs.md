@@ -1,4 +1,5 @@
-# Termich 0.15.5
+# Termich 0.16.0
 
-- Rychlejší Ctrl+C při velkém nebo nepřetržitém barevně zvýrazněném výpisu. Přerušení se odešle před překreslením a vstup nečeká na zpracování výstupu.
-- Výstup se zpracovává v menších dávkách bez umělého čekání. Poslední řádky zůstávají v paměti, starší historie se dál uchovává na disku bez limitu řádků.
+- Rolování touchpadem v MC odpovídá délce gesta a používá krátké dávky místo omezování na jediný krok. Interakce zastaví čekající pohyb a vzdálené aplikace nedostávají setrvačné události po uvolnění.
+- Export všech výsledků historie příkazů podle aktuálního hledání a filtru spojení do UTF-8 TXT, přes všechny stránky výsledků. Velký export běží na pozadí s omezenou spotřebou paměti.
+- Nastavení → SSH obsahuje editor ~/.ssh/config i souborů Include, včetně vnořených konfigurací, uvozovek a glob vzorů. Editor chrání neuložené úpravy a před uložením odhalí změny jiným programem.

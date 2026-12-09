@@ -39,7 +39,7 @@ func checkWheelScrolling(check: (Bool, String) -> Void) {
     wheel.receive(delta: 0, precise: true, phase: .ended, application: true, lineHeight: 16, rows: 30)
     wheel.receive(delta: 500, precise: true, momentum: .began, application: true, lineHeight: 16, rows: 30)
     pump()
-    check(requests.count == 1 && requests[0].amount == -1, "Remote application scrolling drops excess deltas and never forwards release momentum")
+    check(requests.count <= 2 && requests.allSatisfy { abs($0.amount) <= 8 } && requests.reduce(0) { $0 + abs($1.amount) } > 1, "Fast application gestures preserve multi-line motion with bounded batches and no release momentum")
 
     let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 800, height: 400), styleMask: [.titled], backing: .buffered, defer: false)
     window.isReleasedWhenClosed = false
@@ -72,6 +72,6 @@ func checkWheelScrolling(check: (Bool, String) -> Void) {
     view.feed(text: "\u{1b}[?1049h\u{1b}[?1002h\u{1b}[?1006h")
     bytes = []
     view.performScroll(ScrollRequest(amount: -100, fromWheel: true))
-    check(String(decoding: bytes, as: UTF8.self).components(separatedBy: "[<64;").count == 2,
-          "A wheel update sends at most one MC mouse event even when its incoming amount is large")
+    check(String(decoding: bytes, as: UTF8.self).components(separatedBy: "[<64;").count == 9,
+          "A wheel update sends a bounded eight MC mouse events even when its incoming amount is large")
 }

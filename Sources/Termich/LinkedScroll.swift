@@ -31,7 +31,7 @@ extension TerminalSurface {
             return
         }
         let amount = request.fromWheel && applicationHandlesScroll
-            ? (request.amount < 0 ? -1 : 1) : min(max(request.amount, -5000), 5000)
+            ? min(max(request.amount, -8), 8) : min(max(request.amount, -5000), 5000)
         if applicationHandlesScroll {
             if request.page || needsPageScrolling {
                 // Navigation only, and only while a full-screen/mouse-aware program is active.
@@ -77,13 +77,6 @@ extension Store {
                 guard now - (lastLinkedPageTimes[key] ?? 0) > 0.16 else { return }
                 lastLinkedPageTimes[key] = now
             }
-        }
-        if action.fromWheel && applicationGroup && !action.page {
-            let now = ProcessInfo.processInfo.systemUptime
-            let key = group.first?.id ?? source.id
-            guard now - (lastLinkedPageTimes[key] ?? 0) > 0.04 else { return }
-            lastLinkedPageTimes[key] = now
-            action.amount = action.amount < 0 ? -1 : 1
         }
         let pageLines = group.map { max(1, $0.terminal.getTerminal().rows - 1) }.min() ?? 1
         if group.allSatisfy({ !$0.terminal.applicationHandlesScroll }) {

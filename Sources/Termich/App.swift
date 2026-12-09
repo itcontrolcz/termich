@@ -452,31 +452,17 @@ final class Store: ObservableObject {
             result.append(Connection(kind: "shell", target: shell))
         }
         let root = configURL ?? FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent(".ssh/config")
-        var visited = Set<String>()
-        func read(_ url: URL, depth: Int) {
-            guard depth < 8, visited.insert(url.path).inserted, let text = try? String(contentsOf: url) else { return }
-            for raw in text.components(separatedBy: .newlines) {
-                let parts = raw.split(separator: "#", maxSplits: 1, omittingEmptySubsequences: false)[0].replacingOccurrences(of: "=", with: " ").split(whereSeparator: { $0.isWhitespace }).map(String.init)
-                guard let key = parts.first?.lowercased() else { continue }
-                if key == "host" {
+        var warnings: [String] = []
+        for file in SSHConfiguration.files(root: root, warnings: &warnings) {
+            for line in file.text.components(separatedBy: .newlines) {
+                let parts = SSHConfiguration.words(line)
+                if parts.first?.lowercased() == "host" {
                     for host in parts.dropFirst() where !host.contains("*") && !host.contains("?") && !host.hasPrefix("!") {
                         result.append(Connection(kind: "ssh", target: host))
-                    }
-                } else if key == "include" {
-                    for pattern in parts.dropFirst() {
-                        let expanded = (pattern as NSString).expandingTildeInPath
-                        let path = expanded.hasPrefix("/") ? expanded : root.deletingLastPathComponent().appendingPathComponent(expanded).path
-                        let directory = URL(fileURLWithPath: path).deletingLastPathComponent()
-                        let filename = URL(fileURLWithPath: path).lastPathComponent
-                        if filename.contains("*") || filename.contains("?") {
-                            let matcher = NSPredicate(format: "SELF LIKE %@", filename)
-                            for file in (try? FileManager.default.contentsOfDirectory(atPath: directory.path)) ?? [] where matcher.evaluate(with: file) { read(directory.appendingPathComponent(file), depth: depth + 1) }
-                        } else { read(URL(fileURLWithPath: path), depth: depth + 1) }
                     }
                 }
             }
         }
-        read(root, depth: 0)
         var seen = Set<String>()
         return result.filter { seen.insert($0.id).inserted }
     }
