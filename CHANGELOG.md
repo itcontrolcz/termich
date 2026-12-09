@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.16.3 — 2026-12-09
+
+- Fix F1–F12 from keyboards that do not set the Fn modifier. Send standard terminal function-key and arrow sequences, including modified function keys.
+- Restore terminal keyboard focus after closing Settings or the SSH editor.
+- Increase high-resolution trackpad responsiveness in mouse-aware applications such as MC without changing local scrollback scaling or adding release momentum. Page-based viewers retain a slower, bounded navigation rate.
+
 ## 0.16.2 — 2026-12-09
 
 - Add a visible close button to the SSH editor. Closing unsaved edits offers Save and close, Discard changes, or Cancel.

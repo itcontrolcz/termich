@@ -9,6 +9,7 @@ final class WheelScrolling {
     private var direction = 0
     private var lastDelivery: TimeInterval = -.infinity
     private var lastApplicationMode: Bool?
+    private var lastPageNavigation: Bool?
     private var suppressMomentum = true
     private var interval: TimeInterval = 1 / 60
     private let apply: (ScrollRequest) -> Void
@@ -36,8 +37,8 @@ final class WheelScrolling {
         apply(request)
     }
     func receive(delta: CGFloat, precise: Bool, phase: NSEvent.Phase = [], momentum: NSEvent.Phase = [],
-                 application: Bool, lineHeight: CGFloat, rows: Int, x: Double = 0.5, y: Double = 0.5) {
-        if phase.contains(.began) || lastApplicationMode != application {
+                 application: Bool, pageNavigation: Bool = false, lineHeight: CGFloat, rows: Int, x: Double = 0.5, y: Double = 0.5) {
+        if phase.contains(.began) || lastApplicationMode != application || lastPageNavigation != pageNavigation {
             discardPending()
             remainder = 0
             direction = 0
@@ -45,7 +46,8 @@ final class WheelScrolling {
             if phase.contains(.began) { suppressMomentum = false }
         }
         lastApplicationMode = application
-        interval = 1 / 60
+        lastPageNavigation = pageNavigation
+        interval = pageNavigation ? 0.12 : 1 / 60
         if phase.contains(.cancelled) { cancel(); return }
         if !momentum.isEmpty {
             // A remote editor cannot cancel mouse/page bytes already queued over SSH.
@@ -69,7 +71,12 @@ final class WheelScrolling {
         direction = nextDirection
         let amount: Int
         if precise {
-            remainder = min(max(remainder + delta / max(10, lineHeight), -10_000), 10_000)
+            // Mouse protocols carry wheel steps, not pixels. Using a full text
+            // row per step makes high-resolution trackpads crawl in MC when it
+            // is configured to move one row per wheel event. Keep local text
+            // scrolling in pixels, and use six points per application wheel step.
+            let step = application && !pageNavigation ? CGFloat(6) : max(10, lineHeight)
+            remainder = min(max(remainder + delta / step, -10_000), 10_000)
             let whole = Int(remainder)
             guard whole != 0 else { return }
             remainder -= CGFloat(whole)
@@ -77,7 +84,7 @@ final class WheelScrolling {
         } else {
             amount = -nextDirection * min(3, max(1, Int(min(abs(delta.rounded()), 3))))
         }
-        let limit = application ? 8 : max(1, min(50, rows / 2))
+        let limit = pageNavigation ? 1 : (application ? 8 : max(1, min(50, rows / 2)))
         let combined = (pending?.amount ?? 0) + amount
         pending = ScrollRequest(amount: min(max(combined, -limit), limit), fromWheel: true, x: x, y: y, isMomentum: !momentum.isEmpty)
         let elapsed = ProcessInfo.processInfo.systemUptime - lastDelivery

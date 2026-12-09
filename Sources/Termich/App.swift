@@ -53,7 +53,7 @@ final class TerminalSurface: LocalProcessTerminalView {
         cancelSelectionScrolling()
         let point = convert(event.locationInWindow, from: nil)
         wheelScrolling.receive(delta: event.scrollingDeltaY, precise: event.hasPreciseScrollingDeltas,
-            phase: event.phase, momentum: event.momentumPhase, application: applicationHandlesScroll,
+            phase: event.phase, momentum: event.momentumPhase, application: applicationHandlesScroll, pageNavigation: needsPageScrolling,
             lineHeight: max(10, font.pointSize * 1.2), rows: getTerminal().rows,
             x: min(max(Double(point.x / max(bounds.width, 1)), 0), 0.999),
             y: min(max(1 - Double(point.y / max(bounds.height, 1)), 0), 0.999))
@@ -132,6 +132,10 @@ final class TerminalSurface: LocalProcessTerminalView {
             let arrow = event.charactersIgnoringModifiers?.unicodeScalars.first?.value
             if event.keyCode == 123 || arrow == 0xF702 { send(txt: "\u{1b}b"); return }
             if event.keyCode == 124 || arrow == 0xF703 { send(txt: "\u{1b}f"); return }
+        }
+        if let sequence = TerminalKeys.sequence(event, applicationCursor: getTerminal().applicationCursor) {
+            send(txt: sequence)
+            return
         }
         // Printable characters produced by the keyboard layout take precedence
         // over Control translation for combinations such as Czech Option+Control.
@@ -726,8 +730,8 @@ struct ContentView: View {
             }
         }.foregroundStyle(theme.foregroundColor).background(theme.backgroundColor).preferredColorScheme(theme.light ? .light : .dark).frame(minWidth: store.visibleIDs.count == 3 ? 1000 : 800, minHeight: 480)
             .sheet(isPresented: $store.showNew) { NewConnection(store: store) }
-            .sheet(isPresented: $store.showSettings) { ShellSettings(store: store) }
-            .sheet(isPresented: $store.showSSH) { SSHConfigEditor() }
+            .sheet(isPresented: $store.showSettings, onDismiss: { store.focusTerminal() }) { ShellSettings(store: store) }
+            .sheet(isPresented: $store.showSSH, onDismiss: { store.focusTerminal() }) { SSHConfigEditor() }
             .alert("Zavřít běžící spojení?", isPresented: Binding(get: { store.pendingClose != nil }, set: { if !$0 { store.pendingClose = nil } })) {
                 Button("Zavřít", role: .destructive) { if let s = store.pendingClose { store.close(s) } }
                 Button("Zrušit", role: .cancel) { store.pendingClose = nil }
@@ -784,6 +788,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         if let index = CommandLine.arguments.firstIndex(of: "--export-screenshots"), CommandLine.arguments.count > index + 1 { exportScreenshots(to: CommandLine.arguments[index + 1]) }
         if CommandLine.arguments.contains("--localization-check") { runLocalizationSmokeCheck() }
         if CommandLine.arguments.contains("--interrupt-check") { runInterruptChecks() }
+        if CommandLine.arguments.contains("--mc-input-check") { runMCInputChecks() }
         if CommandLine.arguments.contains("--self-test") { runChecks() }
     }
     var body: some Scene {

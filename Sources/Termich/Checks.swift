@@ -30,6 +30,8 @@ func runChecks() -> Never {
         checkOutputFlow(in: dir, check: check)
         checkVisibleOutputInterrupt(in: dir, check: check)
         checkKeyboard(check: check)
+        checkFunctionKeys(check: check)
+        checkMCInput(in: dir.appendingPathComponent("mc-input"), check: check)
         checkMouseSelection(check: check)
         checkTokenDoubleClick(check: check)
         checkSelectionAutoScroll(check: check)
