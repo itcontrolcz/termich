@@ -6,6 +6,21 @@
     <description>Termich for macOS</description>
     <language>en</language>
     <item>
+      <title>Termich 0.16.4</title>
+      <pubDate>Wed, 09 Dec 2026 14:10:13 +0000</pubDate>
+      <sparkle:version>44</sparkle:version>
+      <sparkle:shortVersionString>0.16.4</sparkle:shortVersionString>
+      <sparkle:minimumSystemVersion>13.0.0</sparkle:minimumSystemVersion>
+      <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
+      <description sparkle:format="markdown"># Termich 0.16.4
+
+- Search SSH configuration contents across all loaded files, including Include files. File names and paths no longer count as matches.
+- Show matching lines with their file and line number. Clicking a result opens its file and selects the exact match; Enter and next/previous controls navigate across files.
+- Search unsaved editor text and protect edits when opening a result in another file.
+</description>
+      <enclosure url="https://github.com/itcontrolcz/termich/releases/download/v0.16.4/Termich-0.16.4-macOS-arm64.zip" sparkle:edSignature="843wi0HLiwjpq2xNW693ytbCvd8ep6yrf58wkWzvWuKETlb3M7gz6Bw7z9gVcvlVreVohgCzDzBmaMjiANoRCA==" sparkle:os="macos" length="4701108" type="application/octet-stream" />
+    </item>
+    <item>
       <title>Termich 0.16.3</title>
       <pubDate>Wed, 09 Dec 2026 13:43:04 +0000</pubDate>
       <sparkle:version>43</sparkle:version>
