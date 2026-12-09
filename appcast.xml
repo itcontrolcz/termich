@@ -6,6 +6,21 @@
     <description>Termich for macOS</description>
     <language>en</language>
     <item>
+      <title>Termich 0.16.0</title>
+      <pubDate>Wed, 09 Dec 2026 11:05:58 +0000</pubDate>
+      <sparkle:version>40</sparkle:version>
+      <sparkle:shortVersionString>0.16.0</sparkle:shortVersionString>
+      <sparkle:minimumSystemVersion>13.0.0</sparkle:minimumSystemVersion>
+      <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
+      <description sparkle:format="markdown"># Termich 0.16.0
+
+- Make MC trackpad scrolling follow gesture distance with short, bounded multi-line updates instead of single-step throttling. Stop pending motion on interaction and ignore release momentum in remote applications.
+- Export all command-history results matching the current search and connection filter to UTF-8 TXT, across every result page. Large exports run in the background with bounded memory.
+- Add Settings → SSH with an editor for ~/.ssh/config and included files. Discover nested Include directives, quoted paths and glob patterns; protect unsaved edits and detect external changes before saving.
+</description>
+      <enclosure url="https://github.com/itcontrolcz/termich/releases/download/v0.16.0/Termich-0.16.0-macOS-arm64.zip" sparkle:edSignature="XxRAqI+3RPeH9eYj4UksDxymVm8nJvc6RerB/RmdVYWxBNjs4qdv2VyuLl5DsqwWFwVffOANaXPXXzxux75KDw==" sparkle:os="macos" length="4644565" type="application/octet-stream" />
+    </item>
+    <item>
       <title>Termich 0.15.5</title>
       <pubDate>Tue, 08 Dec 2026 16:47:15 +0000</pubDate>
       <sparkle:version>39</sparkle:version>
