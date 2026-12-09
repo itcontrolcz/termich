@@ -6,6 +6,21 @@
     <description>Termich for macOS</description>
     <language>en</language>
     <item>
+      <title>Termich 0.16.3</title>
+      <pubDate>Wed, 09 Dec 2026 13:43:04 +0000</pubDate>
+      <sparkle:version>43</sparkle:version>
+      <sparkle:shortVersionString>0.16.3</sparkle:shortVersionString>
+      <sparkle:minimumSystemVersion>13.0.0</sparkle:minimumSystemVersion>
+      <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
+      <description sparkle:format="markdown"># Termich 0.16.3
+
+- Fix F1–F12 from keyboards that do not set the Fn modifier. Send standard terminal function-key and arrow sequences, including modified function keys.
+- Restore terminal keyboard focus after closing Settings or the SSH editor.
+- Increase high-resolution trackpad responsiveness in mouse-aware applications such as MC without changing local scrollback scaling or adding release momentum. Page-based viewers retain a slower, bounded navigation rate.
+</description>
+      <enclosure url="https://github.com/itcontrolcz/termich/releases/download/v0.16.3/Termich-0.16.3-macOS-arm64.zip" sparkle:edSignature="3Nf7GxEgfYiHeL/aFk4MuETDK9/ClWRx0hRwpHeAym3bK0HbE1eNrD1Vn1q/dnUIGCbiyuBmyk444lznWpTFCA==" sparkle:os="macos" length="4682194" type="application/octet-stream" />
+    </item>
+    <item>
       <title>Termich 0.16.2</title>
       <pubDate>Wed, 09 Dec 2026 13:22:32 +0000</pubDate>
       <sparkle:version>42</sparkle:version>
