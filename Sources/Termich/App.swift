@@ -266,6 +266,7 @@ final class Store: ObservableObject {
     var visibleSessions: [Session] { visibleIDs.compactMap { id in sessions.first { $0.id == id } } }
     @Published var showNew = false
     @Published var showSettings = false
+    @Published var showSSH = false
     @Published var showCommandHistory = false
     @Published var historyTabOpen = false
     @Published var historyQuery = ""
@@ -673,6 +674,9 @@ struct ContentView: View {
                             .help("Vymazat hledání")
                     }
                 }.padding(.horizontal, 10).frame(height: 30).background(Color.white.opacity(0.06)).clipShape(RoundedRectangle(cornerRadius: 6))
+                Button { store.showSSH = true } label: {
+                    Label("SSH", systemImage: "doc.text").font(.system(size: 12))
+                }.help("SSH konfigurace").accessibilityLabel("SSH konfigurace")
                 Button { store.showSettings = true } label: { Image(systemName: "gearshape") }.help("Nastavení shellu a vzhledu (⌘,)")
                 Button { store.showNew = true } label: { Image(systemName: "plus") }.help("Otevřít nové spojení (⌘T)").keyboardShortcut("t", modifiers: .command)
             }.buttonStyle(.plain).padding(.horizontal, 18).frame(height: 48).background(ink)
@@ -723,6 +727,7 @@ struct ContentView: View {
         }.foregroundStyle(theme.foregroundColor).background(theme.backgroundColor).preferredColorScheme(theme.light ? .light : .dark).frame(minWidth: store.visibleIDs.count == 3 ? 1000 : 800, minHeight: 480)
             .sheet(isPresented: $store.showNew) { NewConnection(store: store) }
             .sheet(isPresented: $store.showSettings) { ShellSettings(store: store) }
+            .sheet(isPresented: $store.showSSH) { SSHConfigEditor() }
             .alert("Zavřít běžící spojení?", isPresented: Binding(get: { store.pendingClose != nil }, set: { if !$0 { store.pendingClose = nil } })) {
                 Button("Zavřít", role: .destructive) { if let s = store.pendingClose { store.close(s) } }
                 Button("Zrušit", role: .cancel) { store.pendingClose = nil }

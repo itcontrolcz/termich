@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.16.1 — 2026-12-09
+
+- Open the SSH configuration editor directly from the SSH button in the top toolbar, beside Settings. The editor remains available in Settings → SSH.
+
 ## 0.16.0 — 2026-12-09
 
 - Make MC trackpad scrolling follow gesture distance with short, bounded multi-line updates instead of single-step throttling. Stop pending motion on interaction and ignore release momentum in remote applications.
