@@ -2,6 +2,10 @@ import Foundation
 
 func checkSSHConfiguration(in directory: URL, check: (Bool, String) -> Void) {
     do {
+        let sample = "# 🔑\nHost Žluťoučký\nHost žLUŤOUČKÝ\n"
+        let matches = SSHSearch.ranges(in: sample, query: "žluťoučký")
+        check(matches.count == 2 && matches.allSatisfy { (sample as NSString).substring(with: $0).lowercased() == "žluťoučký" }, "SSH search uses correct UTF-16 ranges with Unicode and case-insensitive matches")
+        check(SSHSearch.ranges(in: "Include *.conf", query: "*.conf").count == 1 && SSHSearch.ranges(in: sample, query: "").isEmpty, "SSH search treats punctuation literally and handles an empty query")
         let base = directory.appendingPathComponent("ssh-fixture")
         try FileManager.default.createDirectory(at: base.appendingPathComponent("conf.d"), withIntermediateDirectories: true)
         let root = base.appendingPathComponent("config")

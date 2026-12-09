@@ -344,3 +344,11 @@
 "Soubor byl změněn jiným programem. Načtěte jej znovu před uložením." = "Soubor byl změněn jiným programem. Načtěte jej znovu před uložením.";
 "Otevřít soubor…" = "Otevřít soubor…";
 "Export je prostý text bez šifrování." = "Export je prostý text bez šifrování.";
+"Zavřít editor SSH" = "Zavřít editor SSH";
+"Hledat v SSH konfiguracích…" = "Hledat v SSH konfiguracích…";
+"%d souborů · %d shod v souboru" = "%d souborů · %d shod v souboru";
+"Předchozí shoda" = "Předchozí shoda";
+"Další shoda" = "Další shoda";
+"Uložit změny před zavřením?" = "Uložit změny před zavřením?";
+"Uložit a zavřít" = "Uložit a zavřít";
+"Zahodit změny a zavřít" = "Zahodit změny a zavřít";

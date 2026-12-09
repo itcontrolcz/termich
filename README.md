@@ -4,7 +4,7 @@
 
 A fast, native terminal by **ITcontrol**, built for working with several local and SSH sessions side by side.
 
-**Current version: 0.16.1 · macOS 13+ · Apple Silicon build verified.** Windows and Linux are planned, not implemented. End users do not need Node.js, Java, Python, Homebrew, or Rust to run the macOS app.
+**Current version: 0.16.2 · macOS 13+ · Apple Silicon build verified.** Windows and Linux are planned, not implemented. End users do not need Node.js, Java, Python, Homebrew, or Rust to run the macOS app.
 
 [Česky](docs/README.cs.md) · [User guide](docs/USAGE.md) · [Build](docs/BUILD.md) · [Architecture](docs/ARCHITECTURE.md) · [Roadmap](docs/ROADMAP.md)
 
@@ -28,7 +28,7 @@ Homebrew Soft offers muted green text on a near-black background; Homebrew Blue 
 
 In command history, use **Export TXT…** to save every result matching the current search and **All connections** filter, including older result pages. The UTF-8 file contains timestamps, connection names and commands, newest first. Export runs in the background and produces a plain-text file even when the history database is encrypted.
 
-Click **SSH** in the top toolbar, or open **Settings → SSH → Open SSH editor…** to edit `~/.ssh/config` and its included files. Includes support nesting, quoted paths, environment variables, home directories and wildcard paths. Relative user Include paths are resolved from `~/.ssh`, following [OpenSSH's configuration rules](https://man.openbsd.org/ssh_config#Include). Host-dependent token paths can be opened manually. The editor lists conditional Include files without executing `Match exec` or connecting to a server. Save or revert an edit before switching files; external changes are detected before saving. Changes apply to new SSH connections.
+Click **SSH** in the top toolbar, or open **Settings → SSH → Open SSH editor…** to edit `~/.ssh/config` and its included files. Includes support nesting, quoted paths, environment variables, home directories and wildcard paths. Relative user Include paths are resolved from `~/.ssh`, following [OpenSSH's configuration rules](https://man.openbsd.org/ssh_config#Include). Host-dependent token paths can be opened manually. The editor lists conditional Include files without executing `Match exec` or connecting to a server. Search by file name or contents, jump between highlighted matches with Enter or Command-G (Shift-Command-G for previous), and focus search with Command-F. The close button and Escape offer save/discard/cancel for unsaved edits. Save or revert an edit before switching files; external changes are detected before saving. Changes apply to new SSH connections.
 
 ## Connection labels
 
@@ -65,7 +65,7 @@ Choose either option for macOS 13+ on Apple Silicon:
 
 | Option | How it works |
 | --- | --- |
-| [Download the app ZIP](https://github.com/itcontrolcz/termich/releases/tag/v0.16.1) | Ready to run; no build tools required. **Not Apple-notarized:** macOS can require manual security approval on installation or an update. |
+| [Download the app ZIP](https://github.com/itcontrolcz/termich/releases/tag/v0.16.2) | Ready to run; no build tools required. **Not Apple-notarized:** macOS can require manual security approval on installation or an update. |
 | **Homebrew source build** | Compiles on your Mac. Requires Homebrew and Swift 5.9+ from Xcode/Command Line Tools. Updates from the app run Homebrew in the background. |
 
 ```sh

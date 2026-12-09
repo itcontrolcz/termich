@@ -344,3 +344,11 @@
 "Soubor byl změněn jiným programem. Načtěte jej znovu před uložením." = "The file was changed by another program. Reload it before saving.";
 "Otevřít soubor…" = "Open file…";
 "Export je prostý text bez šifrování." = "The export is plain text without encryption.";
+"Zavřít editor SSH" = "Close SSH editor";
+"Hledat v SSH konfiguracích…" = "Search SSH configurations…";
+"%d souborů · %d shod v souboru" = "%d files · %d matches in file";
+"Předchozí shoda" = "Previous match";
+"Další shoda" = "Next match";
+"Uložit změny před zavřením?" = "Save changes before closing?";
+"Uložit a zavřít" = "Save and close";
+"Zahodit změny a zavřít" = "Discard changes and close";
