@@ -1,5 +1,5 @@
-# Termich 0.16.3
+# Termich 0.16.4
 
-- Fix F1–F12 from keyboards that do not set the Fn modifier. Send standard terminal function-key and arrow sequences, including modified function keys.
-- Restore terminal keyboard focus after closing Settings or the SSH editor.
-- Increase high-resolution trackpad responsiveness in mouse-aware applications such as MC without changing local scrollback scaling or adding release momentum. Page-based viewers retain a slower, bounded navigation rate.
+- Search SSH configuration contents across all loaded files, including Include files. File names and paths no longer count as matches.
+- Show matching lines with their file and line number. Clicking a result opens its file and selects the exact match; Enter and next/previous controls navigate across files.
+- Search unsaved editor text and protect edits when opening a result in another file.

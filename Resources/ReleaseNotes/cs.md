@@ -1,5 +1,5 @@
-# Termich 0.16.3
+# Termich 0.16.4
 
-- Opravené F1–F12 i u klávesnic bez příznaku Fn. Funkční klávesy i šipky posílají standardní terminálové sekvence včetně modifikátorů.
-- Po zavření nastavení nebo editoru SSH se vrátí fokus klávesnice do terminálu.
-- Citlivější touchpad v MC a dalších aplikacích ovládaných myší. Měřítko místní historie se nemění a po uvolnění se nepřidává setrvačné rolování. Prohlížeče ovládané po stránkách mají nadále pomalejší, omezenou navigaci.
+- Hledání v obsahu všech načtených SSH konfigurací včetně Include souborů. Názvy a cesty souborů se neprohledávají.
+- Výsledky ukazují nalezené řádky se souborem a číslem řádku. Kliknutí otevře správný soubor a označí přesnou shodu. Enter a šipky přecházejí mezi shodami i napříč soubory.
+- Hledání zohledňuje neuložený text a chrání úpravy při otevření výsledku v jiném souboru.

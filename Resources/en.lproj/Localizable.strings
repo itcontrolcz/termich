@@ -352,3 +352,8 @@
 "Uložit změny před zavřením?" = "Save changes before closing?";
 "Uložit a zavřít" = "Save and close";
 "Zahodit změny a zavřít" = "Discard changes and close";
+"%d shod v obsahu souborů" = "%d matches in file contents";
+"Žádné shody v obsahu konfigurací." = "No matches in configuration contents.";
+"Uložit změny před přepnutím souboru?" = "Save changes before switching files?";
+"Uložit a otevřít" = "Save and open";
+"Zahodit změny a otevřít" = "Discard changes and open";
