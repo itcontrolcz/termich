@@ -411,3 +411,15 @@
 "The preview updates immediately. Save the profile to apply it to open terminals." = "The preview updates immediately. Save the profile to apply it to open terminals.";
 
 "Reset brightness" = "Reset brightness";
+
+"Sousední IP adresy" = "Adjacent IP addresses";
+
+"User-Agent" = "User-Agent";
+
+"Boti a automatizovaní klienti" = "Bots and automated clients";
+
+"Automaticky rozpoznávat logy a agenty" = "Automatically recognize logs and agents";
+
+"Access logy, pole User-Agent v JSON a textových záznamech. Sousední IP mají odlišné barvy; role adres se neodhadují. Boti se určují podle uvedeného agenta, jejich identita se neověřuje." = "Access logs and User-Agent fields in JSON and text records. Adjacent IPs use different colors; address roles are not guessed. Bots are recognized from the declared agent; their identity is not verified.";
+
+"Náhled logů" = "Log preview";

@@ -31,6 +31,7 @@ func runChecks() -> Never {
         checkUpdateWorkspace(in: dir, check: check)
         checkApplicationColors(in: dir, check: check)
         checkOutputHighlighting(in: dir, check: check)
+        checkLogHighlighting(check: check)
         checkUnlimitedScrollback(check: check)
         checkOutputFlow(in: dir, check: check)
         checkVisibleOutputInterrupt(in: dir, check: check)

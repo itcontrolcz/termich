@@ -411,3 +411,15 @@
 "The preview updates immediately. Save the profile to apply it to open terminals." = "Náhled se mění okamžitě. Uložením profilu se změna použije v otevřených terminálech.";
 
 "Reset brightness" = "Obnovit jas";
+
+"Sousední IP adresy" = "Sousední IP adresy";
+
+"User-Agent" = "User-Agent";
+
+"Boti a automatizovaní klienti" = "Boti a automatizovaní klienti";
+
+"Automaticky rozpoznávat logy a agenty" = "Automaticky rozpoznávat logy a agenty";
+
+"Access logy, pole User-Agent v JSON a textových záznamech. Sousední IP mají odlišné barvy; role adres se neodhadují. Boti se určují podle uvedeného agenta, jejich identita se neověřuje." = "Access logy, pole User-Agent v JSON a textových záznamech. Sousední IP mají odlišné barvy; role adres se neodhadují. Boti se určují podle uvedeného agenta, jejich identita se neověřuje.";
+
+"Náhled logů" = "Náhled logů";

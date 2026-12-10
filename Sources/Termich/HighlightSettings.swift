@@ -25,6 +25,10 @@ struct HighlightProfileEditor: View {
                 .help("Rozlišovat stavy, adresy a podrobné výpisy přímo v Termichu bez nastavení serveru.")
             Text("Barvy programů mají přednost. V celoobrazovkové alternativní obrazovce je zvýrazňování vypnuté.")
                 .font(.caption).foregroundStyle(.secondary)
+            Toggle("Automaticky rozpoznávat logy a agenty", isOn: Binding(get: { settings.logFormattingEnabled != false }, set: { enabled in change { $0.logFormattingEnabled = enabled } }))
+                .disabled(!settings.enabled)
+            Text("Access logy, pole User-Agent v JSON a textových záznamech. Sousední IP mají odlišné barvy; role adres se neodhadují. Boti se určují podle uvedeného agenta, jejich identita se neověřuje.")
+                .font(.caption).foregroundStyle(.secondary)
             LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 10) {
                 ForEach(HighlightGroup.allCases) { group in
                     HStack {
@@ -57,6 +61,8 @@ struct HighlightProfileEditor: View {
             Button("Obnovit barvy zvýrazňování z palety") { change { $0.colors = [:] } }
             Text("Náhled zvýrazňování").font(.headline)
             HighlightPreview(theme: theme).frame(height: max(180, (theme.fontSize ?? 14) * 9)).clipShape(RoundedRectangle(cornerRadius: 6))
+            Text("Náhled logů").font(.headline)
+            HighlightPreview(theme: theme, logSample: true).frame(height: max(210, (theme.fontSize ?? 14) * 12)).clipShape(RoundedRectangle(cornerRadius: 6))
         }
     }
 }
@@ -72,7 +78,7 @@ final class HighlightPreviewMount: NSView {
         addSubview(terminal)
     }
     required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
-    func configure(theme: TerminalTheme, compact: Bool) {
+    func configure(theme: TerminalTheme, compact: Bool, logSample: Bool = false) {
         terminal.textBrightness = CGFloat(theme.resolvedTextBrightness)
         terminal.font = TerminalFonts.resolve(theme.fontName ?? "", compact ? 12 : (theme.fontSize ?? 14))
         terminal.nativeBackgroundColor = themeNSColor(theme.background)
@@ -80,7 +86,7 @@ final class HighlightPreviewMount: NSView {
         terminal.nativeForegroundColor = themeNSColor(theme.foreground)
         terminal.installColors(theme.palette)
         terminal.configureHighlighting(theme)
-        sample = compact ? "[INFO] 192.168.1.10 · [ERROR] failed\ndrwxr-xr-x 3 me staff 512 Dec 6 12:35 Documents\n-rwxr-xr-x 1 me staff 128 Dec 6 12:35 start.sh" : OutputHighlighter.preview
+        sample = logSample ? LogHighlighting.preview : compact ? "[INFO] 192.168.1.10 · [ERROR] failed\ndrwxr-xr-x 3 me staff 512 Dec 6 12:35 Documents\n-rwxr-xr-x 1 me staff 128 Dec 6 12:35 start.sh" : OutputHighlighter.preview
         renderSample()
     }
     private func renderSample() {
@@ -95,8 +101,9 @@ final class HighlightPreviewMount: NSView {
 struct HighlightPreview: NSViewRepresentable {
     let theme: TerminalTheme
     var compact = false
+    var logSample = false
     func makeNSView(context: Context) -> HighlightPreviewMount {
         HighlightPreviewMount(frame: NSRect(x: 0, y: 0, width: 660, height: 190))
     }
-    func updateNSView(_ view: HighlightPreviewMount, context: Context) { view.configure(theme: theme, compact: compact) }
+    func updateNSView(_ view: HighlightPreviewMount, context: Context) { view.configure(theme: theme, compact: compact, logSample: logSample) }
 }

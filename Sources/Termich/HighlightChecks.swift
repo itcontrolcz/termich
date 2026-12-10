@@ -16,7 +16,7 @@ func checkOutputHighlighting(in directory: URL, check: (Bool, String) -> Void) {
           && matched("terror successfulness warningly", .success).isEmpty,
           "Status rules respect word boundaries")
     let addresses = "192.168.1.1 999.1.2.3 2001:db8::1 ::1 aa:bb:cc:dd:ee:ff aabb.ccdd.eeff 12:35:10"
-    let networks = matched(addresses, .network)
+    let networks = matched(addresses, .network) + matched(addresses, .secondaryAddress)
     check(networks.contains("192.168.1.1") && networks.contains("2001:db8::1") && networks.contains("::1")
           && networks.contains("aa:bb:cc:dd:ee:ff") && networks.contains("aabb.ccdd.eeff")
           && !networks.contains("999.1.2.3") && !networks.contains("12:35:10"),

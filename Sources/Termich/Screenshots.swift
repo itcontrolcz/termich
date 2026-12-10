@@ -88,6 +88,8 @@ func exportScreenshots(to path: String) -> Never {
             ThemePreview(theme: store.theme)
         }.padding(24).foregroundStyle(store.applicationTheme.foregroundColor).background(store.applicationTheme.backgroundColor), name: "independent-appearance-settings.png", width: 750, height: 450)
         store.applicationThemeID = ""
+        store.themeID = "nord"
+        try capture(HighlightPreview(theme: store.theme, logSample: true), name: "log-highlighting.png", width: 1100, height: 180)
         store.additionalPanes = [store.sessions[2].id, store.sessions[3].id]
         try capture(ContentView(store: store).environment(\.terminalTheme, store.theme).environment(\.applicationTheme, store.applicationTheme), name: "four-panes.png", width: 1400, height: 950, feed: feedDemo)
         store.themeID = "dracula"

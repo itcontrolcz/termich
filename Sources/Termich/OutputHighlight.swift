@@ -6,7 +6,7 @@ import Glibc
 #endif
 
 enum HighlightGroup: String, Codable, CaseIterable, Identifiable {
-    case error, warning, success, info, debug, network, domain, path, directory, executable, link, file, permissions, owner, size, timestamp
+    case error, warning, success, info, debug, network, secondaryAddress, agent, bot, domain, path, directory, executable, link, file, permissions, owner, size, timestamp
     var id: String { rawValue }
     var label: String {
         switch self {
@@ -16,6 +16,9 @@ enum HighlightGroup: String, Codable, CaseIterable, Identifiable {
         case .info: return "Informace"
         case .debug: return "Ladicí zprávy"
         case .network: return "IP a MAC adresy"
+        case .secondaryAddress: return "Sousední IP adresy"
+        case .agent: return "User-Agent"
+        case .bot: return "Boti a automatizovaní klienti"
         case .domain: return "Domény a subdomény"
         case .path: return "Cesty a URL"
         case .directory: return "Složky"
@@ -31,11 +34,12 @@ enum HighlightGroup: String, Codable, CaseIterable, Identifiable {
     var paletteIndex: Int {
         switch self {
         case .error: return 1
-        case .warning, .permissions: return 3
+        case .warning, .permissions, .bot: return 3
         case .success, .executable: return 2
         case .info, .directory: return 4
         case .debug, .network: return 5
-        case .path, .link, .owner, .domain: return 6
+        case .path, .link, .owner, .domain, .secondaryAddress: return 6
+        case .agent: return 7
         case .size: return 3
         case .timestamp: return 8
         case .file: return 7
@@ -53,6 +57,7 @@ struct HighlightSettings: Codable, Equatable {
     var disabledGroups: Set<HighlightGroup> = []
     var colors: [String: UInt32] = [:]
     var customRules: [CustomHighlightRule] = []
+    var logFormattingEnabled: Bool? = nil
 }
 struct OutputHighlightSpan: Equatable {
     let range: NSRange
@@ -74,7 +79,19 @@ final class OutputHighlighter {
         order.removeAll(keepingCapacity: true)
     }
     static func color(_ group: HighlightGroup, in theme: TerminalTheme) -> UInt32 {
-        theme.highlighting?.colors[group.rawValue] ?? (group == .file && theme.light ? theme.foreground : theme.ansi[group.paletteIndex])
+        if let custom = theme.highlighting?.colors[group.rawValue] { return custom }
+        if group == .agent || group == .timestamp {
+            // Muted text follows the foreground/background contrast, rather
+            // than ANSI dark gray which can vanish on a dark profile.
+            let weight: UInt32 = group == .agent ? 8 : 7
+            var result: UInt32 = 0
+            for shift in [0, 8, 16] {
+                let foreground = (theme.foreground >> shift) & 255, background = (theme.background >> shift) & 255
+                result |= ((foreground * weight + background * (10 - weight)) / 10) << shift
+            }
+            return result
+        }
+        return group == .file && theme.light ? theme.foreground : theme.ansi[group.paletteIndex]
     }
     private static func regex(_ pattern: String) -> NSRegularExpression {
         try! NSRegularExpression(pattern: pattern, options: [.caseInsensitive])
@@ -118,7 +135,7 @@ final class OutputHighlighter {
         regex(#"[\"](?:GET|HEAD|POST|PUT|DELETE|CONNECT|OPTIONS|TRACE|PATCH)[ \t]+[^\"\r\n]*[\"][ \t]+([1-5][0-9]{2})(?![0-9])"#),
         regex(#"\b(?:http[._-])?(?:status(?:[._-]?code)?|response[._-]status)[\"']?[ \t]*[:=][ \t]*[\"']?([1-5][0-9]{2})(?![0-9])"#)
     ]
-    private static let ipv4 = regex(#"(?<![\w.])(?:\d{1,3}\.){3}\d{1,3}(?![\w.])"#)
+    private static let ipv4 = regex(#"(?<![\w./])(?:\d{1,3}\.){3}\d{1,3}(?![\w.])"#)
     private static let ipv6 = regex(#"(?<![\w:])(?:[a-f0-9]{0,4}:){2,}[a-f0-9:.]*(?![\w:])"#)
     private static let mac = regex(#"(?<![\w])(?:(?:[a-f0-9]{2}:){5}[a-f0-9]{2}|(?:[a-f0-9]{2}-){5}[a-f0-9]{2}|(?:[a-f0-9]{4}\.){2}[a-f0-9]{4})(?![\w])"#)
     private static let time = regex(#"(?<!\d)(?:\d{4}-\d{2}-\d{2}(?:[T ]\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:?\d{2})?)?|\d{2}:\d{2}:\d{2}(?:\.\d+)?)(?!\d)"#)
@@ -153,6 +170,9 @@ final class OutputHighlighter {
                 add(found, nil, color: rule.color)
                 remaining = NSRange(location: NSMaxRange(found), length: ns.length - NSMaxRange(found))
             }
+        }
+        if settings.logFormattingEnabled != false {
+            for span in LogHighlighting.spans(in: text) { add(span.range, span.group) }
         }
         if let match = Self.listing.firstMatch(in: text, range: whole) {
             add(match.range(at: 1), .permissions)

@@ -461,7 +461,38 @@ extension TerminalView {
                 }
                 offset += length
             }
-            for (range, color) in outputHighlights(res.string) where range.location != NSNotFound && range.length > 0 && NSMaxRange(range) <= res.length {
+            // Analyze the logical record, including soft wraps, so browser
+            // versions/agent fields keep their meaning on continuation rows.
+            // Both traversal and text size are bounded for huge output lines.
+            var highlightText = res.string
+            var rowOffset = 0
+            let lines = terminal.buffer.lines
+            if prefix.isEmpty && (line.isWrapped || (row + 1 < lines.count && lines[row + 1].isWrapped)) {
+                var first = row
+                while first > 0 && row - first < 31 && lines[first].isWrapped { first -= 1 }
+                if !lines[first].isWrapped {
+                    var text = ""
+                    var current = first
+                    var complete = false
+                    while current < lines.count && current - first < 32 {
+                        if current == row { rowOffset = text.utf16.count }
+                        let source = lines[current]
+                        for column in 0..<cols {
+                            let cell = source[column]
+                            text.append(cell.code == 0 ? " " : cell.getCharacter())
+                        }
+                        if text.utf16.count > 16384 { break }
+                        current += 1
+                        if current == lines.count || !lines[current].isWrapped { complete = true; break }
+                    }
+                    if complete { highlightText = text } else { rowOffset = 0 }
+                }
+            }
+            let rowRange = NSRange(location: rowOffset, length: res.length)
+            for (logicalRange, color) in outputHighlights(highlightText) where logicalRange.location != NSNotFound && logicalRange.length > 0 && NSMaxRange(logicalRange) <= highlightText.utf16.count {
+                let intersection = NSIntersectionRange(logicalRange, rowRange)
+                guard intersection.length > 0 else { continue }
+                let range = NSRange(location: intersection.location - rowOffset, length: intersection.length)
                 var free = IndexSet(integersIn: range.location..<NSMaxRange(range))
                 free.subtract(protected)
                 for run in free.rangeView {
