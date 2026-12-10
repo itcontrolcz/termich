@@ -6,6 +6,21 @@
     <description>Termich for macOS</description>
     <language>en</language>
     <item>
+      <title>Termich 0.17.1</title>
+      <pubDate>Thu, 10 Dec 2026 08:46:09 +0000</pubDate>
+      <sparkle:version>46</sparkle:version>
+      <sparkle:shortVersionString>0.17.1</sparkle:shortVersionString>
+      <sparkle:minimumSystemVersion>13.0.0</sparkle:minimumSystemVersion>
+      <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
+      <description sparkle:format="markdown"># Termich 0.17.1
+
+- Use Up and Down to select a command suggestion. The list scrolls to keep the selection visible.
+- Tab inserts the selected suggestion without running it. After inserting a suggestion, arrows can select another one and Tab replaces the previously completed suffix.
+- Escape closes suggestions and returns arrow keys to native shell history. Full-screen applications retain their own keys.
+</description>
+      <enclosure url="https://github.com/itcontrolcz/termich/releases/download/v0.17.1/Termich-0.17.1-macOS-arm64.zip" sparkle:edSignature="+iLDwGRpVHZD0xnMXH3IG4YYHba5Fl/jUqp0c7rkv1O/xAuDkXKtKk623ifGcPxeCUsq4CgEIsAKIvaQs77aDA==" sparkle:os="macos" length="4739433" type="application/octet-stream" />
+    </item>
+    <item>
       <title>Termich 0.17.0</title>
       <pubDate>Thu, 10 Dec 2026 08:21:51 +0000</pubDate>
       <sparkle:version>45</sparkle:version>
