@@ -431,6 +431,14 @@ open class TerminalView: NSView, NSTextInputClient, NSUserInterfaceValidations, 
         drawTerminalContents (dirtyRect: dirtyRect, context: currentContext, bufferOffset: terminal.buffer.yDisp)
     }
     
+    /// Cursor row in top-origin terminal view coordinates, including font metrics.
+    @_spi(TermichInput)
+    public var completionCursorLine: CGRect {
+        let buffer = terminal.buffer
+        return CGRect(x: 0, y: CGFloat(buffer.y + buffer.yBase - buffer.yDisp) * cellDimension.height,
+                      width: bounds.width, height: cellDimension.height)
+    }
+
     public override func cursorUpdate(with event: NSEvent)
     {
         NSCursor.iBeam.set ()

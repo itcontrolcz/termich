@@ -1,5 +1,5 @@
-# Termich 0.17.1
+# Termich 0.17.2
 
-- Šipky nahoru a dolů vybírají návrhy příkazů. Seznam se posouvá za výběrem.
-- Tab doplní vybraný návrh bez spuštění. Šipkami lze vybrat jiný návrh a Tab nahradí předchozí doplnění.
-- Escape zavře našeptávač a vrátí šipky historii shellu. Celoobrazovkové aplikace si ponechají své klávesy.
+- Našeptávač se zobrazuje u řádku kurzoru a nepřekrývá rozepsaný příkaz.
+- Podle volného místa se otevře pod příkazem nebo nad ním. V malém panelu se zmenší; pokud není dost místa, skryje se.
+- Šipky nahoru a dolů vybírají návrh, Tab ho doplní a Escape vrátí ovládání shellu.

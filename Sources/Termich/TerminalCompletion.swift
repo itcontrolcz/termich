@@ -53,6 +53,7 @@ final class CompletionCatalog {
 final class TerminalCompletion: ObservableObject {
     @Published var rows: [CommandSuggestion] = []
     @Published var selected = 0
+    @Published var cursorLine = CGRect.zero
     weak var terminal: TerminalSurface?
     weak var history: CommandHistory?
     var target = ""
@@ -96,6 +97,7 @@ final class TerminalCompletion: ObservableObject {
         armed = true; previousDraft = before
     }
     func outputChanged() {
+        if !rows.isEmpty, let terminal { cursorLine = terminal.completionCursorLine }
         guard enabled(), armed else { if !enabled() { dismiss() }; return }
         guard let current = draft() else { rows = []; return }
         if let waitingFor {
@@ -127,6 +129,7 @@ final class TerminalCompletion: ObservableObject {
                         return row.value.hasPrefix(current) && row.value != current && CommandSuggestion.safe(row.value) && !["password", "passwd", "token=", "secret=", "sshpass"].contains(where: lower.contains) && seen.insert(row.value).inserted
                     }.prefix(40))
                     self.selected = 0
+                    if let terminal = self.terminal { self.cursorLine = terminal.completionCursorLine }
                 }
                 if let history = self.history { history.suggestions(current, target: self.target, completion: publish) } else { publish([]) }
             }
@@ -165,10 +168,28 @@ final class TerminalCompletion: ObservableObject {
     }
 }
 
+enum CompletionLayout {
+    static func frame(in size: CGSize, line: CGRect, count: Int) -> CGRect? {
+        guard count > 0, size.width >= 180, line.minY >= 0, line.maxY <= size.height else { return nil }
+        let gap: CGFloat = 8
+        let above = max(0, line.minY - gap)
+        let below = max(0, size.height - line.maxY - gap)
+        let desired = CGFloat(min(count, 6)) * 30 + 44
+        let useBelow = below >= desired || (above < desired && below >= above)
+        let available = useBelow ? below : above
+        guard available >= 74 else { return nil }
+        let height = min(desired, available)
+        return CGRect(x: 8, y: useBelow ? line.maxY + gap : line.minY - gap - height,
+                      width: min(620, size.width - 16), height: height)
+    }
+}
+
 struct CompletionPopup: View {
     @ObservedObject var model: TerminalCompletion
     var body: some View {
-        if !model.rows.isEmpty {
+        GeometryReader { geometry in
+          if !model.rows.isEmpty,
+             let rect = CompletionLayout.frame(in: geometry.size, line: model.terminal?.completionCursorLine ?? model.cursorLine, count: model.rows.count) {
             VStack(alignment: .leading, spacing: 4) {
                 ScrollViewReader { proxy in
                     ScrollView {
@@ -181,12 +202,14 @@ struct CompletionPopup: View {
                                 }.padding(5).background(index == model.selected ? Color.accentColor.opacity(0.25) : .clear).id(index)
                             }
                         }
-                    }.frame(height: CGFloat(min(model.rows.count, 6)) * 30)
+                    }.frame(height: rect.height - 44)
                     .onChange(of: model.selected) { value in proxy.scrollTo(value) }
                 }
-                Text("Up/Down: select    Tab: complete    Esc: shell").font(.caption).foregroundStyle(.secondary)
-            }.padding(10).frame(maxWidth: 620).background(.regularMaterial).cornerRadius(8).padding(10)
-                .allowsHitTesting(false)
-        }
+                Text("Up/Down: select    Tab: complete    Esc: shell").font(.caption).foregroundStyle(.secondary).lineLimit(1)
+            }.padding(10).frame(width: rect.width, height: rect.height)
+                .background(.regularMaterial).cornerRadius(8)
+                .position(x: rect.midX, y: rect.midY)
+          }
+        }.allowsHitTesting(false)
     }
 }

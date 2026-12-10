@@ -1,5 +1,5 @@
-# Termich 0.17.1
+# Termich 0.17.2
 
-- Use Up and Down to select a command suggestion. The list scrolls to keep the selection visible.
-- Tab inserts the selected suggestion without running it. After inserting a suggestion, arrows can select another one and Tab replaces the previously completed suffix.
-- Escape closes suggestions and returns arrow keys to native shell history. Full-screen applications retain their own keys.
+- Command suggestions now follow the cursor row instead of staying at the bottom of the terminal.
+- The list opens below the command when space permits, or above it near the bottom edge. It shrinks in small panes and hides when there is no safe space, leaving the full input row visible.
+- Includes keyboard selection with Up/Down, Tab to insert the selection, and Escape to return control to the shell.
