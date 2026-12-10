@@ -1,9 +1,9 @@
 class Termich < Formula
   desc "Native macOS terminal with searchable sessions and linked panes"
   homepage "https://github.com/itcontrolcz/termich"
-  url "https://github.com/itcontrolcz/termich/archive/09e8520a86f1b39a065c1a1e4ec23e5a7dca69f3.tar.gz"
-  version "0.17.9"
-  sha256 "985a4a35458194635f15b9286e8ae0194ecb8001d91eca0aa6de78b312cc4aaf"
+  url "https://github.com/itcontrolcz/termich/archive/919bb272707330534f3595f59b7212662063936f.tar.gz"
+  version "0.17.10"
+  sha256 "1b7861fd8b111f2f21d8edbfe41c546ab884a550c1715212e8827b7c94e9dc53"
   license "MIT"
 
   depends_on arch: :arm64
