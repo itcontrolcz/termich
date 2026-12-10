@@ -6,6 +6,21 @@
     <description>Termich for macOS</description>
     <language>en</language>
     <item>
+      <title>Termich 0.17.3</title>
+      <pubDate>Thu, 10 Dec 2026 08:56:35 +0000</pubDate>
+      <sparkle:version>48</sparkle:version>
+      <sparkle:shortVersionString>0.17.3</sparkle:shortVersionString>
+      <sparkle:minimumSystemVersion>13.0.0</sparkle:minimumSystemVersion>
+      <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
+      <description sparkle:format="markdown"># Termich 0.17.3
+
+- The update badge now checks for new releases every minute and refreshes when Termich becomes active.
+- Metadata requests bypass local and GitHub CDN caches, so the badge no longer lags behind recently published releases.
+- Background checks remain silent and preserve terminal focus and active connections.
+</description>
+      <enclosure url="https://github.com/itcontrolcz/termich/releases/download/v0.17.3/Termich-0.17.3-macOS-arm64.zip" sparkle:edSignature="W5hPfEjmD7ljAM0UGXhz/PZMHNrGp0aD5hYL+djcPqErdVoEC2W8Ks7IAshegT6/CIdGhLH5ba9KDxvtsZUfCw==" sparkle:os="macos" length="4745421" type="application/octet-stream" />
+    </item>
+    <item>
       <title>Termich 0.17.2</title>
       <pubDate>Thu, 10 Dec 2026 08:49:43 +0000</pubDate>
       <sparkle:version>47</sparkle:version>
