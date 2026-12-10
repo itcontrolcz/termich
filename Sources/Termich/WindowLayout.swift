@@ -3,7 +3,7 @@ import AppKit
 
 /// Geometry determines both widths, avoiding NSSplitView's retained one-pane size.
 struct TerminalSplit: View {
-    @Environment(\.terminalTheme) private var theme
+    @Environment(\.applicationTheme) private var theme
     private var green: SwiftUI.Color { theme.accentColor }
     @ObservedObject var store: Store
     @State private var ratio: CGFloat = 0.5

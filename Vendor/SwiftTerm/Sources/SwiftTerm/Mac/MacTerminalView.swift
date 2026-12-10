@@ -218,6 +218,10 @@ open class TerminalView: NSView, NSTextInputClient, NSUserInterfaceValidations, 
     /// This controls whether the backspace should send ^? or ^H, the default is ^?
     public var backspaceSendsControlH: Bool = false
     
+    /// Text-only display intensity. Backgrounds and terminal cell attributes are preserved.
+    public var textBrightness: CGFloat = 1 {
+        didSet { needsDisplay = true }
+    }
     var _nativeFg, _nativeBg: TTColor!
     var settingFg = false, settingBg = false
     /**

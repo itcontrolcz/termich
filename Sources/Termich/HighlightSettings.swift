@@ -73,6 +73,7 @@ final class HighlightPreviewMount: NSView {
     }
     required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
     func configure(theme: TerminalTheme, compact: Bool) {
+        terminal.textBrightness = CGFloat(theme.resolvedTextBrightness)
         terminal.font = TerminalFonts.resolve(theme.fontName ?? "", compact ? 12 : (theme.fontSize ?? 14))
         terminal.nativeBackgroundColor = themeNSColor(theme.background)
         terminal.layer?.backgroundColor = themeNSColor(theme.background).cgColor

@@ -765,16 +765,18 @@ extension TerminalView {
                     context.restoreGState()
                 }
 
-                nativeForegroundColor.set()
-
-                if runAttributes.keys.contains(.foregroundColor) {
-                    let color = runAttributes[.foregroundColor] as! TTColor
-                    let cgColor = color.cgColor
-                    if let colorSpace = cgColor.colorSpace {
-                        context.setFillColorSpace(colorSpace)
-                    }
-                    context.setFillColor(cgColor)
+                let foreground = (runAttributes[.foregroundColor] as? TTColor) ?? nativeForegroundColor
+                #if os(macOS)
+                let intensity = textBrightness.isFinite ? min(max(textBrightness, 0), 1) : 1
+                let drawingColor = foreground.withAlphaComponent(foreground.alphaComponent * intensity)
+                #else
+                let drawingColor = foreground
+                #endif
+                let cgColor = drawingColor.cgColor
+                if let colorSpace = cgColor.colorSpace {
+                    context.setFillColorSpace(colorSpace)
                 }
+                context.setFillColor(cgColor)
                 
                 CTFontDrawGlyphs(runFont, runGlyphs, &positions, positions.count, context)
 

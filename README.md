@@ -4,7 +4,7 @@
 
 A fast, native terminal by **ITcontrol**, built for working with several local and SSH sessions side by side.
 
-**Current source/Homebrew version: 0.17.8 · macOS 13+ · Apple Silicon build verified.** Windows and Linux are planned, not implemented. End users do not need Node.js, Java, Python, Homebrew, or Rust to run the macOS app.
+**Current source/Homebrew version: 0.17.9 · macOS 13+ · Apple Silicon build verified.** Windows and Linux are planned, not implemented. End users do not need Node.js, Java, Python, Homebrew, or Rust to run the macOS app.
 
 [Česky](docs/README.cs.md) · [User guide](docs/USAGE.md) · [Build](docs/BUILD.md) · [Architecture](docs/ARCHITECTURE.md) · [Roadmap](docs/ROADMAP.md)
 
@@ -77,7 +77,9 @@ termich
 
 Older Homebrew versions without `brew trust` can omit that line. This is our own tap. The app builds locally; it does not disable Gatekeeper. Quit any older ZIP copy before opening the Homebrew version. See [Homebrew installation and updates](docs/HOMEBREW.md). Intel, Linux and Windows binaries are not available yet.
 
-Version 0.17.8 is available as a Homebrew source build. The current downloadable ZIP is 0.17.4; the 0.17.8 ZIP update awaits local signing.
+Version 0.17.9 is available as a Homebrew source build. The current downloadable ZIP is 0.17.4; the 0.17.9 ZIP update awaits local signing.
+
+Application colors can be chosen independently in **Settings → Profiles → Application appearance** (for example Nord with a Homebrew terminal). The profile editor also provides a **Terminal text brightness** slider with a live preview.
 
 ## Screenshots
 

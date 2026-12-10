@@ -21,6 +21,11 @@ struct TerminalTheme: Identifiable, Equatable, Codable {
     var cursor: UInt32? = nil
     var fontName: String? = nil
     var fontSize: Double? = nil
+    var textBrightness: Double? = nil
+    var resolvedTextBrightness: Double {
+        guard let value = textBrightness, value.isFinite else { return 1 }
+        return min(max(value, 0.4), 1)
+    }
     var accentColor: SwiftUI.Color { themeColor(accent) }
     var sidebarColor: SwiftUI.Color { themeColor(sidebar) }
     var backgroundColor: SwiftUI.Color { themeColor(background) }
@@ -61,8 +66,13 @@ enum ThemeCatalog {
     ]
     static func find(_ id: String) -> TerminalTheme { all.first { $0.id == id } ?? all[0] }
 }
+private struct ApplicationThemeKey: EnvironmentKey { static let defaultValue = ThemeCatalog.all[0] }
 private struct TerminalThemeKey: EnvironmentKey { static let defaultValue = ThemeCatalog.all[0] }
 extension EnvironmentValues {
+    var applicationTheme: TerminalTheme {
+        get { self[ApplicationThemeKey.self] }
+        set { self[ApplicationThemeKey.self] = newValue }
+    }
     var terminalTheme: TerminalTheme {
         get { self[TerminalThemeKey.self] }
         set { self[TerminalThemeKey.self] = newValue }

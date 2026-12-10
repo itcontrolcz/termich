@@ -32,6 +32,18 @@ struct SessionContext {
         host = hostname
         return true
     }
+    // Only a complete, idle user@host shell prompt is accepted. Output, typed
+    // SSH commands, authentication questions and full-screen programs cannot
+    // establish a new endpoint. No shell command or network lookup is needed.
+    private static let prompt = try! NSRegularExpression(pattern: #"^(?:\[([^\s@\[\]]+@[^\s:/\[\]]+)(?::|\s+)([^\]\r\n]*)\]|([^\s@:\[\]]+@[^\s:/\[\]]+)(?::|\s+)([^#$%❯>\r\n]*))\s*[#$%❯>]\s+$"#)
+    mutating func updatePrompt(_ raw: String) {
+        guard raw.utf8.count < 4096, let parts = Self.captures(Self.prompt, raw) else { return }
+        let endpoint = parts[0].isEmpty ? parts[2] : parts[0]
+        let path = (parts[0].isEmpty ? parts[3] : parts[1]).trimmingCharacters(in: .whitespaces)
+        guard path == "~" || path.hasPrefix("~/") || path.hasPrefix("/"), setEndpoint(endpoint) else { return }
+        directory = path
+        application = nil
+    }
     mutating func updateTitle(_ raw: String) {
         let title = Self.clean(raw)
         if let parts = Self.captures(Self.applicationTitle, title), setEndpoint(parts[1]) {

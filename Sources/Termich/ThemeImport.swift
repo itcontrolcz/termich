@@ -86,6 +86,7 @@ extension Store {
     func removeImportedTheme(_ id: String) {
         guard importedThemes.contains(where: { $0.id == id }) else { return }
         if themeID == id { themeID = "homebrew" }
+        if applicationThemeID == id { applicationThemeID = "" }
         importedThemes.removeAll { $0.id == id }
         if let data = try? JSONEncoder().encode(importedThemes) { preferences.set(data, forKey: "importedThemes") }
     }

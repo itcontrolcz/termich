@@ -55,9 +55,11 @@ struct ShellSettings: View {
                 PromptSettings(store: store).tabItem { Label("Prompt", systemImage: "text.cursor") }
                 appearanceSettings.tabItem { Label("Profily", systemImage: "paintpalette") }
             }
-        }.padding(24).frame(width: 710, height: 490)
-            .foregroundStyle(store.theme.foregroundColor)
-            .preferredColorScheme(store.theme.light ? .light : .dark)
+        }.padding(24).frame(width: 750, height: 610)
+            .foregroundStyle(store.applicationTheme.foregroundColor)
+            .background(store.applicationTheme.backgroundColor)
+            .tint(store.applicationTheme.accentColor)
+            .preferredColorScheme(store.applicationTheme.light ? .light : .dark)
             .sheet(isPresented: $showSSH) { SSHConfigEditor() }
             .sheet(isPresented: $showEditor) { ProfileEditor(store: store) }
             .alert("Téma nelze importovat", isPresented: Binding(get: { importError != nil }, set: { if !$0 { importError = nil } })) {
@@ -98,7 +100,11 @@ struct ShellSettings: View {
         catch { importError = error.localizedDescription }
     }
     private var appearanceSettings: some View {
+        ScrollView {
         VStack(alignment: .leading, spacing: 16) {
+            ApplicationAppearanceSettings(store: store)
+            Divider()
+            Text("Terminal profile").font(.headline)
             HStack(alignment: .top, spacing: 20) {
                 ScrollViewReader { proxy in
                   ScrollView {
@@ -111,7 +117,7 @@ struct ShellSettings: View {
                                 Spacer(minLength: 0)
                                 if store.themeID == theme.id { Image(systemName: "checkmark").font(.system(size: 11)) }
                             }.padding(10).frame(maxWidth: .infinity).contentShape(Rectangle())
-                                .background(store.themeID == theme.id ? store.theme.accentColor.opacity(0.15) : SwiftUI.Color.clear)
+                                .background(store.themeID == theme.id ? store.applicationTheme.accentColor.opacity(0.15) : SwiftUI.Color.clear)
                                 .clipShape(RoundedRectangle(cornerRadius: 6))
                         }.buttonStyle(.plain).help(String(format: tr("Použít profil %@"), theme.name)).id(theme.id)
                     }
@@ -129,9 +135,10 @@ struct ShellSettings: View {
                 Spacer()
                 Link("Bezplatná témata ↗", destination: URL(string: "https://github.com/mbadolato/iTerm2-Color-Schemes/tree/master/schemes")!)
             }.font(.system(size: 12))
-            Text("Téma se ihned použije na rozhraní i všechna otevřená spojení a uloží se pro příští spuštění.")
+            Text("The terminal profile applies immediately to all open terminals. Application appearance is selected separately above.")
                 .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             Spacer()
         }.padding(20)
+        }
     }
 }

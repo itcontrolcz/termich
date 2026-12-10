@@ -1,4 +1,4 @@
-Termich 0.17.8
+Termich 0.17.9
 
 Native macOS terminal with a searchable left session list, 1–4 live panes,
 SSH suggestions from history and ~/.ssh/config, configurable shell, editable
@@ -102,4 +102,4 @@ In Settings > Keyboard, choose Native shell (default) or Termich suggestions. Te
 
 Homebrew adds a stable link at `~/Applications/Termich.app`, retained across upgrades. Launch Termich from that folder or Spotlight.
 
-Version 0.17.8 is available as a Homebrew source build. The current downloadable ZIP is 0.17.4.
+Version 0.17.9 is available as a Homebrew source build. The current downloadable ZIP is 0.17.4.

@@ -1,6 +1,6 @@
 import SwiftUI
 import AppKit
-import SwiftTerm
+@_spi(TermichInput) import SwiftTerm
 
 
 struct Connection: Identifiable, Codable, Hashable {
@@ -13,6 +13,17 @@ struct Connection: Identifiable, Codable, Hashable {
 
 final class TerminalSurface: LocalProcessTerminalView {
     lazy var completion = TerminalCompletion(terminal: self)
+    var onPromptObserved: ((String) -> Void)?
+    private var promptObservationPending = false
+    private func observePromptAfterOutput() {
+        guard onPromptObserved != nil, !promptObservationPending else { return }
+        promptObservationPending = true
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.12) { [weak self] in
+            guard let self else { return }
+            self.promptObservationPending = false
+            if let line = self.getTerminal().inputLineAtCursor() { self.onPromptObserved?(line) }
+        }
+    }
     var onFocus: (() -> Void)?
     var onCommandSubmitted: ((String) -> Void)?
     var onScrollRequest: ((ScrollRequest) -> Void)?
@@ -21,7 +32,7 @@ final class TerminalSurface: LocalProcessTerminalView {
     var outputTimingProbe: ((Int, Double) -> Void)?
     var renderTimingProbe: ((Double) -> Void)?
     override func dataReceived(slice: ArraySlice<UInt8>) {
-        defer { completion.outputChanged() }
+        defer { completion.outputChanged(); observePromptAfterOutput() }
         guard let probe = outputTimingProbe else { super.dataReceived(slice: slice); return }
         let start = ProcessInfo.processInfo.systemUptime
         super.dataReceived(slice: slice)
@@ -201,17 +212,22 @@ final class Session: NSObject, ObservableObject, Identifiable, LocalProcessTermi
         terminal.font = .monospacedSystemFont(ofSize: 14, weight: .regular)
         applyTheme(theme)
         terminal.processDelegate = self
+        terminal.onPromptObserved = { [weak self] line in
+            guard let self else { return }
+            self.context.updatePrompt(line)
+        }
         terminal.optionAsMetaKey = false
 
     }
     func applyTheme(_ theme: TerminalTheme) {
+        terminal.textBrightness = CGFloat(theme.resolvedTextBrightness)
         terminal.configureHighlighting(theme)
         terminal.alternateScreenPalette = ThemeCatalog.applicationColors
         terminal.installColors(theme.palette)
         terminal.nativeBackgroundColor = themeNSColor(theme.background)
         terminal.layer?.backgroundColor = themeNSColor(theme.background).cgColor
         terminal.nativeForegroundColor = themeNSColor(theme.foreground)
-        terminal.caretColor = themeNSColor(theme.cursor ?? theme.accent)
+        terminal.caretColor = themeNSColor(theme.cursor ?? theme.accent).withAlphaComponent(CGFloat(theme.resolvedTextBrightness))
         terminal.selectedTextBackgroundColor = themeNSColor(theme.selection)
         terminal.needsDisplay = true
     }
@@ -314,6 +330,12 @@ final class Store: ObservableObject {
     @Published var preferredShell: String {
         didSet { preferences.set(preferredShell, forKey: "defaultShell") }
     }
+    @Published var applicationThemeID: String {
+        didSet { preferences.set(applicationThemeID, forKey: "applicationThemeID") }
+    }
+    var applicationTheme: TerminalTheme {
+        applicationThemeID.isEmpty ? theme : (themes.first { $0.id == applicationThemeID } ?? theme)
+    }
     @Published var themeID: String {
         didSet {
             preferences.set(themeID, forKey: "themeID")
@@ -349,12 +371,14 @@ final class Store: ObservableObject {
         self.fontSize = storedSize >= 8 && storedSize <= 40 ? storedSize : 14
         self.promptStyle = preferences.string(forKey: "promptStyle") ?? "system"
         self.preferredShell = preferences.string(forKey: "defaultShell") ?? ""
+        self.applicationThemeID = preferences.string(forKey: "applicationThemeID") ?? ""
         self.themeID = preferences.string(forKey: "themeID") ?? "homebrew"
         self.importedThemes = (preferences.data(forKey: "importedThemes").flatMap { try? JSONDecoder().decode([TerminalTheme].self, from: $0) } ?? []).filter { $0.ansi.count == 16 && $0.id.hasPrefix("imported-") }
         // Store connection history in the application support directory.
         let dir = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0].appendingPathComponent("Termich")
         historyURL = historyLocation ?? dir.appendingPathComponent("connections.json")
         if let data = try? Data(contentsOf: historyURL), let saved = try? JSONDecoder().decode([Connection].self, from: data) { history = saved }
+        if !applicationThemeID.isEmpty && !themes.contains(where: { $0.id == applicationThemeID }) { applicationThemeID = "" }
         if startInitial, !restoreUpdateWorkspace(build: Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "") { openDefaultShell() }
     }
     var matchingSessions: [Session] {
@@ -518,7 +542,8 @@ struct TerminalHost: NSViewRepresentable {
 }
 
 struct TerminalPane: View {
-    @Environment(\.terminalTheme) private var theme
+    @Environment(\.terminalTheme) private var terminalContentTheme
+    @Environment(\.applicationTheme) private var theme
     private var green: SwiftUI.Color { theme.accentColor }
     private var ink: SwiftUI.Color { theme.sidebarColor }
     @ObservedObject var session: Session
@@ -552,14 +577,14 @@ struct TerminalPane: View {
             TerminalHost(session: session, initiallyFocused: focused).id(session.id)
                 .overlay(alignment: .bottomLeading) { CompletionPopup(model: session.terminal.completion) }
                 .padding(.horizontal, 12).padding(.top, 6).padding(.bottom, 10)
-                .background(theme.backgroundColor)
+                .background(terminalContentTheme.backgroundColor)
         }.frame(minWidth: 200, maxWidth: .infinity, maxHeight: .infinity)
             .background(theme.backgroundColor)
     }
 }
 
 struct SessionRow: View {
-    @Environment(\.terminalTheme) private var theme
+    @Environment(\.applicationTheme) private var theme
     private var green: SwiftUI.Color { theme.accentColor }
     private var ink: SwiftUI.Color { theme.sidebarColor }
     @ObservedObject var session: Session
@@ -644,7 +669,7 @@ struct NewConnection: View {
 }
 
 struct ContentView: View {
-    @Environment(\.terminalTheme) private var theme
+    @Environment(\.applicationTheme) private var theme
     private var green: SwiftUI.Color { theme.accentColor }
     private var ink: SwiftUI.Color { theme.sidebarColor }
     @ObservedObject var store: Store
@@ -815,7 +840,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                     try store.saveUpdateWorkspace(source: AppUpdates.currentBuild, target: target)
                 } else { store.discardUpdateWorkspace() }
             }
-        }.environment(\.terminalTheme, store.theme).environment(\.locale, Locale(identifier: Bundle.main.preferredLocalizations.first ?? "en")) }.defaultSize(width: 1150, height: 740)
+        }.environment(\.terminalTheme, store.theme).environment(\.applicationTheme, store.applicationTheme).environment(\.locale, Locale(identifier: Bundle.main.preferredLocalizations.first ?? "en")) }.defaultSize(width: 1150, height: 740)
             .commands {
                 CommandGroup(after: .appInfo) { UpdateMenuItem() }
                 CommandGroup(replacing: .appSettings) {

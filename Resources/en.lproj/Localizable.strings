@@ -385,3 +385,29 @@
 "Down: select    Enter or click: insert    Esc: close" = "Down: select    Enter or click: insert    Esc: close";
 
 "Domény a subdomény" = "Domains and subdomains";
+
+"Application appearance" = "Application appearance";
+
+"Application theme" = "Application theme";
+
+"Follow terminal profile" = "Follow terminal profile";
+
+"Choose colors for the toolbar, sidebar and application controls independently of the terminal." = "Choose colors for the toolbar, sidebar and application controls independently of the terminal.";
+
+"For example: Nord application with a Homebrew terminal." = "For example: Nord application with a Homebrew terminal.";
+
+"Application appearance preview" = "Application appearance preview";
+
+"Preview" = "Preview";
+
+"Terminal profile" = "Terminal profile";
+
+"The terminal profile applies immediately to all open terminals. Application appearance is selected separately above." = "The terminal profile applies immediately to all open terminals. Application appearance is selected separately above.";
+
+"Terminal text brightness" = "Terminal text brightness";
+
+"Reduce the brightness of terminal text and colors without changing application appearance." = "Reduce the brightness of terminal text and colors without changing application appearance.";
+
+"The preview updates immediately. Save the profile to apply it to open terminals." = "The preview updates immediately. Save the profile to apply it to open terminals.";
+
+"Reset brightness" = "Reset brightness";

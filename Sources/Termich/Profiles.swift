@@ -26,7 +26,7 @@ extension Store {
             name: draft.name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? tr("Vlastní profil") : draft.name,
             background: draft.background, foreground: draft.foreground, accent: draft.accent, sidebar: draft.sidebar,
             selection: draft.selection, ansi: draft.ansi, highlighting: draft.highlighting, light: draft.light, cursor: draft.cursor,
-            fontName: draft.fontName ?? fontName, fontSize: draft.fontSize ?? fontSize)
+            fontName: draft.fontName ?? fontName, fontSize: draft.fontSize ?? fontSize, textBrightness: draft.textBrightness)
         var updated = importedThemes.filter { $0.id != profile.id }
         updated.append(profile)
         let data = try JSONEncoder().encode(updated)
@@ -79,6 +79,18 @@ struct ProfileEditor: View {
                             .padding(12)
                     }.frame(height: max(75, (draft.fontSize ?? store.fontSize) * 2.8))
                         .foregroundStyle(themeColor(draft.foreground)).background(themeColor(draft.background)).cornerRadius(8)
+                    VStack(alignment: .leading, spacing: 6) {
+                        HStack {
+                            Text("Terminal text brightness").font(.headline)
+                            Spacer()
+                            Text("\(Int((draft.resolvedTextBrightness * 100).rounded())) %").monospacedDigit()
+                        }
+                        Slider(value: Binding(get: { draft.resolvedTextBrightness }, set: { draft.textBrightness = $0 }), in: 0.4...1, step: 0.05)
+                            .help("Reduce the brightness of terminal text and colors without changing application appearance.")
+                        Text("The preview updates immediately. Save the profile to apply it to open terminals.")
+                            .font(.caption).foregroundStyle(.secondary)
+                        Button("Reset brightness") { draft.textBrightness = nil }.font(.caption)
+                    }
                     Text("Barvy profilu").font(.headline)
                     HStack {
                         ColorPicker("Pozadí", selection: binding(\.background), supportsOpacity: false).help("Změnit barvu pozadí terminálu.")

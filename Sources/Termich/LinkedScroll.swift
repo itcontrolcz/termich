@@ -99,7 +99,7 @@ extension Store {
 
 struct LinkedScrollMenu: View {
     @ObservedObject var store: Store
-    @Environment(\.terminalTheme) private var theme
+    @Environment(\.applicationTheme) private var theme
     private var green: SwiftUI.Color { theme.accentColor }
     var body: some View {
                 Menu {

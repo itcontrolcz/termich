@@ -146,7 +146,7 @@ struct CommandHistorySettings: View {
 }
 struct CommandHistoryTab: View {
     @ObservedObject var store: Store
-    @Environment(\.terminalTheme) private var theme
+    @Environment(\.applicationTheme) private var theme
     var body: some View {
         HStack(spacing: 0) {
             Button { store.openCommandHistory() } label: {
@@ -168,7 +168,7 @@ struct CommandHistoryTab: View {
 struct HistoryCommandText: View {
     let value: String
     let query: String
-    @Environment(\.terminalTheme) private var theme
+    @Environment(\.applicationTheme) private var theme
     var highlighted: AttributedString {
         var result = AttributedString(value)
         for range in CommandHistory.matchRanges(in: value, query: query) {
@@ -191,7 +191,7 @@ struct HistoryCommandText: View {
 struct CommandHistoryView: View {
     @ObservedObject var store: Store
     @ObservedObject private var history: CommandHistory
-    @Environment(\.terminalTheme) private var theme
+    @Environment(\.applicationTheme) private var theme
     @ObservedObject private var browser: HistoryResults
     @State private var confirmClear = false
     @State private var exporting = false

@@ -77,9 +77,19 @@ func exportScreenshots(to path: String) -> Never {
                 session.terminal.feed(text: "\u{1B}[2J\u{1B}[H\u{1B}[1mdeploy@\(session.title)\u{1B}[0m ~ % cat app.conf\r\n\r\n# Application configuration\r\nenvironment = \(i == 0 ? "production" : "staging")\r\nlisten = 0.0.0.0:8080\r\nworkers = \(i == 0 ? 8 : 2)\r\nlog_level = info\r\n\r\n\u{1B}[32m✓ Configuration valid\u{1B}[0m\r\n\r\ndeploy@\(session.title) ~ % ")
             }
         }
-        try capture(ContentView(store: store).environment(\.terminalTheme, store.theme), name: "workspace.png", width: 1400, height: 850, feed: feedDemo)
+        try capture(ContentView(store: store).environment(\.terminalTheme, store.theme).environment(\.applicationTheme, store.applicationTheme), name: "workspace.png", width: 1400, height: 850, feed: feedDemo)
+        store.applicationThemeID = "nord"
+        store.themeID = "homebrew"
+        try capture(ContentView(store: store).environment(\.terminalTheme, store.theme).environment(\.applicationTheme, store.applicationTheme), name: "nord-app-homebrew-terminal.png", width: 1400, height: 850, feed: feedDemo)
+        try capture(VStack(alignment: .leading, spacing: 16) {
+            ApplicationAppearanceSettings(store: store)
+            Divider()
+            Text("Terminal profile").font(.headline)
+            ThemePreview(theme: store.theme)
+        }.padding(24).foregroundStyle(store.applicationTheme.foregroundColor).background(store.applicationTheme.backgroundColor), name: "independent-appearance-settings.png", width: 750, height: 450)
+        store.applicationThemeID = ""
         store.additionalPanes = [store.sessions[2].id, store.sessions[3].id]
-        try capture(ContentView(store: store).environment(\.terminalTheme, store.theme), name: "four-panes.png", width: 1400, height: 950, feed: feedDemo)
+        try capture(ContentView(store: store).environment(\.terminalTheme, store.theme).environment(\.applicationTheme, store.applicationTheme), name: "four-panes.png", width: 1400, height: 950, feed: feedDemo)
         store.themeID = "dracula"
         try capture(ProfileEditor(store: store).foregroundStyle(Color.primary).background(Color(nsColor: .windowBackgroundColor)).preferredColorScheme(.dark), name: "profile-editor.png", width: 710, height: 620)
         let gallery = VStack(spacing: 16) {
@@ -105,7 +115,7 @@ func exportScreenshots(to path: String) -> Never {
         RunLoop.current.run(until: Date().addingTimeInterval(0.15))
         store.themeID = "homebrew-blue"
         store.openCommandHistory(); store.historyQuery = "systemctl"
-        try capture(ContentView(store: store).environment(\.terminalTheme, store.theme), name: "command-history.png", width: 1400, height: 850)
+        try capture(ContentView(store: store).environment(\.terminalTheme, store.theme).environment(\.applicationTheme, store.applicationTheme), name: "command-history.png", width: 1400, height: 850)
         for (index, session) in store.sessions.enumerated() {
             session.title = "mc [deploy@\(session.connection.target)]:/srv/\(index == 2 ? "database" : "app")/config"
         }
@@ -114,7 +124,7 @@ func exportScreenshots(to path: String) -> Never {
                 SessionRow(session: session, selected: session.id == store.selected, select: {}, close: {})
             }
         }.padding(.vertical, 12).frame(width: 290).background(store.theme.sidebarColor).foregroundStyle(store.theme.foregroundColor)
-        try capture(connections.environment(\.terminalTheme, store.theme), name: "connection-details.png", width: 290, height: 224)
+        try capture(connections.environment(\.terminalTheme, store.theme).environment(\.applicationTheme, store.applicationTheme), name: "connection-details.png", width: 290, height: 224)
         // Preview the real updater using a harmless local fake, never the user's brew.
         let previewPrefix = fixtureDirectory.appendingPathComponent("preview-brew")
         let previewBin = previewPrefix.appendingPathComponent("bin")

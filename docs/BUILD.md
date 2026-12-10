@@ -44,4 +44,4 @@ The app can export real views using synthetic sessions without opening a shell o
 
 ## Preview publishing
 
-The `v0.17.8` tag triggers `.github/workflows/release.yml`, which verifies the local Ed25519 signature and checksum, attaches the macOS ZIP, and publishes the update feed after the release assets are available from `release-assets/v0.17.8`. It publishes a pre-release using the repository's built-in Actions token. The uploaded binary is a locally verified build, not a Linux-runner compilation. Future releases should use a macOS build/sign/notarize pipeline.
+The `v0.17.9` tag triggers `.github/workflows/release.yml`, which verifies the local Ed25519 signature and checksum, attaches the macOS ZIP, and publishes the update feed after the release assets are available from `release-assets/v0.17.9`. It publishes a pre-release using the repository's built-in Actions token. The uploaded binary is a locally verified build, not a Linux-runner compilation. Future releases should use a macOS build/sign/notarize pipeline.
