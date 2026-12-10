@@ -861,6 +861,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         if CommandLine.arguments.contains("--interrupt-check") { runInterruptChecks() }
         if CommandLine.arguments.contains("--mc-input-check") { runMCInputChecks() }
         if CommandLine.arguments.contains("--mc-selection-check") { runMCSelectionChecks() }
+        if CommandLine.arguments.contains("--application-color-check") { runApplicationColorChecks() }
         if CommandLine.arguments.contains("--self-test") { runChecks() }
     }
     var body: some Scene {

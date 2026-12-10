@@ -70,8 +70,24 @@ func checkApplicationColors(in directory: URL, check: (Bool, String) -> Void) {
     let screen = (0..<emulator.rows).map { emulator.getLine(row: $0)?.translateToString(trimRight: true) ?? "" }.joined(separator: "\n")
     check(emulator.isCurrentBufferAlternate && screen.contains("file.txt"), "Actual MC starts in alternate screen with isolated fixture files")
     let mcBaseline = pixels(live.terminal)
+    var macBlue = 0, macCyan = 0
+    for pixel in stride(from: 0, to: mcBaseline.count - 3, by: 4) {
+        if mcBaseline[pixel] == 0 && mcBaseline[pixel + 1] == 0 && mcBaseline[pixel + 2] == 178 { macBlue += 1 }
+        if mcBaseline[pixel] == 0 && mcBaseline[pixel + 1] == 166 && mcBaseline[pixel + 2] == 178 { macCyan += 1 }
+    }
+    check(macBlue > 10_000 && macCyan > 500, "Actual MC draws classic Terminal.app blue panels and cyan controls")
     check(ThemeCatalog.all.allSatisfy { theme in live.applyTheme(theme); return pixels(live.terminal) == mcBaseline },
           "Actual Midnight Commander remains pixel-identical when switching all terminal themes")
     live.terminal.send(txt: "\u{1b}0") // MC F10
     RunLoop.current.run(until: Date().addingTimeInterval(0.25))
+}
+
+func runApplicationColorChecks() -> Never {
+    _ = NSApplication.shared
+    var failures = 0
+    let directory = FileManager.default.temporaryDirectory.appendingPathComponent("TermichApplicationColors-" + UUID().uuidString)
+    try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+    checkApplicationColors(in: directory) { passed, label in print("\(passed ? "PASS" : "FAIL") \(label)"); if !passed { failures += 1 } }
+    try? FileManager.default.removeItem(at: directory)
+    exit(failures == 0 ? 0 : 1)
 }
