@@ -126,6 +126,7 @@ func runMCInputChecks() -> Never {
     var failures = 0
     func check(_ condition: Bool, _ label: String) { print("\(condition ? "PASS" : "FAIL") \(label)"); if !condition { failures += 1 } }
     checkFunctionKeys(check: check); checkMCInput(in: directory, check: check)
+    checkMCNavigation(in: directory.appendingPathComponent("navigation"), check: check)
     try? FileManager.default.removeItem(at: directory)
     exit(failures == 0 ? 0 : 1)
 }

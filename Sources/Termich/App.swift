@@ -130,8 +130,8 @@ final class TerminalSurface: LocalProcessTerminalView {
         optionAsMetaKey = optionMetaMode.matches(event.modifierFlags)
         if event.modifierFlags.intersection([.command, .control, .option, .shift]) == .option {
             let arrow = event.charactersIgnoringModifiers?.unicodeScalars.first?.value
-            if event.keyCode == 123 || arrow == 0xF702 { send(txt: "\u{1b}b"); return }
-            if event.keyCode == 124 || arrow == 0xF703 { send(txt: "\u{1b}f"); return }
+            if arrow == 0xF702 || (arrow == nil && event.keyCode == 123) { send(txt: "\u{1b}b"); return }
+            if arrow == 0xF703 || (arrow == nil && event.keyCode == 124) { send(txt: "\u{1b}f"); return }
         }
         if let sequence = TerminalKeys.sequence(event, applicationCursor: getTerminal().applicationCursor) {
             send(txt: sequence)

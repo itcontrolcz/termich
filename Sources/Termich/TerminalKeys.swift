@@ -13,6 +13,14 @@ enum TerminalKeys {
         if let scalar, (0xF704...0xF70F).contains(scalar) { function = Int(scalar - 0xF704) }
         else { function = codes.firstIndex(of: event.keyCode) }
         let modifier = 1 + (flags.contains(.shift) ? 1 : 0) + (flags.contains(.option) ? 2 : 0) + (flags.contains(.control) ? 4 : 0)
+        // Modified navigation must bypass Cocoa's Control-character conversion.
+        // Fn-Left/Right keep their physical key codes but carry Home/End characters.
+        if modifier != 1 {
+            if scalar == 0xF729 || event.keyCode == 115 { return "\u{1b}[1;\(modifier)H" }
+            if scalar == 0xF72B || event.keyCode == 119 { return "\u{1b}[1;\(modifier)F" }
+            if scalar == 0xF72C || event.keyCode == 116 { return "\u{1b}[5;\(modifier)~" }
+            if scalar == 0xF72D || event.keyCode == 121 { return "\u{1b}[6;\(modifier)~" }
+        }
         if let index = function {
             if modifier == 1 { return String(decoding: EscapeSequences.cmdF[index], as: UTF8.self) }
             if index < 4 { return "\u{1b}[1;\(modifier)\(Array("PQRS")[index])" }

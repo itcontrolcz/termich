@@ -40,6 +40,16 @@ func checkKeyboard(check: (Bool, String) -> Void) {
     key("\u{f729}", .function, code: 115)
     key("\u{f72b}", .function, code: 119)
     check(bytes == Array("\u{1b}OH\u{1b}OF".utf8), "Home and End honor application cursor mode")
+    bytes = []
+    key("\u{f729}", [.control, .function], code: 123)
+    key("\u{f72b}", [.control, .function], code: 124)
+    key("\u{f72c}", [.control, .function], code: 126)
+    key("\u{f72d}", [.control, .function], code: 125)
+    check(bytes == Array("\u{1b}[1;5H\u{1b}[1;5F\u{1b}[5;5~\u{1b}[6;5~".utf8), "Control-Fn Home/End/Page keys send xterm navigation instead of Control-translated Unicode")
+    bytes = []
+    key("\u{f729}", [.option, .function], code: 123)
+    key("\u{f72b}", [.option, .function], code: 124)
+    check(bytes == Array("\u{1b}[1;3H\u{1b}[1;3F".utf8), "Option-Fn Home/End remain navigation rather than word arrows")
     terminal.feed(text: "\u{1b}[?1049l\u{1b}[?1l\u{1b}[2J\u{1b}[H")
     let board = NSPasteboard.general
     let saved = board.pasteboardItems?.map { item in item.types.compactMap { type in item.data(forType: type).map { (type, $0) } } } ?? []

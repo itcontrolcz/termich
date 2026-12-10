@@ -33,6 +33,7 @@ func runChecks() -> Never {
         checkKeyboard(check: check)
         checkFunctionKeys(check: check)
         checkMCInput(in: dir.appendingPathComponent("mc-input"), check: check)
+        checkMCNavigation(in: dir.appendingPathComponent("mc-navigation"), check: check)
         checkMouseSelection(check: check)
         checkTokenDoubleClick(check: check)
         checkSelectionAutoScroll(check: check)

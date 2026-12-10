@@ -128,3 +128,7 @@ Explicit foreground/background color pairs use the standard application palette 
 PTY output is processed in bounded, non-overlapping reads so keyboard events can run between batches. Control-C follows the ordinary terminal path to the foreground program; it does not close the connection. Already displayed scrollback remains retained without a configured line-count limit.
 
 Connection-label comparisons read the kernel hostname directly, without resolving the Mac's network name. macOS can still request local-network permission when SSH or a command connects to a server on your LAN. The permission belongs to the responsible app, including its child commands; a remote MC program does not itself need discovery access on your Mac. See [Apple's local network privacy documentation](https://developer.apple.com/documentation/technotes/tn3179-understanding-local-network-privacy).
+
+### MC file navigation
+
+In the MC viewer, Home/End go to the start/end of the file. In the MC editor, Home/End move to line boundaries; Control-Home/Control-End go to file boundaries. On compact Mac keyboards, use Fn-Left/Fn-Right for Home/End and Control-Fn-Left/Control-Fn-Right for file boundaries. Page Up/Down and their modified variants are passed to the application.
