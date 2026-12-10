@@ -10,4 +10,4 @@ while kill -0 "$1" 2>/dev/null; do
   [ "$attempt" -lt 300 ] || exit 1
   sleep 0.2
 done
-exec /usr/bin/open -n "$2"
+exec /usr/bin/open "$2"

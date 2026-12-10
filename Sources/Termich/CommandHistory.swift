@@ -54,6 +54,13 @@ final class CommandHistory: ObservableObject {
         guard !raw.isEmpty, !raw.first!.isWhitespace, !raw.contains("\0") else { return nil }
         return raw.trimmingCharacters(in: .whitespacesAndNewlines)
     }
+    func suggestions(_ prefix: String, target: String, completion: @escaping ([Entry]) -> Void) {
+        guard enabled, !busy, error == nil else { completion([]); return }
+        queue.async { [self] in
+            let rows = (try? backend.suggestions(prefix, target: target)) ?? []
+            DispatchQueue.main.async { completion(rows) }
+        }
+    }
     func record(_ command: String, connection: Connection) {
         guard enabled, error == nil, !command.isEmpty, command.utf8.count <= 16_384 else { return }
         let target = connection.id

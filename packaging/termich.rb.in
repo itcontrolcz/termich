@@ -16,7 +16,7 @@ class Termich < Formula
     prefix.install "dist/Termich.app"
     (bin/"termich").write <<~EOS
       #!/bin/sh
-      exec /usr/bin/open -n "#{opt_prefix}/Termich.app" --args "$@"
+      exec /usr/bin/open "#{opt_prefix}/Termich.app" --args "$@"
     EOS
     chmod 0755, bin/"termich"
   end
@@ -26,11 +26,13 @@ class Termich < Formula
     post_install_steps do
       run "/bin/sh", args: ["{{prefix}}/Termich.app/Contents/Resources/sign-homebrew.sh",
                             "{{prefix}}/Termich.app"]
+      run "/bin/sh", args: ["{{prefix}}/Termich.app/Contents/Resources/link-homebrew.sh", "{{prefix}}/Termich.app"]
     end
   else
     define_method(:post_install) do
       app = prefix/"Termich.app"
       system "/bin/sh", app/"Contents/Resources/sign-homebrew.sh", app
+      system "/bin/sh", app/"Contents/Resources/link-homebrew.sh", app
     end
   end
 
@@ -41,7 +43,7 @@ class Termich < Formula
       Or open:
         #{opt_prefix}/Termich.app
 
-      You can add an alias to this app in Applications or the Dock.
+      Termich is linked into ~/Applications automatically. Drag it to the Dock if desired.
       Quit any older ZIP installation before opening the Homebrew version.
       Updates from the app run brew update, then brew upgrade for this formula.
       The app is built locally and is not Apple-notarized. Gatekeeper is not disabled.

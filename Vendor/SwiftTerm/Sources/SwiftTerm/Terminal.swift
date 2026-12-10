@@ -610,6 +610,15 @@ open class Terminal {
     /// The line is counted  from start of scroll back, not what the terminal has visible right now.
     /// - Parameter row: the row to retrieve, relative to the scroll buffer, not the visible display
     /// - Returns: nil if the col or row are out of bounds, or the BufferLine  otherwise
+    @_spi(TermichInput)
+    public func inputLineAtCursor() -> String? {
+        guard !isCurrentBufferAlternate, mouseMode == .off, buffer.x > 0 else { return nil }
+        let line = buffer.lines[buffer.y + buffer.yBase]
+        guard !line.isWrapped,
+              line.translateToString(trimRight: true, startCol: buffer.x).trimmingCharacters(in: .whitespaces).isEmpty else { return nil }
+        return line.translateToString(startCol: 0, endCol: buffer.x)
+    }
+
     public func getLine (row: Int) -> BufferLine? {
         if row < 0 || row >= rows {
             return nil

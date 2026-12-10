@@ -1,5 +1,8 @@
-# Termich 0.16.4
+# Termich 0.17.0
 
-- Search SSH configuration contents across all loaded files, including Include files. File names and paths no longer count as matches.
-- Show matching lines with their file and line number. Clicking a result opens its file and selects the exact match; Enter and next/previous controls navigate across files.
-- Search unsaved editor text and protect edits when opening a result in another file.
+- Choose native shell completion or Termich suggestions in Settings > Keyboard. Native shell completion remains the default.
+- Termich suggests local executable names and SSH aliases, including hosts from included SSH configuration files. SSH sessions suggest common commands and commands recorded for the connection.
+- Tab inserts a suggestion without running it. Repeated Tab and Shift-Tab cycle suggestions; Escape returns Tab to the shell. Full-screen applications retain their own completion keys.
+- Homebrew now adds Termich to the user's Applications folder automatically. Its launcher activates an existing instance instead of always creating another one.
+
+Termich suggestions require a recognized, single-line shell prompt with the cursor at the end of the input. Remote executable lists and remote files remain the shell's responsibility. The feature makes no background SSH connections and installs nothing on the server.

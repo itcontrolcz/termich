@@ -12,6 +12,7 @@ struct Connection: Identifiable, Codable, Hashable {
 }
 
 final class TerminalSurface: LocalProcessTerminalView {
+    lazy var completion = TerminalCompletion(terminal: self)
     var onFocus: (() -> Void)?
     var onNewConnection: (() -> Void)?
     var onCommandSubmitted: ((String) -> Void)?
@@ -21,6 +22,7 @@ final class TerminalSurface: LocalProcessTerminalView {
     var outputTimingProbe: ((Int, Double) -> Void)?
     var renderTimingProbe: ((Double) -> Void)?
     override func dataReceived(slice: ArraySlice<UInt8>) {
+        defer { completion.outputChanged() }
         guard let probe = outputTimingProbe else { super.dataReceived(slice: slice); return }
         let start = ProcessInfo.processInfo.systemUptime
         super.dataReceived(slice: slice)
@@ -50,6 +52,7 @@ final class TerminalSurface: LocalProcessTerminalView {
         if let inputSink { inputSink(data) } else { super.send(source: source, data: data) }
     }
     override func scrollWheel(with event: NSEvent) {
+        completion.dismiss()
         cancelSelectionScrolling()
         let point = convert(event.locationInWindow, from: nil)
         wheelScrolling.receive(delta: event.scrollingDeltaY, precise: event.hasPreciseScrollingDeltas,
@@ -91,6 +94,7 @@ final class TerminalSurface: LocalProcessTerminalView {
         NSPasteboard.general.setString(text, forType: .string)
     }
     override func paste(_ sender: Any) {
+        completion.dismiss()
         guard let text = NSPasteboard.general.string(forType: .string) else { return }
         send(txt: getTerminal().bracketedPasteMode ? "\u{1b}[200~" + text + "\u{1b}[201~" : text)
     }
@@ -112,6 +116,8 @@ final class TerminalSurface: LocalProcessTerminalView {
         cancelSelectionScrolling()
         if clipboardShortcut(event) { return }
         if event.modifierFlags.contains(.command) { return }
+        if completion.handle(event) { return }
+        completion.inputWillChange(event)
         if event.modifierFlags.intersection([.command, .control, .option]) == .control,
            event.charactersIgnoringModifiers?.lowercased() == "c" || event.characters == "\u{3}" {
             // Submit ETX before any caret reveal, screen drawing or text services.
@@ -175,6 +181,7 @@ final class TerminalSurface: LocalProcessTerminalView {
         }
     }
     override func mouseDown(with event: NSEvent) {
+        completion.dismiss()
         wheelScrolling.cancel()
         onFocus?()
         window?.makeFirstResponder(self)
@@ -290,6 +297,12 @@ final class Store: ObservableObject {
     @Published var highlightingPaused = false {
         didSet { sessions.forEach { $0.terminal.highlightingPaused = highlightingPaused; $0.terminal.needsDisplay = true } }
     }
+    @Published var completionMode: String {
+        didSet {
+            preferences.set(completionMode, forKey: "completionMode")
+            sessions.forEach { $0.terminal.completion.dismiss() }
+        }
+    }
     @Published var optionMetaMode: OptionMetaMode {
         didSet {
             preferences.set(optionMetaMode.rawValue, forKey: "optionMetaMode")
@@ -334,6 +347,7 @@ final class Store: ObservableObject {
         self.preferences = preferences
         self.commandHistory = commandHistory
         self.historyResults = HistoryResults(history: commandHistory)
+        self.completionMode = preferences.string(forKey: "completionMode") == "termich" ? "termich" : "shell"
         self.optionMetaMode = OptionMetaMode(rawValue: preferences.string(forKey: "optionMetaMode") ?? "none") ?? .none
         self.languageChoice = preferences.string(forKey: "appLanguage") ?? ""
         self.fontName = preferences.string(forKey: "fontName") ?? ""
@@ -403,6 +417,10 @@ final class Store: ObservableObject {
     func open(_ c: Connection) {
         showCommandHistory = false
         let s = Session(c, theme: theme)
+        s.terminal.completion.enabled = { [weak self] in self?.completionMode == "termich" }
+        s.terminal.completion.isLocal = { [weak s] in s?.connection.kind == "shell" && s?.context.reportsRemoteHost == false }
+        s.terminal.completion.history = commandHistory
+        s.terminal.completion.target = c.id
         s.promptStyle = promptStyle
         s.terminal.optionMetaMode = optionMetaMode
         s.terminal.highlightingPaused = highlightingPaused
@@ -539,6 +557,7 @@ struct TerminalPane: View {
                     Rectangle().fill(theme.foregroundColor.opacity(0.08)).frame(height: 1).allowsHitTesting(false)
                 }
             TerminalHost(session: session, initiallyFocused: focused).id(session.id)
+                .overlay(alignment: .bottomLeading) { CompletionPopup(model: session.terminal.completion) }
                 .padding(.horizontal, 12).padding(.top, 6).padding(.bottom, 10)
                 .background(theme.backgroundColor)
         }.frame(minWidth: 200, maxWidth: .infinity, maxHeight: .infinity)

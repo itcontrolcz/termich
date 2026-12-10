@@ -35,6 +35,15 @@ struct KeyboardSettings: View {
                 .foregroundStyle(.secondary)
             Text("Změna platí okamžitě pro otevřené i nové terminály. Option se šipkami dál přeskakuje po slovech.")
                 .font(.caption).foregroundStyle(.secondary)
+            Divider()
+            Picker("Command completion", selection: $store.completionMode) {
+                Text("Native shell").tag("shell")
+                Text("Termich suggestions").tag("termich")
+            }
+            Text("Tab fills a suggestion; Tab and Shift-Tab cycle. Escape returns Tab to the shell. Enter runs only the text already inserted.")
+                .font(.caption).foregroundStyle(.secondary)
+            Text("SSH sessions use this connection's command history and common command names. Remote files and installed programs are completed by the native shell.")
+                .font(.caption).foregroundStyle(.secondary)
             Spacer()
         }.padding(20).frame(maxWidth: .infinity, alignment: .leading)
     }

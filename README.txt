@@ -1,4 +1,4 @@
-Termich 0.16.4
+Termich 0.17.0
 
 Native macOS terminal with a searchable left session list, 1–4 live panes,
 SSH suggestions from history and ~/.ssh/config, configurable shell, editable
@@ -95,3 +95,9 @@ Release notes are available before and after updating. Settings > General can
 restore SSH/local session targets, pane layout, focus and linked scrolling.
 SSH reconnects; running programs and unsaved edits cannot survive the restart.
 Versions older than 0.11.0 need one manual download to enable updates.
+
+### Optional command suggestions
+
+In Settings > Keyboard, choose Native shell (default) or Termich suggestions. Termich completes local executable names and SSH aliases. In SSH sessions it suggests common command names and this connection's recorded history; it does not inspect remote executables or files. Suggestions require a recognized single-line prompt and the cursor at the end. Tab inserts without executing; Tab/Shift-Tab cycle ASCII suffixes; Escape restores native shell Tab. Password prompts and leading-space private commands are excluded.
+
+Homebrew adds a stable link at `~/Applications/Termich.app`, retained across upgrades. Launch Termich from that folder or Spotlight.

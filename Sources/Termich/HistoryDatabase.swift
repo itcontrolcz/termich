@@ -69,6 +69,11 @@ final class HistoryDatabase {
             return handle
         } catch { sqlite3_close(handle); throw error }
     }
+    func suggestions(_ prefix: String, target: String) throws -> [CommandHistory.Entry] {
+        let folded = Self.folded(prefix)
+        return try entries(sql: "SELECT id,command,target,time FROM commands WHERE command_folded>=? AND command_folded<? AND target=? ORDER BY id DESC LIMIT 40",
+                           values: [folded, folded + "\u{10ffff}", target])
+    }
     func open() throws {
         try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
         if let file = try? FileHandle(forReadingFrom: url) {
@@ -107,6 +112,7 @@ final class HistoryDatabase {
           INSERT INTO command_index(rowid,command_folded,target_folded) VALUES(new.id,new.command_folded,new.target_folded); END;
         """)
         if needsIndex { try execute("INSERT INTO command_index(command_index) VALUES('rebuild')") }
+        try execute("CREATE INDEX IF NOT EXISTS command_prefix ON commands(command_folded)")
         try execute("CREATE INDEX IF NOT EXISTS command_pending ON commands(id) WHERE command_folded=''")
         // Repair rows written by an older running build before the new schema was adopted.
         var cursor: Int64 = 0

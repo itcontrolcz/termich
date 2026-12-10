@@ -357,3 +357,21 @@
 "Uložit změny před přepnutím souboru?" = "Uložit změny před přepnutím souboru?";
 "Uložit a otevřít" = "Uložit a otevřít";
 "Zahodit změny a otevřít" = "Zahodit změny a otevřít";
+
+"Command completion" = "Doplňování příkazů";
+
+"Native shell" = "Nativní shell";
+
+"Termich suggestions" = "Našeptávání Termichu";
+
+"Tab fills a suggestion; Tab and Shift-Tab cycle. Escape returns Tab to the shell. Enter runs only the text already inserted." = "Tab doplní návrh, Tab a Shift-Tab přepínají návrhy. Escape vrátí Tab shellu. Enter spustí pouze již vložený text.";
+
+"SSH sessions use this connection's command history and common command names. Remote files and installed programs are completed by the native shell." = "SSH relace používají historii daného spojení a běžné názvy příkazů. Vzdálené soubory a nainstalované programy doplňuje nativní shell.";
+
+"Command history" = "Historie příkazů";
+
+"Common command" = "Běžný příkaz";
+
+"Local command" = "Místní příkaz";
+
+"Tab / Shift-Tab: complete    Esc: shell" = "Tab / Shift-Tab: doplnit    Esc: shell";

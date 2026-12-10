@@ -1,0 +1,43 @@
+import AppKit
+
+func checkCompletion(in directory: URL, check: (Bool, String) -> Void) {
+    check(TerminalCompletion.draft("me@host ~ % ssh h") == "ssh h", "Completion reads an echoed shell prompt")
+    check(TerminalCompletion.draft("Password: secret") == nil && TerminalCompletion.draft("me@host ~ %  private") == nil, "Completion rejects password input and private leading-space commands")
+    check(!CommandSuggestion.safe("ssh host\nrm file") && CommandSuggestion.safe("ssh user@host -p 2222"), "Completion never injects a newline or control character")
+    let terminal = TerminalSurface(frame: NSRect(x: 0, y: 0, width: 900, height: 400))
+    let window = NSWindow(contentRect: terminal.frame, styleMask: [.titled], backing: .buffered, defer: false)
+    window.isReleasedWhenClosed = false; window.contentView = terminal; window.makeKeyAndOrderFront(nil); window.makeFirstResponder(terminal)
+    defer { window.contentView = nil; window.close() }
+    let model = terminal.completion
+    model.enabled = { true }
+    var bytes: [UInt8] = []
+    terminal.inputSink = { bytes += $0 }
+    func key(_ code: UInt16, _ text: String, _ flags: NSEvent.ModifierFlags = []) -> NSEvent {
+        NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: flags, timestamp: 0, windowNumber: window.windowNumber, context: nil, characters: text, charactersIgnoringModifiers: text, isARepeat: false, keyCode: code)!
+    }
+    terminal.feed(text: "me@host ~ % s")
+    model.inputWillChange(key(1, "s"))
+    terminal.feed(text: "s")
+    model.rows = [.init(value: "ssh ", detail: "SSH"), .init(value: "sshd ", detail: "SSH daemon")]
+    check(model.handle(key(48, "\t")) && bytes == Array("h ".utf8), "Tab inserts only the suggested suffix without submitting the command")
+    terminal.feed(text: "h "); model.outputChanged(); bytes = []
+    check(model.handle(key(48, "\t")) && bytes == [127,127] + Array("hd ".utf8), "Repeated Tab cycles only its own inserted text")
+    terminal.feed(text: "\u{8} \u{8}\u{8} \u{8}hd "); model.outputChanged(); bytes = []
+    check(model.handle(key(53, "\u{1b}")) && !model.handle(key(48, "\t")), "Escape restores native shell Tab completion")
+    terminal.feed(text: "\u{1b}[?1049h")
+    model.rows = [.init(value: "ssh ", detail: "SSH")]
+    check(!model.handle(key(48, "\t")), "Full-screen terminal applications retain Tab")
+    terminal.feed(text: "\u{1b}[?1049l")
+    let suite = "TermichCompletion." + UUID().uuidString
+    let preferences = UserDefaults(suiteName: suite)!
+    defer { preferences.removePersistentDomain(forName: suite) }
+    let store = Store(historyLocation: directory.appendingPathComponent("completion.json"), startInitial: false, preferences: preferences)
+    check(store.completionMode == "shell", "Native shell completion remains the default")
+    store.completionMode = "termich"
+    check(preferences.string(forKey: "completionMode") == "termich", "Completion choice persists")
+    do {
+        let db = HistoryDatabase(url: directory.appendingPathComponent("completion.sqlite"), keyProvider: { Data(repeating: 1, count: 32) })
+        try db.open(); try db.record("ssh alpha", target: "ssh:one"); try db.record("ssh beta", target: "ssh:two")
+        check(try db.suggestions("ssh ", target: "ssh:one").map(\.command) == ["ssh alpha"], "Indexed completion history is scoped to the connection")
+    } catch { check(false, "Completion history: \(error)") }
+}
