@@ -7,4 +7,3 @@
 - Časové údaje jsou tlumené, ale čitelné i na tmavém pozadí. Vlastní barvy zůstávají dostupné.
 - V editoru profilu najdete vypínač rozpoznávání logů, vlastní barvy adres a agentů i živý náhled logu.
 
-Dostupné přes Homebrew. Novější ZIP aktualizace čekají na místní podpis.

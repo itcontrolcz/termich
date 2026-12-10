@@ -5,13 +5,13 @@ on:
       tag:
         description: Existing version tag
         required: true
-        default: v0.17.10
+        default: v0.17.13
   push:
     tags: ['v*']
 permissions:
   contents: read
 concurrency:
-  group: termich-release
+  group: termich-release-${{ inputs.tag || github.ref_name }}
   cancel-in-progress: false
 jobs:
   publish:
@@ -51,7 +51,19 @@ jobs:
           gh release upload "$RELEASE_TAG" --clobber \
             "release-assets/$RELEASE_TAG/Termich-$version-macOS-arm64.zip" \
             "release-assets/$RELEASE_TAG/SHA256SUMS.txt"
+      - name: Check whether this release may advance updates
+        id: update_channel
+        run: |
+          git fetch origin main
+          python3 - "$RELEASE_TAG" <<'PY' >> "$GITHUB_OUTPUT"
+          import re, subprocess, sys
+          requested = tuple(map(int, sys.argv[1].removeprefix('v').split('.')))
+          formula = subprocess.check_output(['git', 'show', 'origin/main:Formula/termich.rb'], text=True)
+          current = tuple(map(int, re.search(r'version "([0-9.]+)"', formula)[1].split('.')))
+          print('publish=' + str(requested >= current).lower())
+          PY
       - name: Publish update feed after assets are available
+        if: steps.update_channel.outputs.publish == 'true'
         run: |
           version="${RELEASE_TAG#v}"
           archive="$RUNNER_TEMP/Termich-$version-macOS-arm64.zip"
