@@ -91,7 +91,7 @@ struct ThemePreview: View {
             VStack(alignment: .leading, spacing: 7) {
                 HighlightPreview(theme: theme, compact: true).frame(height: 62)
                 HStack(spacing: 3) {
-                    ForEach(0..<16, id: \.self) { i in RoundedRectangle(cornerRadius: 2).fill(themeColor(theme.ansi[i])).frame(height: 13) }
+                    ForEach(0..<16, id: \.self) { i in RoundedRectangle(cornerRadius: 2).fill(themeColor(theme.ansi[i]).opacity(theme.resolvedTextBrightness)).frame(height: 13) }
                 }.padding(.top, 8)
                 Text("Náhled používá skutečné zvýrazňování terminálu. Skupiny, barvy a vlastní pravidla upravíte v editoru profilu.")
                     .font(.system(size: 11)).foregroundStyle(theme.foregroundColor.opacity(0.75)).fixedSize(horizontal: false, vertical: true)

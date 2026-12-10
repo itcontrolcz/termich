@@ -1,10 +1,7 @@
-# Termich 0.17.10
+# Termich 0.17.11
 
-- Automatic log highlighting recognizes common and virtual-host HTTP access logs, JSON and quoted key-value User-Agent fields, HTTP User-Agent headers and BSD syslog timestamps. Unknown records retain generic highlighting.
-- Adjacent IPv4 or IPv6 addresses alternate between independently configurable colors. Address position does not claim client/server/proxy identity.
-- Browser products stand out inside a subdued, readable agent. Declared bots and common automated clients have a separate configurable color. Product versions are no longer treated as IP addresses.
-- Soft-wrapped records retain their field context across terminal rows, with bounded analysis of up to 32 rows and 16 KiB per record. Original terminal colors, full-screen programs and copied text are preserved.
-- Timestamp colors stay readable against the profile background instead of using near-invisible dark gray. Custom colors remain available.
-- Profile editing includes an automatic log recognition switch, agent/bot/address color controls and a live log preview.
+- The font sample directly above the brightness slider now follows the draft profile brightness immediately, including Reset brightness. Previously only the native terminal previews lower in the editor reflected the setting.
+- ANSI color swatches in profile previews also reflect the selected brightness. Application controls and terminal backgrounds retain their appearance.
+- Verified live updates by rendering the same SwiftUI font preview at full, reduced and restored brightness.
 
 Available through the Homebrew source build. Downloadable ZIP updates newer than 0.17.4 await local signing.

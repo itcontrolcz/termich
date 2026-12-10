@@ -1,6 +1,42 @@
 import AppKit
+import SwiftUI
+
+private final class BrightnessPreviewFixture: ObservableObject {
+    @Published var theme = ThemeCatalog.find("homebrew")
+}
+private struct BrightnessPreviewFixtureView: View {
+    @ObservedObject var fixture: BrightnessPreviewFixture
+    var body: some View {
+        ProfileFontPreview(theme: fixture.theme, fallbackFontName: "", fallbackFontSize: 18)
+    }
+}
 
 func checkTextBrightness(in directory: URL, check: (Bool, String) -> Void) {
+    let fixture = BrightnessPreviewFixture()
+    let host = NSHostingView(rootView: BrightnessPreviewFixtureView(fixture: fixture))
+    let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 650, height: 75), styleMask: [.titled], backing: .buffered, defer: false)
+    window.isReleasedWhenClosed = false
+    window.contentView = host
+    window.orderFront(nil)
+    defer { window.close() }
+    func previewGreen(_ brightness: Double?) -> Int {
+        fixture.theme.textBrightness = brightness
+        RunLoop.current.run(until: Date().addingTimeInterval(0.15))
+        host.layoutSubtreeIfNeeded()
+        guard let bitmap = host.bitmapImageRepForCachingDisplay(in: host.bounds) else { return 0 }
+        host.cacheDisplay(in: host.bounds, to: bitmap)
+        var total = 0
+        for y in 0..<bitmap.pixelsHigh { for x in 0..<bitmap.pixelsWide {
+            guard let color = bitmap.colorAt(x: x, y: y)?.usingColorSpace(.deviceRGB) else { continue }
+            if color.greenComponent > color.redComponent * 1.3 && color.greenComponent > color.blueComponent * 1.3 {
+                total += Int(color.greenComponent * 255)
+            }
+        } }
+        return total
+    }
+    let fullPreview = previewGreen(nil), dimPreview = previewGreen(0.5), resetPreview = previewGreen(nil)
+    check(fullPreview > 1000 && dimPreview > fullPreview / 3 && dimPreview < fullPreview * 3 / 4 && abs(resetPreview - fullPreview) < fullPreview / 20,
+          "The visible font preview reacts immediately to brightness changes and reset in the same hosting view")
     let view = TerminalSurface(frame: NSRect(x: 0, y: 0, width: 400, height: 100))
     view.nativeBackgroundColor = .black; view.nativeForegroundColor = .green
     view.font = .monospacedSystemFont(ofSize: 22, weight: .regular)

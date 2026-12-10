@@ -9,6 +9,21 @@ struct TerminalFonts {
     }
 }
 
+struct ProfileFontPreview: View {
+    let theme: TerminalTheme
+    let fallbackFontName: String
+    let fallbackFontSize: Double
+    var body: some View {
+        ScrollView(.horizontal) {
+            Text("AaBb 0123456789 · Příliš žluťoučký kůň\nme@mac ~ ❯ ls -la")
+                .font(.custom(TerminalFonts.resolve(theme.fontName ?? fallbackFontName, theme.fontSize ?? fallbackFontSize).fontName, size: theme.fontSize ?? fallbackFontSize))
+                .foregroundStyle(themeColor(theme.foreground).opacity(theme.resolvedTextBrightness))
+                .padding(12)
+        }.frame(height: max(75, (theme.fontSize ?? fallbackFontSize) * 2.8))
+            .background(themeColor(theme.background)).cornerRadius(8)
+    }
+}
+
 extension Store {
     func applyFonts() {
         sessions.forEach { $0.terminal.font = TerminalFonts.resolve(theme.fontName ?? fontName, theme.fontSize ?? fontSize) }
@@ -73,12 +88,7 @@ struct ProfileEditor: View {
                         ForEach(TerminalFonts.available, id: \.self) { Text($0).tag($0) }
                     }.help("Vybrat monospace písmo uložené v tomto profilu.")
                     Stepper(String(format: tr("Velikost: %d bodů"), Int(draft.fontSize ?? store.fontSize)), value: Binding(get: { draft.fontSize ?? store.fontSize }, set: { draft.fontSize = $0 }), in: 8...40, step: 1).help("Změnit velikost písma tohoto profilu (8–40 bodů).")
-                    ScrollView(.horizontal) {
-                        Text("AaBb 0123456789 · Příliš žluťoučký kůň\nme@mac ~ ❯ ls -la")
-                            .font(.custom(TerminalFonts.resolve(draft.fontName ?? store.fontName, draft.fontSize ?? store.fontSize).fontName, size: draft.fontSize ?? store.fontSize))
-                            .padding(12)
-                    }.frame(height: max(75, (draft.fontSize ?? store.fontSize) * 2.8))
-                        .foregroundStyle(themeColor(draft.foreground)).background(themeColor(draft.background)).cornerRadius(8)
+                    ProfileFontPreview(theme: draft, fallbackFontName: store.fontName, fallbackFontSize: store.fontSize)
                     VStack(alignment: .leading, spacing: 6) {
                         HStack {
                             Text("Terminal text brightness").font(.headline)
