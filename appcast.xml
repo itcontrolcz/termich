@@ -6,6 +6,21 @@
     <description>Termich for macOS</description>
     <language>en</language>
     <item>
+      <title>Termich 0.17.2</title>
+      <pubDate>Thu, 10 Dec 2026 08:49:43 +0000</pubDate>
+      <sparkle:version>47</sparkle:version>
+      <sparkle:shortVersionString>0.17.2</sparkle:shortVersionString>
+      <sparkle:minimumSystemVersion>13.0.0</sparkle:minimumSystemVersion>
+      <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
+      <description sparkle:format="markdown"># Termich 0.17.2
+
+- Command suggestions now follow the cursor row instead of staying at the bottom of the terminal.
+- The list opens below the command when space permits, or above it near the bottom edge. It shrinks in small panes and hides when there is no safe space, leaving the full input row visible.
+- Includes keyboard selection with Up/Down, Tab to insert the selection, and Escape to return control to the shell.
+</description>
+      <enclosure url="https://github.com/itcontrolcz/termich/releases/download/v0.17.2/Termich-0.17.2-macOS-arm64.zip" sparkle:edSignature="7EeLT+7oQ5pqp4MDL7bmm2wXyyq0kCeEsqI31UL/3OKXm5UZUdIulUmbYf0sLt1314GeV80vAqhWdkejLhdoDQ==" sparkle:os="macos" length="4742080" type="application/octet-stream" />
+    </item>
+    <item>
       <title>Termich 0.17.1</title>
       <pubDate>Thu, 10 Dec 2026 08:46:09 +0000</pubDate>
       <sparkle:version>46</sparkle:version>
