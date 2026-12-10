@@ -140,3 +140,7 @@ Choose Termich suggestions in Settings > Keyboard. Typing shows possible complet
 ### Domains and HTTP status colors
 
 Domains and subdomains in plain output are colored using the Domains and subdomains category in the profile editor. HTTP response/access-log/status fields use the existing success (2xx), information (1xx/3xx), warning (4xx) and error (5xx) profile colors. Existing program colors take priority. HTTP matching does not color unrelated bare numbers. The offline domain matcher validates known TLDs and skips ambiguous common file extensions when used as simple file names.
+
+### Update notification sources
+
+Homebrew installations compare the running build with the Homebrew formula on GitHub and Info.plist at that formula's pinned source revision. A source build can be announced before a downloadable ZIP exists. Release notes are read from the same revision. A newer Homebrew app already installed locally is also announced to an older running instance. Automatic checks run every five minutes, and the menu offers a manual check. ZIP installations use the signed Sparkle appcast as before.

@@ -1,6 +1,5 @@
-# Termich 0.17.7
+# Termich 0.17.8
 
-- Šipka dolů aktivuje našeptávač. Šipky vybírají návrh, Enter ho vloží bez spuštění. Kliknutí myší návrh vybere a rovnou vloží. Tab zůstává shellu.
-- Barevné rozlišení domén a subdomén bez protokolu, s vlastní barvou v profilu.
-- HTTP kódy v odpovědích a logách: 2xx zeleně, 3xx jako informace, 4xx jako varování a 5xx jako chyby.
-- Rozpoznávání domén používá místní seznam koncovek; neprovádí síťové dotazy ani změny na serveru.
+- Upozornění na aktualizace Homebrew sleduje skutečnou verzi formule a jejího zdrojového kódu na GitHubu, nezávisle na ZIP vydáních.
+- Rozpozná i novější aplikaci už nainstalovanou na disku, pokud ještě běží starší instance.
+- Novinky se načítají ze stejné zdrojové revize. Interval zůstává 5 minut. Kontroly na pozadí nespouštějí git ani brew.

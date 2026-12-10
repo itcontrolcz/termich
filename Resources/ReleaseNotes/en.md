@@ -1,8 +1,8 @@
-# Termich 0.17.7
+# Termich 0.17.8
 
-- Command suggestions now activate with Down. Up/Down navigate the list; Enter inserts the selected suggestion without executing it. Clicking a row selects and inserts it in one action. Tab remains native shell completion.
-- Bare domains and subdomains are highlighted, including hosts in access logs. The new Domains and subdomains profile category controls their color and visibility.
-- HTTP status codes are colored in response lines, common access logs and status fields: 2xx success, 3xx information/redirects, 4xx warnings and 5xx errors. Unrelated numbers remain unchanged.
-- Domain matching uses an offline IANA TLD snapshot. No DNS lookups, network requests or server changes are needed for highlighting.
+- Homebrew update notifications now follow the Homebrew formula on GitHub and the application version in its pinned source revision. They no longer depend on downloadable ZIP releases.
+- Detects a newer Homebrew application already installed on disk while an older instance is still running.
+- Loads release notes from the same source revision. Checks remain silent, run every five minutes and do not execute git or brew in the background.
+- ZIP installations continue to use their existing Sparkle feed and archive signature checks.
 
-Available through the Homebrew source build. Downloadable ZIP updates newer than 0.17.4 still await local signing.
+Available through the Homebrew source build. Downloadable ZIP updates newer than 0.17.4 await local signing.

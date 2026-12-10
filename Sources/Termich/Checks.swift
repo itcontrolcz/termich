@@ -25,6 +25,7 @@ func runChecks() -> Never {
         checkHomebrewUpdates(in: dir, check: check)
         checkUpdateLog(check: check)
         checkUpdateConfiguration(check: check)
+        checkHomebrewNotice(check: check)
         checkUpdateWorkspace(in: dir, check: check)
         checkApplicationColors(in: dir, check: check)
         checkOutputHighlighting(in: dir, check: check)

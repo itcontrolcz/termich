@@ -27,6 +27,7 @@ final class AppUpdates: NSObject, ObservableObject, SPUUpdaterDelegate, SPUStand
     private var noticeTimer: Timer?
     private var activationObserver: AnyCancellable?
     private var metadataTask: URLSessionDataTask?
+    private var metadataGeneration = UUID()
     private var lastMetadataCheck = Date.distantPast
     init(preferences: UserDefaults = .standard, installedBuild: String = AppUpdates.currentBuild) {
         self.preferences = preferences; self.installedBuild = installedBuild
@@ -54,41 +55,83 @@ final class AppUpdates: NSObject, ObservableObject, SPUUpdaterDelegate, SPUStand
     }
     private func refreshNotice(force: Bool = false, manual: Bool = false) {
         guard automaticChecks || manual, metadataTask == nil,
-              force || Date().timeIntervalSince(lastMetadataCheck) >= Self.noticeInterval,
-              let raw = Bundle.main.object(forInfoDictionaryKey: "SUFeedURL") as? String,
-              let url = URL(string: raw), url.scheme == "https" else { return }
+              force || Date().timeIntervalSince(lastMetadataCheck) >= Self.noticeInterval else { return }
         lastMetadataCheck = Date()
-        let request = Self.noticeRequest(url: url)
-        metadataTask = URLSession.shared.dataTask(with: request) { [weak self] data, response, error in
+        let token = UUID(); metadataGeneration = token
+        if let homebrew {
+            // A Homebrew upgrade can be installed on disk while this process is older.
+            if let data = try? Data(contentsOf: homebrew.application.appendingPathComponent("Contents/Info.plist")),
+               let info = try? PropertyListSerialization.propertyList(from: data, format: nil) as? [String: Any],
+               let version = info["CFBundleShortVersionString"] as? String {
+                let local = HomebrewUpdateSource(version: version, reference: String(repeating: "0", count: 40))
+                if let ready = local.notice(from: data, systemVersion: systemVersion), ready.isNewer(than: installedBuild) { remember(ready) }
+            }
+            refreshHomebrewNotice(token: token, manual: manual)
+            return
+        }
+        guard let raw = Bundle.main.object(forInfoDictionaryKey: "SUFeedURL") as? String, let url = URL(string: raw), url.scheme == "https" else { return }
+        fetchMetadata(url, token: token) { [weak self] data in
+            guard let self else { return }
+            #if arch(arm64)
+            let arm64 = true
+            #else
+            let arm64 = false
+            #endif
+            guard let data, let latest = UpdateNoticeParser.latest(in: data, systemVersion: self.systemVersion, arm64: arm64) else {
+                self.metadataFailure(manual: manual); return
+            }
+            self.finishMetadata(latest, manual: manual)
+        }
+    }
+    private var systemVersion: String {
+        let os = ProcessInfo.processInfo.operatingSystemVersion
+        return "\(os.majorVersion).\(os.minorVersion).\(os.patchVersion)"
+    }
+    private func fetchMetadata(_ url: URL, token: UUID, completion: @escaping (Data?) -> Void) {
+        metadataTask = URLSession.shared.dataTask(with: Self.noticeRequest(url: url)) { [weak self] data, response, error in
             DispatchQueue.main.async {
-                guard let self else { return }
+                guard let self, self.metadataGeneration == token else { return }
                 self.metadataTask = nil
-                guard error == nil, (response as? HTTPURLResponse)?.statusCode == 200, let data else {
-                    if manual { let alert = NSAlert(); alert.messageText = tr("Kontrola aktualizace selhala."); alert.runModal() }
-                    return
-                }
-                let os = ProcessInfo.processInfo.operatingSystemVersion
-                #if arch(arm64)
-                let arm64 = true
-                #else
-                let arm64 = false
-                #endif
-                guard let latest = UpdateNoticeParser.latest(in: data, systemVersion: "\(os.majorVersion).\(os.minorVersion).\(os.patchVersion)", arm64: arm64) else {
-                    if manual { let alert = NSAlert(); alert.messageText = tr("Kontrola aktualizace selhala."); alert.runModal() }
-                    return
-                }
-                if latest.isNewer(than: self.installedBuild) { self.remember(latest) }
-                else {
-                    self.notice = nil; self.newVersion = nil; self.availableNotes = nil
-                    self.preferences.removeObject(forKey: "availableUpdateNotice")
-                }
-                if manual {
-                    if self.newVersion != nil { self.showAvailableNotes() }
-                    else { let alert = NSAlert(); alert.messageText = tr("Máte aktuální verzi Termichu."); alert.runModal() }
-                }
+                guard error == nil, (response as? HTTPURLResponse)?.statusCode == 200,
+                      let data, data.count <= 1_000_000 else { completion(nil); return }
+                completion(data)
             }
         }
         metadataTask?.resume()
+    }
+    private func refreshHomebrewNotice(token: UUID, manual: Bool) {
+        fetchMetadata(HomebrewUpdateSource.formulaURL, token: token) { [weak self] data in
+            guard let self else { return }
+            guard let data, let source = HomebrewUpdateSource.parse(data) else { self.metadataFailure(manual: manual); return }
+            self.fetchMetadata(source.infoURL, token: token) { [weak self] data in
+                guard let self else { return }
+                guard let data, let candidate = source.notice(from: data, systemVersion: self.systemVersion) else { self.metadataFailure(manual: manual); return }
+                guard candidate.isNewer(than: self.installedBuild) else { self.finishMetadata(candidate, manual: manual); return }
+                let language = Bundle.main.preferredLocalizations.first ?? "en"
+                self.fetchMetadata(source.notesURL(language: language), token: token) { [weak self] notes in
+                    guard let self else { return }
+                    let text = notes.flatMap { $0.count <= 100_000 ? String(data: $0, encoding: .utf8) : nil }
+                    self.finishMetadata(UpdateNotice(build: candidate.build, version: candidate.version, notes: text), manual: manual)
+                }
+            }
+        }
+    }
+    private func finishMetadata(_ latest: UpdateNotice, manual: Bool) {
+        if latest.isNewer(than: installedBuild) { remember(latest) }
+        else if notice?.isNewer(than: installedBuild) != true {
+            notice = nil; newVersion = nil; availableNotes = nil
+            preferences.removeObject(forKey: "availableUpdateNotice")
+        }
+        if manual {
+            if newVersion != nil { showAvailableNotes() }
+            else { let alert = NSAlert(); alert.messageText = tr("Máte aktuální verzi Termichu."); alert.runModal() }
+        }
+    }
+    private func metadataFailure(manual: Bool) {
+        if manual {
+            if newVersion != nil { showAvailableNotes() }
+            else { let alert = NSAlert(); alert.messageText = tr("Kontrola aktualizace selhala."); alert.runModal() }
+        }
     }
 
 
@@ -120,10 +163,10 @@ final class AppUpdates: NSObject, ObservableObject, SPUUpdaterDelegate, SPUStand
         if previous != Self.currentBuild {
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) { self.showCurrentNotes() }
         }
+        refreshNotice(force: true)
         noticeTimer = Timer(timeInterval: Self.noticeInterval, repeats: true) { [weak self] _ in self?.refreshNotice() }
         if let noticeTimer { RunLoop.main.add(noticeTimer, forMode: .common) }
         activationObserver = NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification).sink { [weak self] _ in self?.refreshNotice() }
-        refreshNotice(force: true)
         // Scheduled checks never steal terminal focus; their result appears in the toolbar.
         if let controller, controller.updater.automaticallyChecksForUpdates {
             DispatchQueue.main.asyncAfter(deadline: .now() + 5) { controller.updater.checkForUpdatesInBackground() }
@@ -153,7 +196,7 @@ final class AppUpdates: NSObject, ObservableObject, SPUUpdaterDelegate, SPUStand
         controller?.updater.automaticallyChecksForUpdates = enabled
         if homebrew != nil { automaticChecks = enabled; preferences.set(enabled, forKey: "homebrewAutomaticChecks") }
         if enabled { refreshNotice(force: true) }
-        else { metadataTask?.cancel(); metadataTask = nil }
+        else { metadataGeneration = UUID(); metadataTask?.cancel(); metadataTask = nil }
     }
     var supportsGentleScheduledUpdateReminders: Bool { true }
     func standardUserDriverShouldHandleShowingScheduledUpdate(_ update: SUAppcastItem, andInImmediateFocus immediateFocus: Bool) -> Bool { false }
