@@ -375,3 +375,7 @@
 "Local command" = "Local command";
 
 "Tab / Shift-Tab: complete    Esc: shell" = "Tab / Shift-Tab: complete    Esc: shell";
+
+"Up/Down: select    Tab: complete    Esc: shell" = "Up/Down: select    Tab: complete    Esc: shell";
+
+"Up and Down select a suggestion. Tab fills it; Tab and Shift-Tab cycle. Escape closes suggestions and restores shell history arrows. Enter runs only the text already inserted." = "Up and Down select a suggestion. Tab fills it; Tab and Shift-Tab cycle. Escape closes suggestions and restores shell history arrows. Enter runs only the text already inserted.";

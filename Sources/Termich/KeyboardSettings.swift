@@ -40,7 +40,7 @@ struct KeyboardSettings: View {
                 Text("Native shell").tag("shell")
                 Text("Termich suggestions").tag("termich")
             }
-            Text("Tab fills a suggestion; Tab and Shift-Tab cycle. Escape returns Tab to the shell. Enter runs only the text already inserted.")
+            Text("Up and Down select a suggestion. Tab fills it; Tab and Shift-Tab cycle. Escape closes suggestions and restores shell history arrows. Enter runs only the text already inserted.")
                 .font(.caption).foregroundStyle(.secondary)
             Text("SSH sessions use this connection's command history and common command names. Remote files and installed programs are completed by the native shell.")
                 .font(.caption).foregroundStyle(.secondary)

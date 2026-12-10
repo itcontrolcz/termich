@@ -1,7 +1,5 @@
-# Termich 0.17.0
+# Termich 0.17.1
 
-- Volba mezi doplňováním shellu a našeptáváním Termichu v nastavení klávesnice.
-- Návrhy místních příkazů a SSH cílů; na serveru běžné příkazy a historie spojení. Tab doplní, další Tab nebo Shift-Tab přepne návrh, Escape vrátí ovládání shellu.
-- Homebrew automaticky přidá ikonu do uživatelské složky Aplikace. Opakované spuštění aktivuje stávající instanci.
-
-Našeptávání vyžaduje rozpoznaný jednořádkový prompt a kurzor na konci vstupu. Soubory a skutečný seznam programů vzdáleného serveru doplňuje shell.
+- Šipky nahoru a dolů vybírají návrhy příkazů. Seznam se posouvá za výběrem.
+- Tab doplní vybraný návrh bez spuštění. Šipkami lze vybrat jiný návrh a Tab nahradí předchozí doplnění.
+- Escape zavře našeptávač a vrátí šipky historii shellu. Celoobrazovkové aplikace si ponechají své klávesy.

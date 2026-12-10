@@ -63,6 +63,7 @@ final class TerminalCompletion: ObservableObject {
     private var previousDraft: String?
     private var cycleBase: String?
     private var inserted = ""
+    private var navigated = false
     private var waitingFor: String?
     init(terminal: TerminalSurface) { self.terminal = terminal }
     static func draft(_ line: String) -> String? {
@@ -83,7 +84,7 @@ final class TerminalCompletion: ObservableObject {
     func dismiss() {
         guard armed || !rows.isEmpty || cycleBase != nil else { return }
         armed = false; generation = UUID(); rows = []; selected = 0
-        cycleBase = nil; inserted = ""; waitingFor = nil
+        cycleBase = nil; inserted = ""; waitingFor = nil; navigated = false
     }
     func inputWillChange(_ event: NSEvent) {
         let normal = event.modifierFlags.intersection([.command, .control, .option]).isEmpty
@@ -134,18 +135,27 @@ final class TerminalCompletion: ObservableObject {
     func handle(_ event: NSEvent) -> Bool {
         guard enabled(), let terminal else { dismiss(); return false }
         if event.keyCode == 53, !rows.isEmpty { dismiss(); return true }
+        if [UInt16(125), 126].contains(event.keyCode),
+           event.modifierFlags.intersection([.command, .control, .option, .shift]).isEmpty,
+           !rows.isEmpty, draft() != nil {
+            selected = (selected + (event.keyCode == 125 ? 1 : rows.count - 1)) % rows.count
+            navigated = true
+            return true
+        }
         guard event.keyCode == 48, event.modifierFlags.intersection([.command, .control, .option]).isEmpty,
               !rows.isEmpty, let current = draft() else { return false }
         guard waitingFor == nil else { return true }
         if let base = cycleBase {
             guard current == base + inserted, inserted.utf8.allSatisfy({ $0 < 128 }) else { dismiss(); return false }
-            selected = (selected + (event.modifierFlags.contains(.shift) ? rows.count - 1 : 1)) % rows.count
+            if !navigated { selected = (selected + (event.modifierFlags.contains(.shift) ? rows.count - 1 : 1)) % rows.count }
+            navigated = false
             let next = String(rows[selected].value.dropFirst(base.count))
             waitingFor = base + next
             terminal.send(source: terminal, data: (Array(repeating: UInt8(127), count: inserted.utf8.count) + Array(next.utf8))[...])
             inserted = next
         } else {
             guard rows[selected].value.hasPrefix(current) else { dismiss(); return false }
+            navigated = false
             cycleBase = current
             inserted = String(rows[selected].value.dropFirst(current.count))
             waitingFor = current + inserted
@@ -174,7 +184,7 @@ struct CompletionPopup: View {
                     }.frame(height: CGFloat(min(model.rows.count, 6)) * 30)
                     .onChange(of: model.selected) { value in proxy.scrollTo(value) }
                 }
-                Text("Tab / Shift-Tab: complete    Esc: shell").font(.caption).foregroundStyle(.secondary)
+                Text("Up/Down: select    Tab: complete    Esc: shell").font(.caption).foregroundStyle(.secondary)
             }.padding(10).frame(maxWidth: 620).background(.regularMaterial).cornerRadius(8).padding(10)
                 .allowsHitTesting(false)
         }

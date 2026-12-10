@@ -19,14 +19,20 @@ func checkCompletion(in directory: URL, check: (Bool, String) -> Void) {
     model.inputWillChange(key(1, "s"))
     terminal.feed(text: "s")
     model.rows = [.init(value: "ssh ", detail: "SSH"), .init(value: "sshd ", detail: "SSH daemon")]
+    check(model.handle(key(125, "\u{f701}")) && model.selected == 1 && bytes.isEmpty, "Down selects a suggestion without changing shell input")
+    check(model.handle(key(126, "\u{f700}")) && model.selected == 0 && bytes.isEmpty, "Up selects the previous suggestion without terminal input")
     check(model.handle(key(48, "\t")) && bytes == Array("h ".utf8), "Tab inserts only the suggested suffix without submitting the command")
     terminal.feed(text: "h "); model.outputChanged(); bytes = []
     check(model.handle(key(48, "\t")) && bytes == [127,127] + Array("hd ".utf8), "Repeated Tab cycles only its own inserted text")
     terminal.feed(text: "\u{8} \u{8}\u{8} \u{8}hd "); model.outputChanged(); bytes = []
+    check(model.handle(key(126, "\u{f700}")) && model.selected == 0 && bytes.isEmpty, "Arrow navigation remains available after Tab completion")
+    check(model.handle(key(48, "\t")) && bytes == [127,127,127] + Array("h ".utf8), "Tab accepts the arrow-selected suggestion after a previous completion")
+    terminal.feed(text: "\u{8} \u{8}\u{8} \u{8}\u{8} \u{8}h "); model.outputChanged(); bytes = []
     check(model.handle(key(53, "\u{1b}")) && !model.handle(key(48, "\t")), "Escape restores native shell Tab completion")
+    check(!model.handle(key(125, "\u{f701}")), "Closed suggestions leave arrows to shell history")
     terminal.feed(text: "\u{1b}[?1049h")
     model.rows = [.init(value: "ssh ", detail: "SSH")]
-    check(!model.handle(key(48, "\t")), "Full-screen terminal applications retain Tab")
+    check(!model.handle(key(48, "\t")) && !model.handle(key(125, "\u{f701}")), "Full-screen terminal applications retain Tab and arrows")
     terminal.feed(text: "\u{1b}[?1049l")
     let suite = "TermichCompletion." + UUID().uuidString
     let preferences = UserDefaults(suiteName: suite)!
