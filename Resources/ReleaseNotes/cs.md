@@ -4,4 +4,3 @@
 - Editor profilu obsahuje posuvník jasu textu a barev terminálu od 40 do 100 % s okamžitým náhledem. Nemění pozadí, kopírovaný text ani vzhled aplikace.
 - Ručně spuštěné SSH uvnitř místního shellu rozpozná server podle úplného promptu user@host. Po návratu na místní počítač se popisek opět změní. Uložený příkaz spojení zůstává stejný.
 
-Dostupné přes Homebrew. Novější ZIP aktualizace čekají na místní podpis.
