@@ -1,5 +1,11 @@
 name: Publish signed preview
 on:
+  workflow_call:
+    inputs:
+      tag:
+        description: Existing version tag
+        required: true
+        type: string
   workflow_dispatch:
     inputs:
       tag:

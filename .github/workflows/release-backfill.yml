@@ -1,0 +1,17 @@
+name: Publish existing signed versions
+on:
+  workflow_dispatch:
+  push:
+    branches: ['release-backfill-0.17']
+permissions:
+  contents: write
+jobs:
+  publish:
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        tag: [v0.17.5, v0.17.6, v0.17.7, v0.17.8, v0.17.9, v0.17.10, v0.17.11, v0.17.12, v0.17.13]
+    uses: ./.github/workflows/release.yml
+    with:
+      tag: ${{ matrix.tag }}
