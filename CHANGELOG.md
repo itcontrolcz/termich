@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.17.13 — 2026-12-10
+
+- Extend Fn-drag selections beyond the visible area in the MC editor and viewer. The content scrolls at the top or bottom edge, and copying includes text selected across multiple screens.
+- Preserve selected text while MC redraws, including blank lines and Unicode text. Stop selection scrolling when the mouse is released, including releases outside the window.
+- Show identical commands only once in suggestions, including commands supplied by both SSH configuration and command history. Commands with different arguments remain separate.
+- Show the latest occurrence of each command per connection in history, search results and filtered TXT exports.
+
+
 ## 0.17.12 — 2026-12-10
 
 - Failed connections remain open with their terminal output, a decoded exit status and a Reconnect button instead of flashing closed. Successful exits keep the existing automatic close behavior.

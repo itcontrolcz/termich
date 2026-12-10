@@ -9,6 +9,31 @@ struct CommandSuggestion: Identifiable, Equatable {
     static func safe(_ value: String) -> Bool {
         !value.isEmpty && value.utf8.count <= 2048 && !value.unicodeScalars.contains { $0.value < 32 || $0.value == 127 }
     }
+    static func identity(_ value: String) -> String {
+        var end = value.endIndex
+        while end > value.startIndex {
+            let last = value.index(before: end)
+            guard value[last].isWhitespace else { break }
+            var slash = last, count = 0
+            while slash > value.startIndex {
+                let previous = value.index(before: slash)
+                guard value[previous] == "\\" else { break }
+                count += 1; slash = previous
+            }
+            if count % 2 == 1 { break }
+            end = last
+        }
+        return String(value[..<end])
+    }
+    static func unique(_ rows: [CommandSuggestion], matching prefix: String) -> [CommandSuggestion] {
+        var seen = Set<String>()
+        return Array(rows.filter { row in
+            let lower = row.value.lowercased()
+            return row.value.hasPrefix(prefix) && row.value != prefix && safe(row.value)
+                && !["password", "passwd", "token=", "secret=", "sshpass"].contains(where: lower.contains)
+                && seen.insert(identity(row.value)).inserted
+        }.prefix(40))
+    }
 }
 
 final class CompletionCatalog {
@@ -117,11 +142,7 @@ final class TerminalCompletion: ObservableObject {
                         }
                     }
                     found += entries.map { CommandSuggestion(value: $0.command, detail: "Command history") }
-                    var seen = Set<String>()
-                    let suggestions = Array(found.filter { row in
-                        let lower = row.value.lowercased()
-                        return row.value.hasPrefix(current) && row.value != current && CommandSuggestion.safe(row.value) && !["password", "passwd", "token=", "secret=", "sshpass"].contains(where: lower.contains) && seen.insert(row.value).inserted
-                    }.prefix(40))
+                    let suggestions = CommandSuggestion.unique(found, matching: current)
                     self.present(suggestions, for: current)
                 }
                 if let history = self.history { history.suggestions(current, target: self.target, completion: publish) } else { publish([]) }

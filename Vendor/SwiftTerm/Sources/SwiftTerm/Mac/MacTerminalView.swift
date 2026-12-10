@@ -379,7 +379,7 @@ open class TerminalView: NSView, NSTextInputClient, NSUserInterfaceValidations, 
     }
     
     open func linefeed(source: Terminal) {
-        selection.selectNone()
+        if alternateSelectionCapture == nil { selection.selectNone() }
     }
     
     /// This vaiable controls whether mouse events are sent to the application running under the
@@ -613,6 +613,7 @@ open class TerminalView: NSView, NSTextInputClient, NSUserInterfaceValidations, 
     //
     open override func keyDown(with event: NSEvent) {
         selection.active = false
+        alternateSelectionCapture = nil
         let eventFlags = event.modifierFlags
         
         // Handle Option-letter to send the ESC sequence plus the letter as expected by terminals
@@ -904,6 +905,7 @@ open class TerminalView: NSView, NSTextInputClient, NSUserInterfaceValidations, 
     
     public override func selectAll(_ sender: Any?)
     {
+        alternateSelectionCapture = nil
         selectAll ()
     }
     
@@ -954,6 +956,35 @@ open class TerminalView: NSView, NSTextInputClient, NSUserInterfaceValidations, 
     private var autoScrollDelta = 0
     private var selectionScrollTimer: Timer?
     private var selectionDragPoint: NSPoint?
+    var alternateSelectionCapture: AlternateSelectionCapture?
+    open func alternateSelectionNavigation() -> AlternateSelectionNavigation? { nil }
+    public func selectionOutputReceived() {
+        if !terminal.isCurrentBufferAlternate, alternateSelectionCapture != nil {
+            alternateSelectionCapture = nil
+            selection.active = false
+        } else { alternateSelectionCapture?.receivedOutput() }
+    }
+    private func selectionScreen(_ rows: Range<Int>) -> [AlternateSelectionCapture.Row] {
+        rows.map { AlternateSelectionCapture.Row(terminal.buffer.lines[$0], columns: terminal.cols) }
+    }
+    private func projectAlternateSelection(at point: NSPoint) {
+        guard let capture = alternateSelectionCapture else { return }
+        if capture.pendingDirection != 0 { _ = capture.update(screen: selectionScreen(capture.rows)) }
+        capture.extend(to: selectionEndpoint(at: point))
+        if capture.hasScrolled {
+            let (start, end) = capture.visibleSelection(columns: terminal.cols)
+            selection.setSelection(start: start, end: end)
+        }
+    }
+    private func finishAlternateSelection(at point: NSPoint) {
+        guard let capture = alternateSelectionCapture else { return }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.06) { [weak self, weak capture] in
+            guard let self, let capture, self.alternateSelectionCapture === capture, self.selection.active else { return }
+            _ = capture.update(screen: self.selectionScreen(capture.rows))
+            self.projectAlternateSelection(at: point)
+            self.setNeedsDisplay(self.bounds)
+        }
+    }
 
     private func stopSelectionAutoScroll() {
         selectionScrollTimer?.invalidate()
@@ -994,7 +1025,23 @@ open class TerminalView: NSView, NSTextInputClient, NSUserInterfaceValidations, 
         guard localSelectionGesture, didSelectionDrag, selection.active,
               selectionMouseButtons() & 1 != 0,
               window != nil, let point = selectionDragPoint else {
+            if let point = selectionDragPoint { finishAlternateSelection(at: point) }
             stopSelectionAutoScroll()
+            return
+        }
+        if let capture = alternateSelectionCapture, terminal.isCurrentBufferAlternate,
+           let navigation = alternateSelectionNavigation() {
+            switch capture.update(screen: selectionScreen(capture.rows)) {
+            case .waiting: return
+            case .stopped: stopSelectionAutoScroll(); return
+            case .moved: projectAlternateSelection(at: point)
+            }
+            let direction = autoScrollDelta < 0 ? -1 : 1
+            capture.request(direction)
+            // These MC commands scroll without editing or invoking shell input.
+            let suffix = direction < 0 ? "A" : "B"
+            send(txt: navigation == .mcEditor ? "\u{1b}[1;5" + suffix : (terminal.applicationCursor ? "\u{1b}O" : "\u{1b}[") + suffix)
+            setNeedsDisplay(bounds)
             return
         }
         let oldPosition = terminal.buffer.yDisp
@@ -1017,6 +1064,7 @@ open class TerminalView: NSView, NSTextInputClient, NSUserInterfaceValidations, 
     private var localSelectionGesture = false
     open override func mouseDown(with event: NSEvent) {
         stopSelectionAutoScroll()
+        alternateSelectionCapture = nil
         didSelectionDrag = false
         // Fn selects terminal text on macOS, including inside mouse-aware applications.
         localSelectionGesture = event.modifierFlags.contains(.function) || mouseModifierFlags().contains(.function) || functionKeyHeld || !allowMouseReporting || !terminal.mouseMode.sendButtonPress()
@@ -1043,6 +1091,11 @@ open class TerminalView: NSView, NSTextInputClient, NSUserInterfaceValidations, 
             
             selection.select(row: hit.row + terminal.buffer.yDisp)
         }
+        if terminal.isCurrentBufferAlternate, alternateSelectionNavigation() != nil,
+           hit.row > 0, hit.row < terminal.rows - 1 {
+            let rows = 1..<(terminal.rows - 1)
+            alternateSelectionCapture = AlternateSelectionCapture(rows: rows, screen: selectionScreen(rows), anchor: selection.start)
+        }
         setNeedsDisplay(bounds)
     }
     
@@ -1057,6 +1110,7 @@ open class TerminalView: NSView, NSTextInputClient, NSUserInterfaceValidations, 
     
     public override func mouseUp(with event: NSEvent) {
         stopSelectionAutoScroll()
+        finishAlternateSelection(at: convert(event.locationInWindow, from: nil))
         if event.modifierFlags.contains(.command){
             if let payload = getPayload(for: event) as? String {
                 if let (url, params) = urlAndParamsFrom(payload: payload) {
@@ -1102,6 +1156,7 @@ open class TerminalView: NSView, NSTextInputClient, NSUserInterfaceValidations, 
             selection.startSelection(row: endpoint.row, col: endpoint.col)
         }
         didSelectionDrag = true
+        projectAlternateSelection(at: point)
         updateSelectionAutoScroll(at: point)
         setNeedsDisplay(bounds)
     }

@@ -57,8 +57,14 @@ func checkSessionPresentation(in directory: URL, check: (Bool, String) -> Void) 
     check(promptContext.identity == "root@other.example.test" && promptContext.directory == "/etc", "Bracketed prompts identify nested connections")
     let manual = Session(Connection(kind: "shell", target: "/bin/zsh"))
     manual.terminal.dataReceived(slice: Array("root@hyperion:~ # ".utf8)[...])
-    RunLoop.current.run(until: Date().addingTimeInterval(0.2))
+    let promptDeadline = Date().addingTimeInterval(1.2)
+    while manual.displayName != "root@hyperion" && Date() < promptDeadline {
+        RunLoop.current.run(until: Date().addingTimeInterval(0.01))
+    }
     check(manual.displayName == "root@hyperion" && manual.displayDetail == "~" && manual.connection.kind == "shell", "Native PTY output updates the visible host without changing the saved local connection")
+    if manual.displayName != "root@hyperion" {
+        print("PROMPT DIAGNOSTIC name=\(manual.displayName) detail=\(manual.displayDetail) cursor=\(manual.terminal.getTerminal().getCursorLocation()) text=\(manual.text)")
+    }
     let suite = "TermichSessionLabels." + UUID().uuidString
     let preferences = UserDefaults(suiteName: suite)!
     defer { preferences.removePersistentDomain(forName: suite) }

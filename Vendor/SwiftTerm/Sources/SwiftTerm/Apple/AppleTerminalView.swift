@@ -1177,7 +1177,11 @@ extension TerminalView {
     func feedPrepare()
     {
         search.invalidate()
+        #if os(macOS)
+        if alternateSelectionCapture == nil { selection.active = false }
+        #else
         selection.active = false
+        #endif
         startDisplayUpdates()
     }
     
@@ -1394,6 +1398,9 @@ extension TerminalView {
     public func getSelection () -> String?
     {
         if selection.active {
+            #if os(macOS)
+            if let text = alternateSelectionCapture?.text { return text }
+            #endif
             return selection.getSelectedText()
         }
         return nil

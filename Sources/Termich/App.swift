@@ -32,7 +32,7 @@ final class TerminalSurface: LocalProcessTerminalView {
     var outputTimingProbe: ((Int, Double) -> Void)?
     var renderTimingProbe: ((Double) -> Void)?
     override func dataReceived(slice: ArraySlice<UInt8>) {
-        defer { completion.outputChanged(); observePromptAfterOutput() }
+        defer { completion.outputChanged(); observePromptAfterOutput(); selectionOutputReceived() }
         guard let probe = outputTimingProbe else { super.dataReceived(slice: slice); return }
         let start = ProcessInfo.processInfo.systemUptime
         super.dataReceived(slice: slice)
@@ -102,6 +102,15 @@ final class TerminalSurface: LocalProcessTerminalView {
         guard let text = getSelection(), !text.isEmpty else { return }
         NSPasteboard.general.clearContents()
         NSPasteboard.general.setString(text, forType: .string)
+    }
+    override func alternateSelectionNavigation() -> AlternateSelectionNavigation? {
+        let t = getTerminal()
+        guard t.isCurrentBufferAlternate, t.rows > 5,
+              let footer = t.getLine(row: t.rows - 1)?.translateToString(trimRight: true),
+              footer.range(of: #"1\s*Help.*10\s*Quit"#, options: .regularExpression) != nil else { return nil }
+        if footer.range(of: #"3\s*Mark"#, options: .regularExpression) != nil { return .mcEditor }
+        if footer.range(of: #"3\s*Quit"#, options: .regularExpression) != nil { return .mcViewer }
+        return nil
     }
     override func paste(_ sender: Any) {
         completion.dismiss()
@@ -851,6 +860,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         if let index = CommandLine.arguments.firstIndex(of: "--ssh-diagnostic"), CommandLine.arguments.count > index + 1 { runSSHLaunchDiagnostic(target: CommandLine.arguments[index + 1]) }
         if CommandLine.arguments.contains("--interrupt-check") { runInterruptChecks() }
         if CommandLine.arguments.contains("--mc-input-check") { runMCInputChecks() }
+        if CommandLine.arguments.contains("--mc-selection-check") { runMCSelectionChecks() }
         if CommandLine.arguments.contains("--self-test") { runChecks() }
     }
     var body: some Scene {

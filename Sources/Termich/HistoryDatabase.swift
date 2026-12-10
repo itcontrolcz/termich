@@ -71,7 +71,7 @@ final class HistoryDatabase {
     }
     func suggestions(_ prefix: String, target: String) throws -> [CommandHistory.Entry] {
         let folded = Self.folded(prefix)
-        return try entries(sql: "SELECT id,command,target,time FROM commands WHERE command_folded>=? AND command_folded<? AND target=? ORDER BY id DESC LIMIT 40",
+        return try entries(sql: "SELECT c.id,c.command,c.target,c.time FROM commands c WHERE c.command_folded>=? AND c.command_folded<? AND c.target=? AND NOT EXISTS (SELECT 1 FROM commands newer WHERE newer.target=c.target AND newer.command=c.command AND newer.id>c.id) ORDER BY c.id DESC LIMIT 40",
                            values: [folded, folded + "\u{10ffff}", target])
     }
     func open() throws {
@@ -113,6 +113,7 @@ final class HistoryDatabase {
         """)
         if needsIndex { try execute("INSERT INTO command_index(command_index) VALUES('rebuild')") }
         try execute("CREATE INDEX IF NOT EXISTS command_prefix ON commands(command_folded)")
+        try execute("CREATE INDEX IF NOT EXISTS command_identity ON commands(target,command,id)")
         try execute("CREATE INDEX IF NOT EXISTS command_pending ON commands(id) WHERE command_folded=''")
         // Repair rows written by an older running build before the new schema was adopted.
         var cursor: Int64 = 0
@@ -171,7 +172,7 @@ final class HistoryDatabase {
         let limit = min(max(limit, 1), 501)
         let cacheKey = ([query, target.map { "target:" + $0 } ?? "all", before.map(String.init) ?? "", String(limit)] as NSArray).description as NSString
         if let cached = cache.object(forKey: cacheKey) { return cached.entries }
-        let filter = (target == nil ? "" : "c.target=? AND ") + "c.id<?"
+        let filter = (target == nil ? "" : "c.target=? AND ") + "c.id<? AND NOT EXISTS (SELECT 1 FROM commands newer WHERE newer.target=c.target AND newer.command=c.command AND newer.id>c.id)"
         let filterValues: [String?] = (target.map { [$0] } ?? []) + [String(before ?? Int64.max), String(limit)]
         let columns = "c.id,c.command,c.target,c.time"
         let rows: [CommandHistory.Entry]

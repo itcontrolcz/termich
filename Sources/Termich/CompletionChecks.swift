@@ -2,6 +2,15 @@ import AppKit
 import SwiftUI
 
 func checkCompletion(in directory: URL, check: (Bool, String) -> Void) {
+    let merged = CommandSuggestion.unique([
+        CommandSuggestion(value: "ssh atlatest ", detail: "SSH config"),
+        CommandSuggestion(value: "ssh atlatest", detail: "Command history"),
+        CommandSuggestion(value: "ssh atlatest -p2222", detail: "Command history"),
+        CommandSuggestion(value: "ssh Atlatest", detail: "Command history")
+    ], matching: "ssh ")
+    check(merged.count == 3 && merged.first?.detail == "SSH config" && merged.contains { $0.value == "ssh atlatest -p2222" },
+          "Suggestions merge identical commands across config and history while preserving distinct ports and case")
+    check(CommandSuggestion.identity("echo escaped\\ ") != CommandSuggestion.identity("echo escaped\\"), "Suggestion identity preserves escaped trailing spaces")
     check(TerminalCompletion.draft("me@host ~ % ssh h") == "ssh h", "Completion reads an echoed shell prompt")
     check(TerminalCompletion.draft("Password: secret") == nil && TerminalCompletion.draft("me@host ~ %  private") == nil, "Completion rejects password input and private leading-space commands")
     check(!CommandSuggestion.safe("ssh host\nrm file") && CommandSuggestion.safe("ssh user@host -p 2222"), "Completion never injects a newline or control character")
