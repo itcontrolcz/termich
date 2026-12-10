@@ -190,8 +190,11 @@ public class LocalProcess {
     func processTerminated ()
     {
         var n: Int32 = 0
-        waitpid (shellPid, &n, WNOHANG)
-        delegate?.processTerminated(self, exitCode: n)
+        let result = waitpid (shellPid, &n, WNOHANG)
+        // waitpid returns an encoded status, not the exit code promised by
+        // the delegate API. Unknown status must never masquerade as success.
+        let code: Int32? = result == shellPid ? ((n & 0x7f) == 0 ? (n >> 8) & 0xff : 128 + (n & 0x7f)) : nil
+        delegate?.processTerminated(self, exitCode: code)
         running = false
     }
     
@@ -227,20 +230,20 @@ public class LocalProcess {
         }
 
         if let (shellPid, childfd) = PseudoTerminalHelpers.fork(andExec: executable, args: shellArgs, env: env, currentDirectory: currentDirectory, desiredWindowSize: &size) {
+            running = true
+            self.childfd = childfd
+            self.shellPid = shellPid
 #if os(macOS)
             childMonitor = DispatchSource.makeProcessSource(identifier: shellPid, eventMask: .exit, queue: dispatchQueue)
             if let cm = childMonitor {
+                cm.setEventHandler(handler: { [weak self] in self?.processTerminated () })
                 if #available(macOS 10.12, *) {
                     cm.activate()
                 } else {
                     // Fallback on earlier versions
                 }
-                cm.setEventHandler(handler: { [weak self] in self?.processTerminated () })
             }
 #endif
-            running = true
-            self.childfd = childfd
-            self.shellPid = shellPid
             io = DispatchIO(type: .stream, fileDescriptor: childfd, queue: dispatchQueue, cleanupHandler: { x in })
             guard let io else {
                 return
@@ -248,6 +251,8 @@ public class LocalProcess {
             io.setLimit(lowWater: 1)
             io.setLimit(highWater: deliverySize)
             readQueue.async { [weak self] in self?.beginRead() }
+        } else {
+            delegate?.processTerminated(self, exitCode: nil)
         }
     }
 

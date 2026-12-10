@@ -1,6 +1,8 @@
-# Termich 0.17.11
+# Termich 0.17.12
 
-- Ukázka písma přímo nad posuvníkem jasu nyní reaguje okamžitě na změnu jasu i jeho obnovení. Dříve se změna projevovala pouze v terminálových náhledech níže v editoru.
-- Vybraný jas se projeví také v barevných ANSI vzorcích náhledu profilu. Pozadí a ovládací prvky aplikace zůstávají stejné.
+- Chybně ukončené spojení už jen neproblikne: zůstane otevřené s výstupem SSH, návratovým kódem a tlačítkem Připojit znovu. Běžné úspěšné ukončení dál zavírá panel.
+- Opravené pořadí registrace sledování procesu a správné čtení návratových kódů.
+- Neúspěšné spuštění programu bezpečně ukončí pouze podproces a vypíše chybu.
+- Diagnostické události ukládají jen ID relace, typ spojení a návratový kód. Neukládají výstup terminálu, přihlašovací údaje ani obsah klíčů.
 
 Dostupné přes Homebrew. Novější ZIP aktualizace čekají na místní podpis.

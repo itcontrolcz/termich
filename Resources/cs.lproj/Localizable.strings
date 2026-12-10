@@ -423,3 +423,9 @@
 "Access logy, pole User-Agent v JSON a textových záznamech. Sousední IP mají odlišné barvy; role adres se neodhadují. Boti se určují podle uvedeného agenta, jejich identita se neověřuje." = "Access logy, pole User-Agent v JSON a textových záznamech. Sousední IP mají odlišné barvy; role adres se neodhadují. Boti se určují podle uvedeného agenta, jejich identita se neověřuje.";
 
 "Náhled logů" = "Náhled logů";
+
+"Connection ended with error %d. The output remains below." = "Spojení skončilo s chybou %d. Výstup zůstává níže.";
+
+"The connection could not be started. The output remains below." = "Spojení se nepodařilo spustit. Výstup zůstává níže.";
+
+"Reconnect" = "Připojit znovu";

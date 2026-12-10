@@ -85,6 +85,10 @@ public class PseudoTerminalHelpers {
                     let _ = execve(andExec, pargs, penv)
                 })
             })
+            // A failed exec must not return into the forked application.
+            let message = "Unable to start terminal process (exec failed).\r\n"
+            message.withCString { _ = write(STDERR_FILENO, $0, strlen($0)) }
+            _exit(127)
         }
         return (pid, master)
     }

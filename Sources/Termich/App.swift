@@ -201,6 +201,9 @@ final class Session: NSObject, ObservableObject, Identifiable, LocalProcessTermi
     @Published var title: String { didSet { context.updateTitle(title) } }
     @Published var context = SessionContext()
     @Published var ended = false
+    @Published var exitCode: Int32? = nil
+    var failed: Bool { ended && exitCode != 0 }
+    var onReconnect: (() -> Void)?
     var started = false
     var workingDirectory: String?
     var promptStyle = "system"
@@ -233,6 +236,7 @@ final class Session: NSObject, ObservableObject, Identifiable, LocalProcessTermi
     }
     func start() {
         guard !started else { return }; started = true
+        NSLog("Termich session %@ started (%@)", id.uuidString, connection.kind)
         var env = ProcessInfo.processInfo.environment
         env.removeValue(forKey: "COLUMNS")
         env.removeValue(forKey: "LINES")
@@ -267,7 +271,9 @@ final class Session: NSObject, ObservableObject, Identifiable, LocalProcessTermi
     func processTerminated(source: TerminalView, exitCode: Int32?) {
         DispatchQueue.main.async {
             guard !self.ended else { return }
+            self.exitCode = exitCode
             self.ended = true
+            NSLog("Termich session %@ ended (status %@)", self.id.uuidString, exitCode.map(String.init) ?? "unknown")
             self.onTermination?()
         }
     }
@@ -445,7 +451,13 @@ final class Store: ObservableObject {
         s.terminal.font = TerminalFonts.resolve(theme.fontName ?? fontName, theme.fontSize ?? fontSize)
         s.onTermination = { [weak self, weak s] in
             guard let self, let s else { return }
+            if !s.failed { self.close(s) }
+        }
+        s.onReconnect = { [weak self, weak s] in
+            guard let self, let s else { return }
+            let connection = s.connection
             self.close(s)
+            self.open(connection)
         }
         s.terminal.onCommandSubmitted = { [weak self, weak s] command in
             guard let self, let s else { return }
@@ -562,7 +574,7 @@ struct TerminalPane: View {
                         Text(session.displayDetail).font(.system(size: 10, design: .monospaced)).foregroundStyle(.secondary).lineLimit(1).truncationMode(.middle)
                     }.layoutPriority(1)
                     Spacer()
-                    Text(focused ? tr("AKTIVNÍ") : "").font(.system(size: 9)).foregroundStyle(green.opacity(0.6))
+                    Text(session.ended ? tr("Ukončeno") : (focused ? tr("AKTIVNÍ") : "")).font(.system(size: 9)).foregroundStyle(green.opacity(0.6))
                 }.padding(.horizontal, 14).frame(height: 44).contentShape(Rectangle())
               }.buttonStyle(.plain).help(tr("Aktivovat tento terminál pro psaní.") + "\n" + session.displaySummary)
               Button(action: toggleLink) {
@@ -574,6 +586,14 @@ struct TerminalPane: View {
                 .overlay(alignment: .bottom) {
                     Rectangle().fill(theme.foregroundColor.opacity(0.08)).frame(height: 1).allowsHitTesting(false)
                 }
+            if session.failed {
+                HStack {
+                    Image(systemName: "exclamationmark.triangle")
+                    Text(session.exitCode.map { String(format: tr("Connection ended with error %d. The output remains below."), $0) } ?? tr("The connection could not be started. The output remains below."))
+                    Spacer()
+                    Button("Reconnect") { session.onReconnect?() }
+                }.font(.caption).padding(10).background(theme.foregroundColor.opacity(0.06))
+            }
             TerminalHost(session: session, initiallyFocused: focused).id(session.id)
                 .overlay(alignment: .bottomLeading) { CompletionPopup(model: session.terminal.completion) }
                 .padding(.horizontal, 12).padding(.top, 6).padding(.bottom, 10)
@@ -828,6 +848,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         UserDefaults.standard.set(200, forKey: "NSInitialToolTipDelay")
         if let index = CommandLine.arguments.firstIndex(of: "--export-screenshots"), CommandLine.arguments.count > index + 1 { exportScreenshots(to: CommandLine.arguments[index + 1]) }
         if CommandLine.arguments.contains("--localization-check") { runLocalizationSmokeCheck() }
+        if let index = CommandLine.arguments.firstIndex(of: "--ssh-diagnostic"), CommandLine.arguments.count > index + 1 { runSSHLaunchDiagnostic(target: CommandLine.arguments[index + 1]) }
         if CommandLine.arguments.contains("--interrupt-check") { runInterruptChecks() }
         if CommandLine.arguments.contains("--mc-input-check") { runMCInputChecks() }
         if CommandLine.arguments.contains("--self-test") { runChecks() }
