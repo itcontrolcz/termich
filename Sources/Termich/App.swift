@@ -692,6 +692,8 @@ struct ContentView: View {
                 }.padding(.horizontal, 10).frame(height: 30).background(Color.white.opacity(0.06)).clipShape(RoundedRectangle(cornerRadius: 6))
                 Button { store.showSSH = true } label: {
                     Label("SSH", systemImage: "doc.text").font(.system(size: 12))
+                        .padding(.horizontal, 6).frame(minHeight: 30)
+                        .contentShape(Rectangle())
                 }.help("SSH konfigurace").accessibilityLabel("SSH konfigurace")
                 Button { store.showSettings = true } label: { Image(systemName: "gearshape") }.help("Nastavení shellu a vzhledu (⌘,)")
                 Button { store.showNew = true } label: { Image(systemName: "plus") }.help("Otevřít nové spojení (⌘T)").keyboardShortcut("t", modifiers: .command)
@@ -797,6 +799,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     @NSApplicationDelegateAdaptor(AppDelegate.self) var delegate
     @StateObject private var store = Store()
     init() {
+        // App-local AppKit setting, in milliseconds; keep native accessible help tags.
+        UserDefaults.standard.set(200, forKey: "NSInitialToolTipDelay")
         if let index = CommandLine.arguments.firstIndex(of: "--export-screenshots"), CommandLine.arguments.count > index + 1 { exportScreenshots(to: CommandLine.arguments[index + 1]) }
         if CommandLine.arguments.contains("--localization-check") { runLocalizationSmokeCheck() }
         if CommandLine.arguments.contains("--interrupt-check") { runInterruptChecks() }
