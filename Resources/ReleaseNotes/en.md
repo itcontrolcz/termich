@@ -1,4 +1,3 @@
-# Termich 0.17.14
+# Termich 0.17.15
 
-- Use the classic macOS Terminal ANSI palette for MC and other full-screen applications, with darker blue panels, cyan selection and softer text colors.
-- Preserve the last error message and correct exit status from a process that exits immediately.
+- Fix overly bright bold white text in MC and other full-screen applications.

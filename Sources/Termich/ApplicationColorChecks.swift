@@ -14,6 +14,14 @@ func checkApplicationColors(in directory: URL, check: (Bool, String) -> Void) {
     }
     let session = Session(Connection(kind: "shell", target: "/bin/sh"))
     let view = session.terminal
+    func whiteTextIntensity(_ style: String) -> Int {
+        view.feed(text: "\u{1b}[?1049h\u{1b}[?25l\u{1b}[0m\u{1b}[2J\u{1b}[H\u{1b}[" + style + ";44m████████")
+        let data = pixels(view)
+        return stride(from: 0, to: max(0, data.count - 3), by: 4).map { Int(data[$0]) }.max() ?? 0
+    }
+    let normalWhite = whiteTextIntensity("0;37"), boldWhite = whiteTextIntensity("1;37"), explicitBrightWhite = whiteTextIntensity("0;97")
+    check(normalWhite > 100 && boldWhite == normalWhite && explicitBrightWhite > boldWhite + 20,
+          "MC bold white retains the normal Terminal.app shade while explicitly requested bright white remains brighter")
     view.feed(text: "\u{1b}[?1049h\u{1b}[37;44m MC blue panel \u{1b}[1;33m Name \u{1b}[0;30;46m selected \u{1b}[0m default\r\n\u{1b}[38;2;25;50;75mtruecolor\u{1b}[38;5;202m indexed202 \u{1b}[0m")
     let baseline = pixels(view)
     check(!baseline.isEmpty && ThemeCatalog.all.allSatisfy { theme in session.applyTheme(theme); return pixels(view) == baseline },

@@ -175,7 +175,9 @@ extension TerminalView {
             case .defaultColor: return TTColor.make(color: appPalette[isFg ? 7 : 0])
             case .defaultInvertedColor: return TTColor.make(color: appPalette[isFg ? 0 : 7])
             case .ansi256(let index) where index < 16:
-                let slot = Int(index) + (index < 8 && isBold && useBrightColors ? 8 : 0)
+                // Match the normal renderer: bold white keeps the normal white
+                // shade. Explicit bright white (97 / palette 15) stays bright.
+                let slot = Int(index) + (index < 7 && isBold && useBrightColors ? 8 : 0)
                 return TTColor.make(color: appPalette[slot])
             default: break
             }

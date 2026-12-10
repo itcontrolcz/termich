@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.17.15 — 2026-12-11
+
+- Fix overly bright bold white text in MC and other full-screen applications.
+
+
 ## 0.17.14 — 2026-12-11
 
 - Use the classic macOS Terminal ANSI palette for MC and other full-screen applications, with darker blue panels, cyan selection and softer text colors.
