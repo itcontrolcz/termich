@@ -6,6 +6,22 @@
     <description>Termich for macOS</description>
     <language>en</language>
     <item>
+      <title>Termich 0.17.13</title>
+      <pubDate>Thu, 10 Dec 2026 22:45:40 +0000</pubDate>
+      <sparkle:version>58</sparkle:version>
+      <sparkle:shortVersionString>0.17.13</sparkle:shortVersionString>
+      <sparkle:minimumSystemVersion>13.0.0</sparkle:minimumSystemVersion>
+      <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
+      <description sparkle:format="markdown"># Termich 0.17.13
+
+- Extend Fn-drag selections beyond the visible area in the MC editor and viewer. The content scrolls at the top or bottom edge, and copying includes text selected across multiple screens.
+- Preserve selected text while MC redraws, including blank lines and Unicode text. Stop selection scrolling when the mouse is released, including releases outside the window.
+- Show identical commands only once in suggestions, including commands supplied by both SSH configuration and command history. Commands with different arguments remain separate.
+- Show the latest occurrence of each command per connection in history, search results and filtered TXT exports.
+</description>
+      <enclosure url="https://github.com/itcontrolcz/termich/releases/download/v0.17.13/Termich-0.17.13-macOS-arm64.zip" sparkle:edSignature="7agnsF3ZeRFStj7mdGGIjimx9Gzl7B7/qdPeiteVUgF1gSh+/KcRY8TGB9gNkPvwHgLEyS/3041YiZs0C8S3DQ==" sparkle:os="macos" length="4879916" type="application/octet-stream" />
+    </item>
+    <item>
       <title>Termich 0.17.4</title>
       <pubDate>Thu, 10 Dec 2026 09:32:23 +0000</pubDate>
       <sparkle:version>49</sparkle:version>
