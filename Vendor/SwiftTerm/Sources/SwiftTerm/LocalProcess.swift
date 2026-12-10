@@ -142,13 +142,16 @@ public class LocalProcess {
         let data = data ?? DispatchData.empty
         bytesInRead += data.count
         defer {
+            if errno != 0 { childfd = -1 }
             if done && errno == 0 && bytesInRead >= readSize {
                 // Re-arm only after the entire read completes. Partial callbacks
                 // must not start overlapping reads and an unbounded output backlog.
                 readQueue.async { [weak self] in self?.beginRead() }
             }
         }
-        if errno != 0 { childfd = -1; return }
+        // A PTY can close with EIO and still return the child's last bytes.
+        // Deliver that final stderr chunk before marking the descriptor closed.
+        if errno != 0 && data.isEmpty { return }
         if debugIO {
             totalRead += data.count
             print ("[READ] count=\(data.count) received from host total=\(totalRead)")
@@ -186,14 +189,26 @@ public class LocalProcess {
 #if os(macOS)
     var childMonitor: DispatchSourceProcess?
 #endif
+    private var terminationReported = false
+    private var terminationWaitAttempts = 0
 
     func processTerminated ()
     {
+        guard !terminationReported else { return }
         var n: Int32 = 0
         let result = waitpid (shellPid, &n, WNOHANG)
+        // NOTE_EXIT can arrive before waitpid exposes a waitable child status.
+        // Retry on the delegate queue without blocking terminal input/drawing.
+        if (result == 0 || (result < 0 && errno == EINTR)) && terminationWaitAttempts < 20 {
+            terminationWaitAttempts += 1
+            dispatchQueue.asyncAfter(deadline: .now() + 0.01) { [weak self] in self?.processTerminated() }
+            return
+        }
+        terminationReported = true
         // waitpid returns an encoded status, not the exit code promised by
         // the delegate API. Unknown status must never masquerade as success.
         let code: Int32? = result == shellPid ? ((n & 0x7f) == 0 ? (n >> 8) & 0xff : 128 + (n & 0x7f)) : nil
+        if code == nil { NSLog("Termich waitpid status unavailable pid=%d result=%d errno=%d attempts=%d", shellPid, result, errno, terminationWaitAttempts) }
         delegate?.processTerminated(self, exitCode: code)
         running = false
     }
@@ -213,6 +228,8 @@ public class LocalProcess {
         if running {
             return
         }
+        terminationReported = false
+        terminationWaitAttempts = 0
         var size = delegate?.getWindowSize () ?? winsize()
     
         var shellArgs = args

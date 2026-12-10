@@ -37,6 +37,9 @@ func checkSessionFailures(in directory: URL, check: (Bool, String) -> Void) {
     waitForExit(missing)
     check(missing.exitCode == 127 && missing.failed && missing.text.contains("exec failed") && store.active?.id == missing.id,
           "Missing executable exits the child with status 127 and leaves an actionable error in the original application")
+    if missing.exitCode != 127 || !missing.text.contains("exec failed") {
+        print("MISSING EXEC DIAGNOSTIC status=\(String(describing: missing.exitCode)) ended=\(missing.ended) text=\(missing.text)")
+    }
 }
 
 func runSSHLaunchDiagnostic(target: String) -> Never {
