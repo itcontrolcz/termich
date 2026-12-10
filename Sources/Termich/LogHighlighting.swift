@@ -4,7 +4,7 @@ import Darwin
 /// Local, structural recognition. An unknown record retains generic highlighting;
 /// address position never claims which machine is the client, server or proxy.
 enum LogHighlighting {
-    static let preview = #"178.251.187.9 109.164.123.18 - - [10/Dec/2026:12:19:23 +0100] "GET /wpad.dat HTTP/1.1" 404 236 "-" "Mozilla/5.0 Chrome/158.0.0.0 Googlebot/2.1""# + "\n" + #"www.example.com 192.0.2.1 - - [10/Dec/2026:12:20:01 +0100] "GET / HTTP/2.0" 200 512 "-" "curl/8.7.1""# + "\n" + #"{"status":503,"user_agent":"python-requests/2.32.0","remote_addr":"2001:db8::1"}"#
+    static let preview = #"192.0.2.10 198.51.100.24 - - [10/Dec/2026:12:19:23 +0100] "GET /wpad.dat HTTP/1.1" 404 236 "-" "Mozilla/5.0 Chrome/158.0.0.0 Googlebot/2.1""# + "\n" + #"www.example.com 192.0.2.1 - - [10/Dec/2026:12:20:01 +0100] "GET / HTTP/2.0" 200 512 "-" "curl/8.7.1""# + "\n" + #"{"status":503,"user_agent":"python-requests/2.32.0","remote_addr":"2001:db8::1"}"#
     private static func regex(_ pattern: String) -> NSRegularExpression {
         try! NSRegularExpression(pattern: pattern, options: [.caseInsensitive])
     }

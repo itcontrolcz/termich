@@ -7,8 +7,8 @@ func checkLogHighlighting(check: (Bool, String) -> Void) {
     func tokens(_ text: String, _ group: HighlightGroup) -> [String] {
         engine.spans(in: text).filter { $0.group == group }.map { (text as NSString).substring(with: $0.range) }
     }
-    let log = #"178.251.187.9 109.164.123.18 - - [10/Dec/2026:12:19:23 +0100] "GET /wpad.dat HTTP/1.1" 404 236 "-" "Mozilla/5.0 (Windows NT 10.0) Chrome/158.0.0.0 Safari/537.36 Googlebot/2.1" 0 87037"#
-    check(tokens(log, .network) == ["178.251.187.9"] && tokens(log, .secondaryAddress) == ["109.164.123.18"], "Access log adjacent IP addresses have separate categories without confusing browser versions for IPs")
+    let log = #"192.0.2.10 198.51.100.24 - - [10/Dec/2026:12:19:23 +0100] "GET /wpad.dat HTTP/1.1" 404 236 "-" "Mozilla/5.0 (Windows NT 10.0) Chrome/158.0.0.0 Safari/537.36 Googlebot/2.1" 0 87037"#
+    check(tokens(log, .network) == ["192.0.2.10"] && tokens(log, .secondaryAddress) == ["198.51.100.24"], "Access log adjacent IP addresses have separate categories without confusing browser versions for IPs")
     check(tokens(log, .bot) == ["Googlebot/2.1"] && tokens(log, .info).contains("Chrome/158.0.0.0") && !tokens(log, .agent).isEmpty,
           "Access log identifies browser products and emphasizes the declared bot inside a readable agent")
     check(tokens(log, .timestamp) == ["[10/Dec/2026:12:19:23 +0100]"] && tokens(log, .warning) == ["404"] && tokens(log, .path).contains("/wpad.dat"),
@@ -32,7 +32,7 @@ func checkLogHighlighting(check: (Bool, String) -> Void) {
     engine.configure(theme)
     check(engine.spans(in: log).contains { $0.group == nil && $0.color == 0xABCDEF }, "Custom literal rules retain priority over detected log fields")
     theme.highlighting?.logFormattingEnabled = false; engine.configure(theme)
-    check(tokens(log, .bot).isEmpty && tokens(log, .secondaryAddress).isEmpty && tokens(log, .network).contains("109.164.123.18"), "Log formatting can be disabled while generic highlighting remains enabled")
+    check(tokens(log, .bot).isEmpty && tokens(log, .secondaryAddress).isEmpty && tokens(log, .network).contains("198.51.100.24"), "Log formatting can be disabled while generic highlighting remains enabled")
     do {
         var old = try JSONSerialization.jsonObject(with: JSONEncoder().encode(HighlightSettings())) as! [String: Any]
         old.removeValue(forKey: "logFormattingEnabled")
