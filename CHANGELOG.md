@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.17.4 — 2026-12-10
+
+
+- Only Command-T opens a new connection. Control-T is passed to the running shell or application, restoring file selection in Midnight Commander.
+- Automatic update checks use the original five-minute interval. Fresh metadata requests still bypass stale caches; manual checks remain available at any time.
+
+
 ## 0.17.3 — 2026-12-10
 
 

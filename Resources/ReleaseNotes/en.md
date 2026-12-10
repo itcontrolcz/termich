@@ -1,5 +1,4 @@
-# Termich 0.17.3
+# Termich 0.17.4
 
-- The update badge now checks for new releases every minute and refreshes when Termich becomes active.
-- Metadata requests bypass local and GitHub CDN caches, so the badge no longer lags behind recently published releases.
-- Background checks remain silent and preserve terminal focus and active connections.
+- Only Command-T opens a new connection. Control-T is passed to the running shell or application, restoring file selection in Midnight Commander.
+- Automatic update checks use the original five-minute interval. Fresh metadata requests still bypass stale caches; manual checks remain available at any time.

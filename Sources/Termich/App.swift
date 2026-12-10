@@ -14,7 +14,6 @@ struct Connection: Identifiable, Codable, Hashable {
 final class TerminalSurface: LocalProcessTerminalView {
     lazy var completion = TerminalCompletion(terminal: self)
     var onFocus: (() -> Void)?
-    var onNewConnection: (() -> Void)?
     var onCommandSubmitted: ((String) -> Void)?
     var onScrollRequest: ((ScrollRequest) -> Void)?
     var inputSink: ((ArraySlice<UInt8>) -> Void)?
@@ -129,11 +128,6 @@ final class TerminalSurface: LocalProcessTerminalView {
             return
         }
         optionAsMetaKey = optionMetaMode.matches(event.modifierFlags)
-        if event.modifierFlags.intersection([.command, .control, .option, .shift]) == .control,
-           event.keyCode == 17, let onNewConnection {
-            onNewConnection()
-            return
-        }
         if event.modifierFlags.intersection([.command, .control, .option, .shift]) == .option {
             let arrow = event.charactersIgnoringModifiers?.unicodeScalars.first?.value
             if event.keyCode == 123 || arrow == 0xF702 { send(txt: "\u{1b}b"); return }
@@ -429,7 +423,6 @@ final class Store: ObservableObject {
             guard let self, let s else { return }
             self.close(s)
         }
-        s.terminal.onNewConnection = { [weak self] in self?.showNew = true }
         s.terminal.onCommandSubmitted = { [weak self, weak s] command in
             guard let self, let s else { return }
             self.commandHistory.record(command, connection: s.connection)

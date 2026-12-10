@@ -69,7 +69,7 @@ Ikona hodin nebo **⌘⇧R** otevře prohledávání zaznamenaných příkazů. 
 
 Zaznamenávají se rozpoznané viditelné příkazové řádky od zapnutí funkce. Nejde o import staré historie serveru ani úplný audit: nerozpoznané či víceřádkové prompty, skrytá hesla, celoobrazovkové programy a víceřádkové vložení se přeskakují. Viditelné argumenty příkazů se ukládají; příkaz začínající mezerou se neuloží.
 
-**Option + ←/→** posouvá po slovech. **⌘T** i **Ctrl+T** otevřou nové spojení s výchozím místním shellem na prvním místě; stačí Enter.
+**Option + ←/→** posouvá po slovech. **⌘T** otevřou nové spojení s výchozím místním shellem na prvním místě; stačí Enter.
 
 ## Instalace přes Homebrew
 

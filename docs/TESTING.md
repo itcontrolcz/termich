@@ -40,7 +40,7 @@ The production app has no HTTP/ATS exceptions. Production archives are verified 
 
 ## Command history and navigation (0.12.0)
 
-Checks cover conservative prompt recognition, excluded password/passphrase prompts, leading-space exclusions, persistence, active/all-connection search, literal SQL-safe queries, recording disabled, clearing history, unsubmitted lines, wrapped text, full-screen exclusion and the actual Return observation hook. The database uses isolated test files. Keyboard checks verify Option-arrow word sequences and preserved Czech Option character input. Picker checks put recent SSH ahead of a local shell in history and verify the default shell still appears first; Ctrl+T and Enter are exercised through native views/events.
+Checks cover conservative prompt recognition, excluded password/passphrase prompts, leading-space exclusions, persistence, active/all-connection search, literal SQL-safe queries, recording disabled, clearing history, unsubmitted lines, wrapped text, full-screen exclusion and the actual Return observation hook. The database uses isolated test files. Keyboard checks verify Option-arrow word sequences and preserved Czech Option character input. Picker checks put recent SSH ahead of a local shell in history and verify the default shell still appears first; Control-T passthrough and Enter are exercised through native views/events.
 
 
 ## Homebrew distribution

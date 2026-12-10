@@ -4,7 +4,7 @@
 
 A fast, native terminal by **ITcontrol**, built for working with several local and SSH sessions side by side.
 
-**Current version: 0.17.3 · macOS 13+ · Apple Silicon build verified.** Windows and Linux are planned, not implemented. End users do not need Node.js, Java, Python, Homebrew, or Rust to run the macOS app.
+**Current version: 0.17.4 · macOS 13+ · Apple Silicon build verified.** Windows and Linux are planned, not implemented. End users do not need Node.js, Java, Python, Homebrew, or Rust to run the macOS app.
 
 [Česky](docs/README.cs.md) · [User guide](docs/USAGE.md) · [Build](docs/BUILD.md) · [Architecture](docs/ARCHITECTURE.md) · [Roadmap](docs/ROADMAP.md)
 
@@ -65,7 +65,7 @@ Choose either option for macOS 13+ on Apple Silicon:
 
 | Option | How it works |
 | --- | --- |
-| [Download the app ZIP](https://github.com/itcontrolcz/termich/releases/tag/v0.17.3) | Ready to run; no build tools required. **Not Apple-notarized:** macOS can require manual security approval on installation or an update. |
+| [Download the app ZIP](https://github.com/itcontrolcz/termich/releases/tag/v0.17.4) | Ready to run; no build tools required. **Not Apple-notarized:** macOS can require manual security approval on installation or an update. |
 | **Homebrew source build** | Compiles on your Mac. Requires Homebrew and Swift 5.9+ from Xcode/Command Line Tools. Updates from the app run Homebrew in the background. |
 
 ```sh
@@ -150,7 +150,7 @@ Use the toolbar clock or **⌘⇧R** to open command history as a full-size work
 
 ![Searchable command history](docs/screenshots/command-history.png)
 
-Option+Left/Right navigate by words. ⌘T or Ctrl+T opens the connection picker with the default local shell first; Enter opens that choice.
+Option+Left/Right navigate by words. ⌘T opens the connection picker with the default local shell first; Enter opens that choice.
 
 ### Optional command suggestions
 

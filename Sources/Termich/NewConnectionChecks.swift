@@ -44,10 +44,18 @@ func checkNewConnectionDoubleAction(in directory: URL, check: (Bool, String) -> 
     list.keyDown(with: enter)
     check(store.sessions.count == 2 && store.active?.connection == first && !store.showNew,
           "Enter opens the highlighted connection from the native list")
-    let shortcut = NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: .control, timestamp: 0, windowNumber: window.windowNumber, context: nil, characters: "t", charactersIgnoringModifiers: "t", isARepeat: false, keyCode: 17)!
+    let shortcut = NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: .control, timestamp: 0, windowNumber: window.windowNumber, context: nil, characters: "\u{14}", charactersIgnoringModifiers: "t", isARepeat: false, keyCode: 17)!
     store.showNew = false
-    store.active?.terminal.keyDown(with: shortcut)
-    check(store.showNew, "Control-T opens the connection picker from the terminal")
+    var bytes: [UInt8] = []
+    let terminal = store.active!.terminal
+    terminal.inputSink = { bytes += $0 }
+    terminal.keyDown(with: shortcut)
+    check(!store.showNew && bytes == [20], "Control-T reaches the shell unchanged instead of opening a connection")
+    terminal.feed(text: "\u{1b}[?1049h\u{1b}[?1000h")
+    bytes = []
+    terminal.keyDown(with: shortcut)
+    check(!store.showNew && bytes == [20], "Control-T reaches MC for file selection")
+    terminal.feed(text: "\u{1b}[?1000l\u{1b}[?1049l")
     list.deselectAll(nil)
     _ = NSApp.sendAction(action, to: list.target, from: list)
     check(store.sessions.count == 2, "Empty connection selection opens no session")

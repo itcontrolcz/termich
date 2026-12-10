@@ -10,7 +10,7 @@ func checkUpdateConfiguration(check: (Bool, String) -> Void) {
           && firstRequest.cachePolicy == .reloadIgnoringLocalAndRemoteCacheData
           && firstRequest.value(forHTTPHeaderField: "Cache-Control")?.contains("no-store") == true,
           "Update notice checks bypass local and CDN caches while retaining feed parameters")
-    check(AppUpdates.noticeInterval == 60, "Update badge checks for newer releases every minute")
+    check(AppUpdates.noticeInterval == 300, "Update badge uses the five-minute background check interval")
     let key = Data(repeating: 1, count: 32).base64EncodedString()
     check(AppUpdates.validConfiguration(["SUFeedURL": "https://updates.example.test/appcast.xml", "SUPublicEDKey": key]),
           "Updater accepts an HTTPS feed and a complete Ed25519 public key")

@@ -42,7 +42,7 @@ final class AppUpdates: NSObject, ObservableObject, SPUUpdaterDelegate, SPUStand
         notice = candidate; newVersion = candidate.version; availableNotes = candidate.notes
         preferences.set(try? JSONEncoder().encode(candidate), forKey: "availableUpdateNotice")
     }
-    static let noticeInterval: TimeInterval = 60
+    static let noticeInterval: TimeInterval = 300
     static func noticeRequest(url: URL) -> URLRequest {
         var components = URLComponents(url: url, resolvingAgainstBaseURL: false)!
         var items = (components.queryItems ?? []).filter { $0.name != "termich-check" }
@@ -54,7 +54,7 @@ final class AppUpdates: NSObject, ObservableObject, SPUUpdaterDelegate, SPUStand
     }
     private func refreshNotice(force: Bool = false, manual: Bool = false) {
         guard automaticChecks || manual, metadataTask == nil,
-              force || Date().timeIntervalSince(lastMetadataCheck) >= 60,
+              force || Date().timeIntervalSince(lastMetadataCheck) >= Self.noticeInterval,
               let raw = Bundle.main.object(forInfoDictionaryKey: "SUFeedURL") as? String,
               let url = URL(string: raw), url.scheme == "https" else { return }
         lastMetadataCheck = Date()
@@ -122,7 +122,7 @@ final class AppUpdates: NSObject, ObservableObject, SPUUpdaterDelegate, SPUStand
         }
         noticeTimer = Timer(timeInterval: Self.noticeInterval, repeats: true) { [weak self] _ in self?.refreshNotice() }
         if let noticeTimer { RunLoop.main.add(noticeTimer, forMode: .common) }
-        activationObserver = NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification).sink { [weak self] _ in self?.refreshNotice(force: true) }
+        activationObserver = NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification).sink { [weak self] _ in self?.refreshNotice() }
         refreshNotice(force: true)
         // Scheduled checks never steal terminal focus; their result appears in the toolbar.
         if let controller, controller.updater.automaticallyChecksForUpdates {

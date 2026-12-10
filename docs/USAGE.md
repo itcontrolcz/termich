@@ -92,7 +92,7 @@ Unencrypted mode retains file permissions 0600, but its commands and search inde
 
 Remote shell history is separate and depends on the remote shell's history configuration and shutdown behavior. Use `exit`/`logout` to let a remote shell finish normally; closing a live PTY terminates the session and does not guarantee that the server shell writes its history. Termich's local history persists independently and does not modify remote configuration files.
 
-**Option+Left / Option+Right** send standard backward/forward word sequences. **⌘T** and **Ctrl+T** open the connection picker, with the configured default local shell selected first. Press Enter to open it; typing a query filters the choices as before.
+**Option+Left / Option+Right** send standard backward/forward word sequences. **⌘T** open the connection picker, with the configured default local shell selected first. Press Enter to open it; typing a query filters the choices as before.
 
 ## Keyboard and selection
 
