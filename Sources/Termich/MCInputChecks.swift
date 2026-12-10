@@ -125,6 +125,7 @@ func runMCInputChecks() -> Never {
     try! FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
     var failures = 0
     func check(_ condition: Bool, _ label: String) { print("\(condition ? "PASS" : "FAIL") \(label)"); if !condition { failures += 1 } }
+    checkCopyAfterResize(check: check)
     checkFunctionKeys(check: check); checkMCInput(in: directory, check: check)
     checkMCNavigation(in: directory.appendingPathComponent("navigation"), check: check)
     try? FileManager.default.removeItem(at: directory)

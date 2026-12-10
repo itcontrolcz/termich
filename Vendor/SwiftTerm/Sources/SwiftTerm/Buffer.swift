@@ -452,11 +452,13 @@ public final class Buffer {
         
         if isReflowEnabled {
             reflow (newCols, newRows)
-            // Trim the end of the line off if cols shrunk
-            if cols > newCols {
-                for i in 0..<lines.count {
-                    lines [i].resize (cols: newCols, fillData: CharData.Null)
-                }
+        }
+        // Both buffers must discard cells beyond the new terminal width.
+        // The alternate buffer does not reflow; leaving its old columns in place
+        // leaked invisible TUI panels into selections and resurrected them on grow.
+        if cols > newCols {
+            for i in 0..<lines.count {
+                lines [i].resize (cols: newCols, fillData: CharData.Null)
             }
         }
         

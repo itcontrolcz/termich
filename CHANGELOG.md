@@ -2,6 +2,8 @@
 
 ## 0.17.5 — 2026-12-10
 
+- Fix invisible old panel columns leaking into editor clipboard selections after terminal narrowing.
+
 
 - Modified Home, End, Page Up and Page Down now send the correct xterm key sequences, including Fn-arrow combinations on Mac keyboards.
 - Restores Control-Home / Control-End navigation to the beginning and end of files in the MC editor. On compact Mac keyboards, use Control-Fn-Left / Control-Fn-Right.
