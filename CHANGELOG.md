@@ -3,33 +3,22 @@
 ## 0.17.12 — 2026-12-10
 
 - Failed connections remain open with their terminal output, a decoded exit status and a Reconnect button instead of flashing closed. Successful exits keep the existing automatic close behavior.
-- Register the process exit handler before activating the monitor, and set the child PID before monitoring. Decode POSIX wait status correctly instead of presenting it as an exit code.
-- A failed exec now terminates only the child with status 127 and an error message rather than returning into the forked application. Failure to create a PTY is also reported.
-- Session lifecycle events log a session ID, connection kind and exit status; terminal output, credentials and key contents are not logged.
-
-Available through the Homebrew source build. Downloadable ZIP updates newer than 0.17.4 await local signing.
-
+- Fix incorrect exit codes and unreliable reporting of quickly terminated connections.
+- Show an error when a terminal program cannot start, instead of leaving an extra application process running.
 
 ## 0.17.11 — 2026-12-10
 
 - The font sample directly above the brightness slider now follows the draft profile brightness immediately, including Reset brightness. Previously only the native terminal previews lower in the editor reflected the setting.
 - ANSI color swatches in profile previews also reflect the selected brightness. Application controls and terminal backgrounds retain their appearance.
-- Verified live updates by rendering the same SwiftUI font preview at full, reduced and restored brightness.
-
-Available through the Homebrew source build. Downloadable ZIP updates newer than 0.17.4 await local signing.
-
 
 ## 0.17.10 — 2026-12-10
 
 - Automatic log highlighting recognizes common and virtual-host HTTP access logs, JSON and quoted key-value User-Agent fields, HTTP User-Agent headers and BSD syslog timestamps. Unknown records retain generic highlighting.
 - Adjacent IPv4 or IPv6 addresses alternate between independently configurable colors. Address position does not claim client/server/proxy identity.
 - Browser products stand out inside a subdued, readable agent. Declared bots and common automated clients have a separate configurable color. Product versions are no longer treated as IP addresses.
-- Soft-wrapped records retain their field context across terminal rows, with bounded analysis of up to 32 rows and 16 KiB per record. Original terminal colors, full-screen programs and copied text are preserved.
+- Keep log highlighting correct across wrapped rows while preserving original program colors and copied text.
 - Timestamp colors stay readable against the profile background instead of using near-invisible dark gray. Custom colors remain available.
 - Profile editing includes an automatic log recognition switch, agent/bot/address color controls and a live log preview.
-
-Available through the Homebrew source build. Downloadable ZIP updates newer than 0.17.4 await local signing.
-
 
 ## 0.17.9 — 2026-12-10
 
@@ -37,92 +26,61 @@ Available through the Homebrew source build. Downloadable ZIP updates newer than
 - A terminal text brightness slider in the profile editor reduces the intensity of terminal colors from 100% to 40%, with a live preview. It preserves backgrounds, copied text and the application appearance.
 - Manually opening SSH inside a local shell now updates the connection label when a complete user@host prompt is observed. Returning to the local prompt restores the local endpoint. Saved connection commands are unchanged.
 
-Available through the Homebrew source build. Downloadable ZIP updates newer than 0.17.4 await local signing.
-
-
 ## 0.17.8 — 2026-12-10
-
 
 - Homebrew update notifications now follow the Homebrew formula on GitHub and the application version in its pinned source revision. They no longer depend on downloadable ZIP releases.
 - Detects a newer Homebrew application already installed on disk while an older instance is still running.
-- Loads release notes from the same source revision. Checks remain silent, run every five minutes and do not execute git or brew in the background.
+- Show release notes matching the available version. Check silently every five minutes.
 - ZIP installations continue to use their existing Sparkle feed and archive signature checks.
 
-Available through the Homebrew source build. Downloadable ZIP updates newer than 0.17.4 await local signing.
-
-
 ## 0.17.7 — 2026-12-10
-
 
 - Command suggestions now activate with Down. Up/Down navigate the list; Enter inserts the selected suggestion without executing it. Clicking a row selects and inserts it in one action. Tab remains native shell completion.
 - Bare domains and subdomains are highlighted, including hosts in access logs. The new Domains and subdomains profile category controls their color and visibility.
 - HTTP status codes are colored in response lines, common access logs and status fields: 2xx success, 3xx information/redirects, 4xx warnings and 5xx errors. Unrelated numbers remain unchanged.
-- Domain matching uses an offline IANA TLD snapshot. No DNS lookups, network requests or server changes are needed for highlighting.
-
-Available through the Homebrew source build. Downloadable ZIP updates newer than 0.17.4 still await local signing.
-
 
 ## 0.17.6 — 2026-12-10
 
-
 - Native help tags now use a 200 ms initial hover delay in Termich. Other applications' preferences are unaffected.
 - The entire SSH configuration toolbar button is clickable, including the space between its icon and label.
-
-Available as a Homebrew source build. The current downloadable update ZIP is 0.17.4; newer ZIP updates await local signing.
-
 
 ## 0.17.5 — 2026-12-10
 
 - Fix invisible old panel columns leaking into editor clipboard selections after terminal narrowing.
 
-
 - Modified Home, End, Page Up and Page Down now send the correct xterm key sequences, including Fn-arrow combinations on Mac keyboards.
 - Restores Control-Home / Control-End navigation to the beginning and end of files in the MC editor. On compact Mac keyboards, use Control-Fn-Left / Control-Fn-Right.
 - Plain Home/End remain line navigation in the editor and file navigation in the MC viewer. Ordinary Option-Left/Right word navigation is unchanged.
 
-
 ## 0.17.4 — 2026-12-10
-
 
 - Only Command-T opens a new connection. Control-T is passed to the running shell or application, restoring file selection in Midnight Commander.
 - Automatic update checks use the original five-minute interval. Fresh metadata requests still bypass stale caches; manual checks remain available at any time.
 
-
 ## 0.17.3 — 2026-12-10
-
 
 - The update badge now checks for new releases every minute and refreshes when Termich becomes active.
 - Metadata requests bypass local and GitHub CDN caches, so the badge no longer lags behind recently published releases.
 - Background checks remain silent and preserve terminal focus and active connections.
 
-
 ## 0.17.2 — 2026-12-10
-
 
 - Command suggestions now follow the cursor row instead of staying at the bottom of the terminal.
 - The list opens below the command when space permits, or above it near the bottom edge. It shrinks in small panes and hides when there is no safe space, leaving the full input row visible.
 - Includes keyboard selection with Up/Down, Tab to insert the selection, and Escape to return control to the shell.
 
-
 ## 0.17.1 — 2026-12-10
-
 
 - Use Up and Down to select a command suggestion. The list scrolls to keep the selection visible.
 - Tab inserts the selected suggestion without running it. After inserting a suggestion, arrows can select another one and Tab replaces the previously completed suffix.
 - Escape closes suggestions and returns arrow keys to native shell history. Full-screen applications retain their own keys.
 
-
 ## 0.17.0 — 2026-12-10
-
 
 - Choose native shell completion or Termich suggestions in Settings > Keyboard. Native shell completion remains the default.
 - Termich suggests local executable names and SSH aliases, including hosts from included SSH configuration files. SSH sessions suggest common commands and commands recorded for the connection.
 - Tab inserts a suggestion without running it. Repeated Tab and Shift-Tab cycle suggestions; Escape returns Tab to the shell. Full-screen applications retain their own completion keys.
 - Homebrew now adds Termich to the user's Applications folder automatically. Its launcher activates an existing instance instead of always creating another one.
-
-Termich suggestions require a recognized, single-line shell prompt with the cursor at the end of the input. Remote executable lists and remote files remain the shell's responsibility. The feature makes no background SSH connections and installs nothing on the server.
-
-
 
 ## 0.16.4 — 2026-12-09
 
@@ -180,7 +138,7 @@ Termich suggestions require a recognized, single-line shell prompt with the curs
 
 ## 0.15.0 — 2026-12-07
 
-- Remove the 500-line terminal output limit and page scrollback cells to a private session file.
+- Remove the 500-line limit on terminal history.
 - Compact session and history rows and keep copy/insert actions beside each command.
 - Autoscroll and extend a selection at the terminal's top/bottom edges.
 - Restore native sidebar right-click/Control-click controls and add visibility modes to General settings.
@@ -192,9 +150,8 @@ Termich suggestions require a recognized, single-line shell prompt with the curs
 
 - Open command history as a full-size workspace tab alongside connections.
 - Filter rows live and highlight matching text; preserve the query when switching tabs.
-- Add background FTS5 substring searches, keyset pagination and bounded result/page caches.
+- Keep searching and browsing large command histories responsive.
 - Add optional encryption for the command database and full-text index, with a Keychain key and validated conversion in both directions.
-- Embed SQLCipher Community Edition using Apple's native cryptographic libraries.
 
 ## 0.13.0 — 2026-12-07
 
@@ -204,14 +161,12 @@ Termich suggestions require a recognized, single-line shell prompt with the curs
 - Discover new versions every five minutes and on app activation when automatic checks are enabled.
 - Keep update reminders after dismissing the dialog and across launches; clear them after installation.
 
-
 ## 0.12.0 — 2026-12-07
 
 - Add local searchable command history by connection or across all connections, with clipboard copy and insertion without execution.
 - Recognize common echoed shell command lines conservatively; provide recording and deletion controls without changing remote shell configuration.
 - Restore Option+Left/Right word navigation.
 - Select the default local shell first in the new-connection picker and add Ctrl+T alongside ⌘T.
-
 
 ## 0.11.1 — 2026-12-07
 
@@ -225,8 +180,6 @@ Termich suggestions require a recognized, single-line shell prompt with the curs
 - Optionally reopen SSH/local session targets and restore pane layout, active pane and linked scrolling after updating.
 - Preserve reported local working directories; SSH reconnects and running programs or unsaved edits are not restored.
 - Fix mouse selection in live output and scrollback, anchor short drags correctly, and support Shift-drag copying inside mouse-aware applications.
-- Add MIT licensing and bundled third-party notices.
-
 
 ## 0.10.3
 
@@ -234,20 +187,17 @@ Termich suggestions require a recognized, single-line shell prompt with the curs
 - Stopped path matches at shell prompt delimiters so adjacent prompts keep their own colors.
 - Preserved highlighting for ordinary, partial and relative paths.
 
-
 ## 0.10.2
 
 - Fixed Home/End navigation to the first history row and latest terminal output.
 - Linked panes follow history boundary navigation.
 - Full-screen applications retain their normal Home/End input, including application cursor mode.
 
-
 ## 0.10.1
 
 - Kept Midnight Commander and other alternate-screen application colors stable when switching terminal themes.
 - Separated their ANSI palette and default colors from shell profiles.
 - Restored the selected shell palette and highlighting after leaving the application.
-
 
 ## 0.10.0
 
@@ -257,7 +207,6 @@ Termich suggestions require a recognized, single-line shell prompt with the curs
 - Added a highlighter toolbar button and Command-Shift-H to pause highlighting.
 - Preserved application-provided colors and excluded alternate-screen applications.
 
-
 ## 0.9.1
 
 - Fixed Option keyboard layout input, including Czech @.
@@ -266,7 +215,6 @@ Termich suggestions require a recognized, single-line shell prompt with the curs
 - Added client-side blue directory names in recognizable BSD/GNU long listings, including SSH output without server colors.
 - Added a Profiles switch for directory highlighting; application colors take priority.
 
-
 ## 0.9.0
 
 - Added a separate zsh prompt picker with Classic, Git and Two lines presets.
@@ -274,34 +222,28 @@ Termich suggestions require a recognized, single-line shell prompt with the curs
 - Prompt previews use the selected terminal profile and font.
 - Prompt changes apply to new local zsh sessions without editing user startup files.
 
-
 ## 0.8.5
 
 - Added Homebrew Soft, with muted green text on a near-black background.
 - Added Homebrew Blue, with soft blue text and matching interface colors.
-
 
 ## 0.8.4
 
 - Fixed double-clicking a connection in the New Connection picker.
 - Connection rows use the full row width.
 
-
 ## 0.8.3
 
 - Updated app icon artwork to avoid the light surrounding frame on recent macOS versions.
 
-
 ## 0.8.2
 
-- Unified application identity, storage, internal symbols and documentation under Termich.
-- Updated macOS preview package.
+- Use the Termich name consistently in the application and saved data.
 
 ## 0.8.1 — Termich branding
 
-- Approved name Termich and custom macOS icon.
+- Introduce the Termich name and application icon.
 - Updated app/window/quit-dialog names and source package.
-- Added repository documentation describing actual support and future work.
 
 ## 0.8.0
 
