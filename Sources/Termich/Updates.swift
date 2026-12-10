@@ -42,14 +42,23 @@ final class AppUpdates: NSObject, ObservableObject, SPUUpdaterDelegate, SPUStand
         notice = candidate; newVersion = candidate.version; availableNotes = candidate.notes
         preferences.set(try? JSONEncoder().encode(candidate), forKey: "availableUpdateNotice")
     }
+    static let noticeInterval: TimeInterval = 60
+    static func noticeRequest(url: URL) -> URLRequest {
+        var components = URLComponents(url: url, resolvingAgainstBaseURL: false)!
+        var items = (components.queryItems ?? []).filter { $0.name != "termich-check" }
+        items.append(URLQueryItem(name: "termich-check", value: UUID().uuidString))
+        components.queryItems = items
+        var request = URLRequest(url: components.url!, cachePolicy: .reloadIgnoringLocalAndRemoteCacheData, timeoutInterval: 20)
+        request.setValue("no-cache, no-store, max-age=0", forHTTPHeaderField: "Cache-Control")
+        return request
+    }
     private func refreshNotice(force: Bool = false, manual: Bool = false) {
         guard automaticChecks || manual, metadataTask == nil,
               force || Date().timeIntervalSince(lastMetadataCheck) >= 60,
               let raw = Bundle.main.object(forInfoDictionaryKey: "SUFeedURL") as? String,
               let url = URL(string: raw), url.scheme == "https" else { return }
         lastMetadataCheck = Date()
-        var request = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 20)
-        request.setValue("no-cache", forHTTPHeaderField: "Cache-Control")
+        let request = Self.noticeRequest(url: url)
         metadataTask = URLSession.shared.dataTask(with: request) { [weak self] data, response, error in
             DispatchQueue.main.async {
                 guard let self else { return }
@@ -111,8 +120,9 @@ final class AppUpdates: NSObject, ObservableObject, SPUUpdaterDelegate, SPUStand
         if previous != Self.currentBuild {
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) { self.showCurrentNotes() }
         }
-        noticeTimer = Timer.scheduledTimer(withTimeInterval: 300, repeats: true) { [weak self] _ in self?.refreshNotice() }
-        activationObserver = NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification).sink { [weak self] _ in self?.refreshNotice() }
+        noticeTimer = Timer(timeInterval: Self.noticeInterval, repeats: true) { [weak self] _ in self?.refreshNotice() }
+        if let noticeTimer { RunLoop.main.add(noticeTimer, forMode: .common) }
+        activationObserver = NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification).sink { [weak self] _ in self?.refreshNotice(force: true) }
         refreshNotice(force: true)
         // Scheduled checks never steal terminal focus; their result appears in the toolbar.
         if let controller, controller.updater.automaticallyChecksForUpdates {

@@ -5,7 +5,7 @@ on:
       tag:
         description: Existing version tag
         required: true
-        default: v0.17.2
+        default: v0.17.3
   push:
     tags: ['v*']
 permissions:

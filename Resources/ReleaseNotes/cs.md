@@ -1,5 +1,5 @@
-# Termich 0.17.2
+# Termich 0.17.3
 
-- Našeptávač se zobrazuje u řádku kurzoru a nepřekrývá rozepsaný příkaz.
-- Podle volného místa se otevře pod příkazem nebo nad ním. V malém panelu se zmenší; pokud není dost místa, skryje se.
-- Šipky nahoru a dolů vybírají návrh, Tab ho doplní a Escape vrátí ovládání shellu.
+- Ukazatel aktualizací kontroluje nové verze každou minutu a při návratu do aplikace.
+- Kontrola obchází místní cache i cache GitHubu, aby se nové vydání zobrazilo bez zbytečné prodlevy.
+- Kontroly na pozadí nepřebírají zaměření a nepřerušují spojení.

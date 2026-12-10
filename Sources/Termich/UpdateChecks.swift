@@ -3,6 +3,14 @@ import AppKit
 import Sparkle
 
 func checkUpdateConfiguration(check: (Bool, String) -> Void) {
+    let feedURL = URL(string: "https://raw.githubusercontent.com/itcontrolcz/termich/main/appcast.xml?existing=1")!
+    let firstRequest = AppUpdates.noticeRequest(url: feedURL)
+    let secondRequest = AppUpdates.noticeRequest(url: feedURL)
+    check(firstRequest.url != secondRequest.url && firstRequest.url?.query?.contains("existing=1") == true
+          && firstRequest.cachePolicy == .reloadIgnoringLocalAndRemoteCacheData
+          && firstRequest.value(forHTTPHeaderField: "Cache-Control")?.contains("no-store") == true,
+          "Update notice checks bypass local and CDN caches while retaining feed parameters")
+    check(AppUpdates.noticeInterval == 60, "Update badge checks for newer releases every minute")
     let key = Data(repeating: 1, count: 32).base64EncodedString()
     check(AppUpdates.validConfiguration(["SUFeedURL": "https://updates.example.test/appcast.xml", "SUPublicEDKey": key]),
           "Updater accepts an HTTPS feed and a complete Ed25519 public key")
