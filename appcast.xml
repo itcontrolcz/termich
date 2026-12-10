@@ -6,6 +6,24 @@
     <description>Termich for macOS</description>
     <language>en</language>
     <item>
+      <title>Termich 0.17.0</title>
+      <pubDate>Thu, 10 Dec 2026 08:21:51 +0000</pubDate>
+      <sparkle:version>45</sparkle:version>
+      <sparkle:shortVersionString>0.17.0</sparkle:shortVersionString>
+      <sparkle:minimumSystemVersion>13.0.0</sparkle:minimumSystemVersion>
+      <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
+      <description sparkle:format="markdown"># Termich 0.17.0
+
+- Choose native shell completion or Termich suggestions in Settings &gt; Keyboard. Native shell completion remains the default.
+- Termich suggests local executable names and SSH aliases, including hosts from included SSH configuration files. SSH sessions suggest common commands and commands recorded for the connection.
+- Tab inserts a suggestion without running it. Repeated Tab and Shift-Tab cycle suggestions; Escape returns Tab to the shell. Full-screen applications retain their own completion keys.
+- Homebrew now adds Termich to the user's Applications folder automatically. Its launcher activates an existing instance instead of always creating another one.
+
+Termich suggestions require a recognized, single-line shell prompt with the cursor at the end of the input. Remote executable lists and remote files remain the shell's responsibility. The feature makes no background SSH connections and installs nothing on the server.
+</description>
+      <enclosure url="https://github.com/itcontrolcz/termich/releases/download/v0.17.0/Termich-0.17.0-macOS-arm64.zip" sparkle:edSignature="uxBa/qvWbdH7NcRjT95gVCzMxT874uQzU8ag/MFFWJyZS051sSssakBEopZTtHX9G8oSjK81F+SEDeKT7Gd8Dw==" sparkle:os="macos" length="4738305" type="application/octet-stream" />
+    </item>
+    <item>
       <title>Termich 0.16.4</title>
       <pubDate>Wed, 09 Dec 2026 14:10:13 +0000</pubDate>
       <sparkle:version>44</sparkle:version>
