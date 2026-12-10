@@ -36,6 +36,22 @@ func checkOutputHighlighting(in directory: URL, check: (Bool, String) -> Void) {
           "Prompt separators, partial paths and relative paths remain correctly delimited")
     check(matched("10 / 2 and a/b", .path).isEmpty,
           "Division operators and slashes inside ordinary tokens are not classified as paths")
+    let domainText = "www.lavaliere.sk eshop.agados.cz a.b.example.co.uk example.technology xn--bcher-kva.de žluťoučký.cz"
+    check(matched(domainText, .domain) == domainText.components(separatedBy: " "), "Recognizes bare domains, nested subdomains, long TLDs, IDNs and punycode")
+    check(matched("config.ini error.log start.sh /etc/example.cz 192.168.1.1 Chrome/142.0.0.0 invalid..example.com -bad.example.cz example.invalidsuffix", .domain).isEmpty,
+          "Domain highlighting avoids paths, file names, IPs, versions and malformed names")
+    check(matched("https://www.example.com/test", .domain).isEmpty && matched("https://www.example.com/test", .path) == ["https://www.example.com/test"], "Full URLs retain their existing path color without fragmented domain overlays")
+    let log = #"www.lavaliere.sk 190.237.0.46 - - [10/Dec/2026:11:36:51 +0100] "GET /path HTTP/2.0" 200 12850"#
+    check(matched(log, .domain) == ["www.lavaliere.sk"] && matched(log, .success) == ["200"], "Real access log highlights the host and the status code rather than response sizes")
+    check(matched("HTTP/2 204 HTTP/1.1 201", .success) == ["204", "201"]
+          && matched("HTTP/1.1 101 HTTP/2 301 HTTP/2 304", .info) == ["101", "301", "304"]
+          && matched("HTTP/1.1 403 HTTP/2 404 HTTP/2 429", .warning) == ["403", "404", "429"]
+          && matched("HTTP/1.1 500 HTTP/2 502 HTTP/2 503", .error) == ["500", "502", "503"], "HTTP status classes use success, redirect/information, warning and error colors")
+    check(matched(#"{"status":403} status_code=500 http.status_code=200 response_status:301"#, .warning) == ["403"]
+          && matched(#""POST /submit" 503 403"#, .error) == ["503"]
+          && matched("200 301 403 500 size=403 port=500 HTTP/2 2000", .success).isEmpty
+          && matched("200 301 403 500 size=403 port=500 HTTP/2 2000", .warning).isEmpty,
+          "Status recognition requires HTTP/log fields and does not color arbitrary numbers")
     let examples: [(String, HighlightGroup, String)] = [
         ("drwxr-xr-x 3 root wheel 512 Dec 6 12:35 Moje složky", .directory, "Moje složky"),
         ("drwxr-xr-x@ 2 me staff 64 2026-12-06 12:35:10 +0100 Projects", .directory, "Projects"),
@@ -60,6 +76,11 @@ func checkOutputHighlighting(in directory: URL, check: (Bool, String) -> Void) {
           "Custom phrases take priority and preserve UTF-16 ranges after emoji")
     settings.disabledGroups = [.error]; theme.highlighting = settings; engine.configure(theme)
     check(matched("ERROR INFO", .error).isEmpty && !matched("ERROR INFO", .info).isEmpty, "Group switches disable only the selected category")
+    settings.disabledGroups = [.domain]; settings.colors["domain"] = 0x123456
+    theme.highlighting = settings; engine.configure(theme)
+    check(matched("eshop.agados.cz HTTP/2 200", .domain).isEmpty && matched("eshop.agados.cz HTTP/2 200", .success) == ["200"], "Domain group can be disabled independently from HTTP status coloring")
+    settings.disabledGroups = []; theme.highlighting = settings; engine.configure(theme)
+    check(engine.spans(in: "eshop.agados.cz").contains { $0.group == .domain && $0.color == 0x123456 }, "Domain highlighting uses the profile's custom color")
     settings.enabled = false; theme.highlighting = settings; engine.configure(theme)
     check(engine.spans(in: OutputHighlighter.preview).isEmpty, "Profile master switch disables all highlighting")
     engine.configure(ThemeCatalog.all[0])

@@ -1,4 +1,5 @@
 import AppKit
+import SwiftUI
 
 func checkCompletion(in directory: URL, check: (Bool, String) -> Void) {
     check(TerminalCompletion.draft("me@host ~ % ssh h") == "ssh h", "Completion reads an echoed shell prompt")
@@ -23,25 +24,37 @@ func checkCompletion(in directory: URL, check: (Bool, String) -> Void) {
     func key(_ code: UInt16, _ text: String, _ flags: NSEvent.ModifierFlags = []) -> NSEvent {
         NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: flags, timestamp: 0, windowNumber: window.windowNumber, context: nil, characters: text, charactersIgnoringModifiers: text, isARepeat: false, keyCode: code)!
     }
-    terminal.feed(text: "me@host ~ % s")
-    model.inputWillChange(key(1, "s"))
-    terminal.feed(text: "s")
-    model.rows = [.init(value: "ssh ", detail: "SSH"), .init(value: "sshd ", detail: "SSH daemon")]
-    check(model.handle(key(125, "\u{f701}")) && model.selected == 1 && bytes.isEmpty, "Down selects a suggestion without changing shell input")
-    check(model.handle(key(126, "\u{f700}")) && model.selected == 0 && bytes.isEmpty, "Up selects the previous suggestion without terminal input")
-    check(model.handle(key(48, "\t")) && bytes == Array("h ".utf8), "Tab inserts only the suggested suffix without submitting the command")
-    terminal.feed(text: "h "); model.outputChanged(); bytes = []
-    check(model.handle(key(48, "\t")) && bytes == [127,127] + Array("hd ".utf8), "Repeated Tab cycles only its own inserted text")
-    terminal.feed(text: "\u{8} \u{8}\u{8} \u{8}hd "); model.outputChanged(); bytes = []
-    check(model.handle(key(126, "\u{f700}")) && model.selected == 0 && bytes.isEmpty, "Arrow navigation remains available after Tab completion")
-    check(model.handle(key(48, "\t")) && bytes == [127,127,127] + Array("h ".utf8), "Tab accepts the arrow-selected suggestion after a previous completion")
-    terminal.feed(text: "\u{8} \u{8}\u{8} \u{8}\u{8} \u{8}h "); model.outputChanged(); bytes = []
-    check(model.handle(key(53, "\u{1b}")) && !model.handle(key(48, "\t")), "Escape restores native shell Tab completion")
-    check(!model.handle(key(125, "\u{f701}")), "Closed suggestions leave arrows to shell history")
+    terminal.feed(text: "me@host ~ % ss")
+    let suggestions = [CommandSuggestion(value: "ssh ", detail: "SSH"), CommandSuggestion(value: "sshd ", detail: "SSH daemon")]
+    func show() { model.present(suggestions, for: "ss"); bytes = [] }
+    show()
+    check(!model.navigating && !model.handle(key(36, "\r")) && bytes.isEmpty, "Enter stays with the typed command until suggestions are entered explicitly")
+    check(!model.handle(key(126, "\u{f700}")) && bytes.isEmpty, "Up remains shell history before entering suggestions")
+    show()
+    check(model.handle(key(125, "\u{f701}")) && model.navigating && model.selected == 0 && bytes.isEmpty, "First Down enters suggestions at the first row without changing shell input")
+    check(model.handle(key(125, "\u{f701}")) && model.selected == 1 && bytes.isEmpty, "Further Down selects the next suggestion")
+    check(model.handle(key(126, "\u{f700}")) && model.selected == 0 && bytes.isEmpty, "Up selects the previous suggestion inside the list")
+    _ = model.handle(key(125, "\u{f701}"))
+    check(model.handle(key(36, "\r")) && bytes == Array("hd ".utf8) && model.rows.isEmpty, "Enter inserts the selected suffix and closes suggestions without executing it")
+    check(!model.handle(key(36, "\r")), "The next Enter is passed to the shell for execution")
+    show()
+    check(!model.handle(key(48, "\t")) && bytes.isEmpty && model.rows.isEmpty, "Tab dismisses client suggestions and remains native shell completion")
+    show(); _ = model.handle(key(125, "\u{f701}"))
+    check(model.handle(key(53, "\u{1b}")) && !model.handle(key(125, "\u{f701}")) && bytes.isEmpty, "Escape closes suggestions and restores shell arrows")
+    show()
+    check(model.accept(1) && bytes == Array("hd ".utf8) && model.rows.isEmpty && window.firstResponder === terminal, "A single mouse choice inserts that row and preserves terminal focus")
+    show()
+    terminal.feed(text: "x")
+    _ = model.handle(key(125, "\u{f701}"))
+    check(!model.accept(0) && bytes.isEmpty, "A stale mouse choice cannot modify a changed shell draft")
+    terminal.feed(text: "\u{8} \u{8}")
+    show(); _ = model.handle(key(125, "\u{f701}")); terminal.feed(text: "x")
+    check(model.handle(key(36, "\r")) && bytes.isEmpty, "Enter on a stale active suggestion never executes the typed command")
     terminal.feed(text: "\u{1b}[?1049h")
-    model.rows = [.init(value: "ssh ", detail: "SSH")]
-    check(!model.handle(key(48, "\t")) && !model.handle(key(125, "\u{f701}")), "Full-screen terminal applications retain Tab and arrows")
+    show()
+    check(!model.handle(key(125, "\u{f701}")) && !model.accept(0) && bytes.isEmpty, "Full-screen terminal applications retain navigation and cannot receive suggestion text")
     terminal.feed(text: "\u{1b}[?1049l")
+    checkCompletionMouse(check: check)
     let suite = "TermichCompletion." + UUID().uuidString
     let preferences = UserDefaults(suiteName: suite)!
     defer { preferences.removePersistentDomain(forName: suite) }
@@ -54,4 +67,40 @@ func checkCompletion(in directory: URL, check: (Bool, String) -> Void) {
         try db.open(); try db.record("ssh alpha", target: "ssh:one"); try db.record("ssh beta", target: "ssh:two")
         check(try db.suggestions("ssh ", target: "ssh:one").map(\.command) == ["ssh alpha"], "Indexed completion history is scoped to the connection")
     } catch { check(false, "Completion history: \(error)") }
+}
+
+func checkCompletionMouse(check: (Bool, String) -> Void) {
+    let session = Session(Connection(kind: "shell", target: "/bin/sh"), theme: ThemeCatalog.all[0])
+    session.started = true // Synthetic terminal only; no shell is launched.
+    let terminal = session.terminal
+    let model = terminal.completion
+    model.enabled = { true }
+    var bytes: [UInt8] = []
+    terminal.inputSink = { bytes += $0 }
+    let host = NSHostingView(rootView: TerminalHost(session: session, initiallyFocused: true)
+        .overlay { CompletionPopup(model: model) }.frame(width: 800, height: 400))
+    let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 800, height: 400), styleMask: [.titled], backing: .buffered, defer: false)
+    window.isReleasedWhenClosed = false; window.contentView = host; window.makeKeyAndOrderFront(nil)
+    defer { window.contentView = nil; window.close() }
+    func pump(_ duration: Double) {
+        let deadline = Date().addingTimeInterval(duration)
+        while Date() < deadline {
+            if let event = NSApp.nextEvent(matching: .any, until: Date().addingTimeInterval(0.001), inMode: .default, dequeue: true) { NSApp.sendEvent(event) }
+            RunLoop.current.run(until: Date().addingTimeInterval(0.002))
+        }
+    }
+    host.layoutSubtreeIfNeeded(); pump(0.1); window.makeFirstResponder(terminal)
+    terminal.feed(text: "me@host ~ % ss")
+    model.present([.init(value: "ssh ", detail: "SSH"), .init(value: "sshd ", detail: "SSH daemon")], for: "ss")
+    pump(0.1)
+    guard let rect = CompletionLayout.frame(in: terminal.bounds.size, line: model.cursorLine, count: 2) else { check(false, "Mouse completion popup has a visible frame"); return }
+    let localPoint = NSPoint(x: rect.minX + 70, y: terminal.bounds.height - (rect.minY + 10 + 45))
+    let point = terminal.convert(localPoint, to: nil)
+    for type: NSEvent.EventType in [.leftMouseDown, .leftMouseUp] {
+        let event = NSEvent.mouseEvent(with: type, location: point, modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: window.windowNumber, context: nil, eventNumber: 1, clickCount: 1, pressure: type == .leftMouseDown ? 1 : 0)!
+        NSApp.postEvent(event, atStart: false)
+    }
+    pump(0.2)
+    check(bytes == Array("hd ".utf8) && model.rows.isEmpty && window.firstResponder === terminal,
+          "Actual popup mouse click inserts the clicked row once, without execution or losing terminal focus")
 }

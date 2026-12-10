@@ -6,7 +6,7 @@ import Glibc
 #endif
 
 enum HighlightGroup: String, Codable, CaseIterable, Identifiable {
-    case error, warning, success, info, debug, network, path, directory, executable, link, file, permissions, owner, size, timestamp
+    case error, warning, success, info, debug, network, domain, path, directory, executable, link, file, permissions, owner, size, timestamp
     var id: String { rawValue }
     var label: String {
         switch self {
@@ -16,6 +16,7 @@ enum HighlightGroup: String, Codable, CaseIterable, Identifiable {
         case .info: return "Informace"
         case .debug: return "Ladicí zprávy"
         case .network: return "IP a MAC adresy"
+        case .domain: return "Domény a subdomény"
         case .path: return "Cesty a URL"
         case .directory: return "Složky"
         case .executable: return "Spustitelné soubory"
@@ -34,7 +35,7 @@ enum HighlightGroup: String, Codable, CaseIterable, Identifiable {
         case .success, .executable: return 2
         case .info, .directory: return 4
         case .debug, .network: return 5
-        case .path, .link, .owner: return 6
+        case .path, .link, .owner, .domain: return 6
         case .size: return 3
         case .timestamp: return 8
         case .file: return 7
@@ -98,6 +99,25 @@ final class OutputHighlighter {
         let lower = component.filter { $0.isLowercase }.count
         return !component.contains("+") && !component.contains("=") && !(upper >= 4 && lower >= 4)
     }
+    private static let domains = regex(#"(?<![\p{L}\p{N}_.-])(?:[\p{L}\p{N}](?:[\p{L}\p{M}\p{N}-]{0,61}[\p{L}\p{N}])?\.)+[\p{L}](?:[\p{L}\p{M}\p{N}-]{0,61}[\p{L}\p{N}])?(?![\p{L}\p{N}_-]|\.[\p{L}\p{N}-])"#)
+    private static func plausibleDomain(_ value: String) -> Bool {
+        guard value.utf8.count <= 253 else { return false }
+        let labels = value.lowercased().split(separator: ".")
+        guard labels.count >= 2, let last = labels.last else { return false }
+        let suffix = String(last)
+        // These are also TLDs, but standalone two-label names are common files.
+        if labels.count == 2, ["sh", "py", "pl", "rs", "md", "java", "zip", "mov"].contains(suffix), labels.first != "www" { return false }
+        if DomainSuffixes.values.contains(suffix) { return true }
+        // IDNA conversion is local URL parsing; it never resolves or contacts a host.
+        guard let host = URL(string: "https://" + value)?.host,
+              let asciiSuffix = host.lowercased().split(separator: ".").last else { return false }
+        return DomainSuffixes.values.contains(String(asciiSuffix))
+    }
+    private static let httpStatuses = [
+        regex(#"\bHTTP/[0-9]+(?:\.[0-9]+)?[\"']?[ \t]+([1-5][0-9]{2})(?![0-9])"#),
+        regex(#"[\"](?:GET|HEAD|POST|PUT|DELETE|CONNECT|OPTIONS|TRACE|PATCH)[ \t]+[^\"\r\n]*[\"][ \t]+([1-5][0-9]{2})(?![0-9])"#),
+        regex(#"\b(?:http[._-])?(?:status(?:[._-]?code)?|response[._-]status)[\"']?[ \t]*[:=][ \t]*[\"']?([1-5][0-9]{2})(?![0-9])"#)
+    ]
     private static let ipv4 = regex(#"(?<![\w.])(?:\d{1,3}\.){3}\d{1,3}(?![\w.])"#)
     private static let ipv6 = regex(#"(?<![\w:])(?:[a-f0-9]{0,4}:){2,}[a-f0-9:.]*(?![\w:])"#)
     private static let mac = regex(#"(?<![\w])(?:(?:[a-f0-9]{2}:){5}[a-f0-9]{2}|(?:[a-f0-9]{2}-){5}[a-f0-9]{2}|(?:[a-f0-9]{4}\.){2}[a-f0-9]{4})(?![\w])"#)
@@ -163,11 +183,22 @@ final class OutputHighlighter {
             return address.withCString { inet_pton(AF_INET6, $0, &value) } == 1
         }
         match(Self.paths, .path, valid: Self.plausiblePath)
+        match(Self.domains, .domain, valid: Self.plausibleDomain)
+        for regex in Self.httpStatuses {
+            regex.enumerateMatches(in: text, range: whole) { result, _, stop in
+                guard let result, result.numberOfRanges > 1 else { return }
+                let range = result.range(at: 1)
+                let code = Int(ns.substring(with: range)) ?? 0
+                let group: HighlightGroup = code >= 500 ? .error : (code >= 400 ? .warning : (code >= 300 || code < 200 ? .info : .success))
+                add(range, group)
+                if spans.count >= 256 { stop.pointee = true }
+            }
+        }
         for (group, rule) in Self.levels { match(rule, group) }
         match(Self.time, .timestamp)
         if order.count >= 256 { cache.removeValue(forKey: order.removeFirst()) }
         order.append(text); cache[text] = spans
         return spans
     }
-    static let preview = "[INFO] Connected to 192.168.1.10\n[OK] success · [WARNING] retry · [ERROR] failed\n[DEBUG] 2026-12-06 12:35:10 MAC aa:bb:cc:dd:ee:ff\ndrwxr-xr-x  3 me staff 512 Dec  6 12:35 Documents\n-rwxr-xr-x  1 me staff 128 Dec  6 12:35 start.sh\nlrwxr-xr-x  1 me staff  11 Dec  6 12:35 current -> /srv/app\n-rw-r--r--  1 me staff 256 Dec  6 12:35 config.ini"
+    static let preview = "[INFO] Connected to 192.168.1.10\nwww.example.com HTTP/2 200 · HTTP/1.1 403\n[OK] success · [WARNING] retry · [ERROR] failed\n[DEBUG] 2026-12-06 12:35:10 MAC aa:bb:cc:dd:ee:ff\ndrwxr-xr-x  3 me staff 512 Dec  6 12:35 Documents\n-rwxr-xr-x  1 me staff 128 Dec  6 12:35 start.sh\nlrwxr-xr-x  1 me staff  11 Dec  6 12:35 current -> /srv/app\n-rw-r--r--  1 me staff 256 Dec  6 12:35 config.ini"
 }

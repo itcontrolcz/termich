@@ -51,8 +51,9 @@ final class CompletionCatalog {
 }
 
 final class TerminalCompletion: ObservableObject {
-    @Published var rows: [CommandSuggestion] = []
-    @Published var selected = 0
+    @Published private(set) var rows: [CommandSuggestion] = []
+    @Published private(set) var selected = 0
+    @Published private(set) var navigating = false
     @Published var cursorLine = CGRect.zero
     weak var terminal: TerminalSurface?
     weak var history: CommandHistory?
@@ -62,10 +63,7 @@ final class TerminalCompletion: ObservableObject {
     private var generation = UUID()
     private var armed = false
     private var previousDraft: String?
-    private var cycleBase: String?
-    private var inserted = ""
-    private var navigated = false
-    private var waitingFor: String?
+    private var suggestedDraft: String?
     init(terminal: TerminalSurface) { self.terminal = terminal }
     static func draft(_ line: String) -> String? {
         // Accepted prompt syntax only: no guessing at passwords or arbitrary program input.
@@ -77,15 +75,15 @@ final class TerminalCompletion: ObservableObject {
         guard !value.isEmpty, value.first?.isWhitespace == false, CommandSuggestion.safe(value) else { return nil }
         return value
     }
-    private func draft() -> String? {
-        guard let terminal, terminal.window?.firstResponder === terminal,
+    private func draft(requireFocus: Bool = true) -> String? {
+        guard let terminal, terminal.window != nil, (!requireFocus || terminal.window?.firstResponder === terminal),
               let line = terminal.getTerminal().inputLineAtCursor() else { return nil }
         return Self.draft(line)
     }
     func dismiss() {
-        guard armed || !rows.isEmpty || cycleBase != nil else { return }
+        guard armed || !rows.isEmpty || navigating else { return }
         armed = false; generation = UUID(); rows = []; selected = 0
-        cycleBase = nil; inserted = ""; waitingFor = nil; navigated = false
+        suggestedDraft = nil; navigating = false
     }
     func inputWillChange(_ event: NSEvent) {
         let normal = event.modifierFlags.intersection([.command, .control, .option]).isEmpty
@@ -100,11 +98,7 @@ final class TerminalCompletion: ObservableObject {
         if !rows.isEmpty, let terminal { cursorLine = terminal.completionCursorLine }
         guard enabled(), armed else { if !enabled() { dismiss() }; return }
         guard let current = draft() else { rows = []; return }
-        if let waitingFor {
-            if current == waitingFor { self.waitingFor = nil }
-            return
-        }
-        guard cycleBase == nil, current != previousDraft else { return }
+        guard current != previousDraft else { return }
         previousDraft = current
         let token = UUID(); generation = token
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.08) { [weak self] in
@@ -124,47 +118,56 @@ final class TerminalCompletion: ObservableObject {
                     }
                     found += entries.map { CommandSuggestion(value: $0.command, detail: "Command history") }
                     var seen = Set<String>()
-                    self.rows = Array(found.filter { row in
+                    let suggestions = Array(found.filter { row in
                         let lower = row.value.lowercased()
                         return row.value.hasPrefix(current) && row.value != current && CommandSuggestion.safe(row.value) && !["password", "passwd", "token=", "secret=", "sshpass"].contains(where: lower.contains) && seen.insert(row.value).inserted
                     }.prefix(40))
-                    self.selected = 0
-                    if let terminal = self.terminal { self.cursorLine = terminal.completionCursorLine }
+                    self.present(suggestions, for: current)
                 }
                 if let history = self.history { history.suggestions(current, target: self.target, completion: publish) } else { publish([]) }
             }
         }
     }
+    func present(_ suggestions: [CommandSuggestion], for draft: String) {
+        rows = suggestions; selected = 0; navigating = false; suggestedDraft = draft
+        if let terminal { cursorLine = terminal.completionCursorLine }
+    }
+    /// Append only to the same echoed draft. Never submit the command or erase typed input.
+    @discardableResult
+    func accept(_ index: Int) -> Bool {
+        guard enabled(), rows.indices.contains(index), let terminal,
+              let current = draft(requireFocus: false), current == suggestedDraft,
+              rows[index].value.hasPrefix(current), CommandSuggestion.safe(rows[index].value) else {
+            dismiss(); return false
+        }
+        let suffix = String(rows[index].value.dropFirst(current.count))
+        dismiss()
+        terminal.window?.makeFirstResponder(terminal)
+        terminal.onFocus?()
+        terminal.send(source: terminal, data: Array(suffix.utf8)[...])
+        return true
+    }
     func handle(_ event: NSEvent) -> Bool {
-        guard enabled(), let terminal else { dismiss(); return false }
-        if event.keyCode == 53, !rows.isEmpty { dismiss(); return true }
-        if [UInt16(125), 126].contains(event.keyCode),
-           event.modifierFlags.intersection([.command, .control, .option, .shift]).isEmpty,
-           !rows.isEmpty, draft() != nil {
-            selected = (selected + (event.keyCode == 125 ? 1 : rows.count - 1)) % rows.count
-            navigated = true
+        guard enabled(), !rows.isEmpty else { if !enabled() { dismiss() }; return false }
+        let plain = event.modifierFlags.intersection([.command, .control, .option, .shift]).isEmpty
+        if event.keyCode == 53, plain { dismiss(); return true }
+        // Tab always belongs to the shell, including while suggestions are visible.
+        if event.keyCode == 48 { dismiss(); return false }
+        if [UInt16(36), 76].contains(event.keyCode), plain, navigating {
+            _ = accept(selected)
             return true
         }
-        guard event.keyCode == 48, event.modifierFlags.intersection([.command, .control, .option]).isEmpty,
-              !rows.isEmpty, let current = draft() else { return false }
-        guard waitingFor == nil else { return true }
-        if let base = cycleBase {
-            guard current == base + inserted, inserted.utf8.allSatisfy({ $0 < 128 }) else { dismiss(); return false }
-            if !navigated { selected = (selected + (event.modifierFlags.contains(.shift) ? rows.count - 1 : 1)) % rows.count }
-            navigated = false
-            let next = String(rows[selected].value.dropFirst(base.count))
-            waitingFor = base + next
-            terminal.send(source: terminal, data: (Array(repeating: UInt8(127), count: inserted.utf8.count) + Array(next.utf8))[...])
-            inserted = next
-        } else {
-            guard rows[selected].value.hasPrefix(current) else { dismiss(); return false }
-            navigated = false
-            cycleBase = current
-            inserted = String(rows[selected].value.dropFirst(current.count))
-            waitingFor = current + inserted
-            terminal.send(source: terminal, data: Array(inserted.utf8)[...])
+        guard plain, draft() == suggestedDraft else { return false }
+        if event.keyCode == 125 {
+            if navigating { selected = (selected + 1) % rows.count }
+            else { navigating = true; selected = 0 }
+            return true
         }
-        return true
+        if event.keyCode == 126, navigating {
+            selected = (selected + rows.count - 1) % rows.count
+            return true
+        }
+        return false
     }
 }
 
@@ -186,6 +189,7 @@ enum CompletionLayout {
 
 struct CompletionPopup: View {
     @ObservedObject var model: TerminalCompletion
+    @State private var hovered: Int?
     var body: some View {
         GeometryReader { geometry in
           if !model.rows.isEmpty,
@@ -195,21 +199,28 @@ struct CompletionPopup: View {
                     ScrollView {
                         VStack(alignment: .leading, spacing: 2) {
                             ForEach(Array(model.rows.enumerated()), id: \.element.id) { index, row in
-                                HStack {
+                                Button { model.accept(index) } label: {
+                                  HStack {
                                     Text(row.value).font(.system(.body, design: .monospaced)).lineLimit(1)
                                     Spacer()
                                     Text(tr(row.detail)).font(.caption).foregroundStyle(.secondary).lineLimit(1)
-                                }.padding(5).background(index == model.selected ? Color.accentColor.opacity(0.25) : .clear).id(index)
+                                  }.padding(5)
+                                    .background((model.navigating && index == model.selected) || hovered == index ? Color.accentColor.opacity(0.25) : .clear)
+                                    .contentShape(Rectangle())
+                                }.buttonStyle(.plain).focusable(false)
+                                    .onHover { inside in hovered = inside ? index : (hovered == index ? nil : hovered) }
+                                    .id(index)
                             }
                         }
                     }.frame(height: rect.height - 44)
                     .onChange(of: model.selected) { value in proxy.scrollTo(value) }
+                    .onChange(of: model.navigating) { active in if active { proxy.scrollTo(model.selected) } }
                 }
-                Text("Up/Down: select    Tab: complete    Esc: shell").font(.caption).foregroundStyle(.secondary).lineLimit(1)
+                Text("Down: select    Enter or click: insert    Esc: close").font(.caption).foregroundStyle(.secondary).lineLimit(1)
             }.padding(10).frame(width: rect.width, height: rect.height)
                 .background(.regularMaterial).cornerRadius(8)
                 .position(x: rect.midX, y: rect.midY)
           }
-        }.allowsHitTesting(false)
+        }.allowsHitTesting(!model.rows.isEmpty)
     }
 }

@@ -379,3 +379,9 @@
 "Up/Down: select    Tab: complete    Esc: shell" = "↑/↓: vybrat    Tab: doplnit    Esc: shell";
 
 "Up and Down select a suggestion. Tab fills it; Tab and Shift-Tab cycle. Escape closes suggestions and restores shell history arrows. Enter runs only the text already inserted." = "Šipky nahoru a dolů vybírají návrh. Tab ho doplní; Tab a Shift-Tab přepínají. Escape zavře návrhy a vrátí šipky historii shellu. Enter spustí pouze již vložený text.";
+
+"Down enters suggestions. Up and Down select a row; Enter inserts it without running. A mouse click selects and inserts a row. Tab remains shell completion; Escape closes suggestions." = "Šipka dolů vstoupí do návrhů. Šipky nahoru a dolů vybírají řádek, Enter ho vloží bez spuštění. Kliknutí myší návrh rovnou vybere a vloží. Tab zůstává shellu, Escape zavře návrhy.";
+
+"Down: select    Enter or click: insert    Esc: close" = "↓: vybrat    Enter / klik: vložit    Esc: zavřít";
+
+"Domény a subdomény" = "Domény a subdomény";

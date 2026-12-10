@@ -379,3 +379,9 @@
 "Up/Down: select    Tab: complete    Esc: shell" = "Up/Down: select    Tab: complete    Esc: shell";
 
 "Up and Down select a suggestion. Tab fills it; Tab and Shift-Tab cycle. Escape closes suggestions and restores shell history arrows. Enter runs only the text already inserted." = "Up and Down select a suggestion. Tab fills it; Tab and Shift-Tab cycle. Escape closes suggestions and restores shell history arrows. Enter runs only the text already inserted.";
+
+"Down enters suggestions. Up and Down select a row; Enter inserts it without running. A mouse click selects and inserts a row. Tab remains shell completion; Escape closes suggestions." = "Down enters suggestions. Up and Down select a row; Enter inserts it without running. A mouse click selects and inserts a row. Tab remains shell completion; Escape closes suggestions.";
+
+"Down: select    Enter or click: insert    Esc: close" = "Down: select    Enter or click: insert    Esc: close";
+
+"Domény a subdomény" = "Domains and subdomains";

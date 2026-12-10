@@ -4,7 +4,7 @@
 
 A fast, native terminal by **ITcontrol**, built for working with several local and SSH sessions side by side.
 
-**Current source/Homebrew version: 0.17.6 · macOS 13+ · Apple Silicon build verified.** Windows and Linux are planned, not implemented. End users do not need Node.js, Java, Python, Homebrew, or Rust to run the macOS app.
+**Current source/Homebrew version: 0.17.7 · macOS 13+ · Apple Silicon build verified.** Windows and Linux are planned, not implemented. End users do not need Node.js, Java, Python, Homebrew, or Rust to run the macOS app.
 
 [Česky](docs/README.cs.md) · [User guide](docs/USAGE.md) · [Build](docs/BUILD.md) · [Architecture](docs/ARCHITECTURE.md) · [Roadmap](docs/ROADMAP.md)
 
@@ -77,7 +77,7 @@ termich
 
 Older Homebrew versions without `brew trust` can omit that line. This is our own tap. The app builds locally; it does not disable Gatekeeper. Quit any older ZIP copy before opening the Homebrew version. See [Homebrew installation and updates](docs/HOMEBREW.md). Intel, Linux and Windows binaries are not available yet.
 
-Version 0.17.6 is available as a Homebrew source build. The current downloadable ZIP is 0.17.4; the 0.17.6 ZIP update awaits local signing.
+Version 0.17.7 is available as a Homebrew source build. The current downloadable ZIP is 0.17.4; the 0.17.7 ZIP update awaits local signing.
 
 ## Screenshots
 
@@ -156,6 +156,6 @@ Option+Left/Right navigate by words. ⌘T opens the connection picker with the d
 
 ### Optional command suggestions
 
-In Settings > Keyboard, choose Native shell (default) or Termich suggestions. Termich completes local executable names and SSH aliases. In SSH sessions it suggests common command names and this connection's recorded history; it does not inspect remote executables or files. Suggestions require a recognized single-line prompt and the cursor at the end. Up/Down select a suggestion and keep it visible. Tab inserts without executing; Tab/Shift-Tab cycle ASCII suffixes; Escape restores native shell Tab and history arrows. Password prompts and leading-space private commands are excluded.
+In Settings > Keyboard, choose Native shell (default) or Termich suggestions. Termich completes local executable names and SSH aliases. In SSH sessions it suggests common command names and this connection's recorded history; it does not inspect remote executables or files. Suggestions require a recognized single-line prompt and the cursor at the end. Down enters suggestions at the first row; Up/Down navigate. Enter inserts the selected row without executing; a mouse click selects and inserts in one action. A subsequent Enter runs the command. Tab stays with the native shell; Escape closes suggestions. Password prompts and leading-space private commands are excluded.
 
 Homebrew adds a stable link at `~/Applications/Termich.app`, retained across upgrades. Launch Termich from that folder or Spotlight.

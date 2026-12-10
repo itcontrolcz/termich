@@ -132,3 +132,11 @@ Connection-label comparisons read the kernel hostname directly, without resolvin
 ### MC file navigation
 
 In the MC viewer, Home/End go to the start/end of the file. In the MC editor, Home/End move to line boundaries; Control-Home/Control-End go to file boundaries. On compact Mac keyboards, use Fn-Left/Fn-Right for Home/End and Control-Fn-Left/Control-Fn-Right for file boundaries. Page Up/Down and their modified variants are passed to the application.
+
+### Termich command suggestions
+
+Choose Termich suggestions in Settings > Keyboard. Typing shows possible completions without selecting one. Down enters the list at the first row; Up/Down select a row. Enter inserts that row into the terminal and closes the list, without submitting the command. A further Enter runs it. One mouse click selects and inserts a row. Tab and Shift-Tab remain with the shell; Escape dismisses the list.
+
+### Domains and HTTP status colors
+
+Domains and subdomains in plain output are colored using the Domains and subdomains category in the profile editor. HTTP response/access-log/status fields use the existing success (2xx), information (1xx/3xx), warning (4xx) and error (5xx) profile colors. Existing program colors take priority. HTTP matching does not color unrelated bare numbers. The offline domain matcher validates known TLDs and skips ambiguous common file extensions when used as simple file names.

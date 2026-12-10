@@ -32,3 +32,7 @@ The icon concept was generated with imagegen and approved by the project owner. 
 ## Original project code
 
 Termich's original code is available under the [MIT license](../LICENSE), copyright (c) 2026 ITcontrol. Third-party components and imported themes retain their respective licenses. Copies of the Termich and SwiftTerm licenses are also included in the application's `Contents/Resources/ThirdParty` directory.
+
+## IANA root-zone TLD data
+
+DomainSuffixes.swift contains an offline factual TLD snapshot from https://data.iana.org/TLD/tlds-alpha-by-domain.txt, version 2026121000 (2026-12-10). It is used only for local syntax highlighting; the application does not fetch it or resolve highlighted host names at runtime.
