@@ -110,9 +110,15 @@ func runChecks() -> Never {
         second.terminal.feed(text: "ONLY_SECOND_TERMINAL\r\n")
         store.query = "ONLY_FIRST"
         store.outputQuery = "ONLY_SECOND"
-        check(store.matchingSessions.map(\.id) == [first.id] && store.matchingOutputLines.count == 1, "Sidebar and active-output searches are independent")
+        check(store.matchingSessions.isEmpty && store.matchingOutputLines.count == 1, "Sidebar search excludes terminal output while output search remains independent")
         store.outputQuery = "ONLY_FIRST"
-        check(store.matchingOutputLines.isEmpty && store.matchingSessions.count == 1, "Active-output search excludes background sessions")
+        check(store.matchingOutputLines.isEmpty && store.matchingSessions.isEmpty, "Active-output search excludes background sessions")
+        first.context.updateDirectory("/ONLY_DIRECTORY")
+        first.context.updateTitle("ONLY_APPLICATION")
+        store.query = "ONLY_"
+        check(store.matchingSessions.isEmpty, "Sidebar search excludes paths, application titles and terminal contents")
+        store.query = "zsh"
+        check(store.matchingSessions.count == 2, "Sidebar search matches connection names")
         store.query = ""; store.outputQuery = ""
         store.toggleSplit()
         check(store.selected == second.id && store.secondary == first.id && store.activeID == first.id, "Split shows two distinct live sessions")

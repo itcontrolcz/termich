@@ -1,3 +1,3 @@
-# Termich 0.17.17
+# Termich 0.17.18
 
-- Ctrl+C v ukončeném SSH otevře výběr spojení s předvyplněným cílem k opravě. Nové spojení nahradí ukončený panel; při zrušení zůstane chybový výstup zachován.
+- Hledání v levém seznamu filtruje pouze názvy spojení a SSH aliasy. Odstraněno opakované prohledávání výstupu a uložené historie terminálů, které způsobovalo vysoké vytížení CPU a disku.

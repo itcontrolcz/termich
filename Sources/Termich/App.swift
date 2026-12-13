@@ -400,7 +400,7 @@ final class Store: ObservableObject {
         if startInitial, !restoreUpdateWorkspace(build: Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "") { openDefaultShell() }
     }
     var matchingSessions: [Session] {
-        sessions.filter { query.isEmpty || $0.displayName.localizedCaseInsensitiveContains(query) || $0.displayDetail.localizedCaseInsensitiveContains(query) || $0.title.localizedCaseInsensitiveContains(query) || $0.connection.detail.localizedCaseInsensitiveContains(query) || $0.terminal.getTerminal().searchBufferLines(containing: query, resultLimit: 0, stopAfterFirst: true).total > 0 }
+        sessions.filter { query.isEmpty || $0.displayName.localizedCaseInsensitiveContains(query) || $0.connection.label.localizedCaseInsensitiveContains(query) }
     }
     var outputSearch: (lines: [String], total: Int) {
         active?.terminal.getTerminal().searchBufferLines(containing: outputQuery) ?? ([], 0)
@@ -777,7 +777,7 @@ struct ContentView: View {
                         HStack { Text("OTEVŘENÁ SPOJENÍ").font(.system(size: 10, weight: .semibold)).tracking(1); Spacer(); Text("\(store.sessions.count)").font(.caption) }.foregroundStyle(green.opacity(0.65)).padding(.horizontal, 14).padding(.top, 12)
                         TextField("Hledat otevřená spojení…", text: $store.query)
                             .textFieldStyle(.roundedBorder).padding(.horizontal, 12)
-                            .help("Hledat v názvech, cílech a obsahu otevřených spojení")
+                            .help("Hledat v názvech otevřených spojení")
                         ScrollViewReader { proxy in
                           ScrollView {
                             LazyVStack(spacing: 1) {
