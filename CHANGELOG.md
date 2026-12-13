@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.17.17 — 2026-12-13
+
+- Use Ctrl+C in an ended SSH session to correct the connection target. The picker opens with the previous target filled in; choosing a new target replaces the ended panel, while cancelling preserves its error output.
+
 ## 0.17.16 — 2026-12-13
 
 - Keep the active connection visible in the sidebar when switching terminals or reopening the connection list.

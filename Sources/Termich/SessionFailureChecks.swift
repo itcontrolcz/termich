@@ -37,6 +37,24 @@ func checkSessionFailures(in directory: URL, check: (Bool, String) -> Void) {
     waitForExit(missing)
     check(missing.exitCode == 127 && missing.failed && missing.text.contains("exec failed") && store.active?.id == missing.id,
           "Missing executable exits the child with status 127 and leaves an actionable error in the original application")
+    let controlC = NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: .control, timestamp: 0, windowNumber: 0, context: nil, characters: "c", charactersIgnoringModifiers: "c", isARepeat: false, keyCode: 8)!
+    var sent: [UInt8] = []
+    missing.terminal.inputSink = { sent += $0 }
+    missing.terminal.keyDown(with: controlC)
+    check(store.showNew && store.replacementSessionID == missing.id && sent.isEmpty && store.sessions.contains(where: { $0.id == missing.id }),
+          "Control-C on an ended SSH session opens correction without discarding its error output")
+    store.showNew = false
+    check(store.replacementSessionID == nil && store.sessions.contains(where: { $0.id == missing.id }),
+          "Cancelling connection correction preserves the failed session")
+    missing.terminal.keyDown(with: controlC)
+    store.open(Connection(kind: "ssh", target: "corrected-fixture"))
+    let corrected = store.active!
+    check(corrected.connection.target == "corrected-fixture" && !store.sessions.contains(where: { $0.id == missing.id }) && store.sessions.count == 1,
+          "Choosing a corrected target replaces only the ended connection")
+    corrected.terminal.inputSink = { sent += $0 }
+    corrected.terminal.keyDown(with: controlC)
+    check(sent == [3] && !store.showNew, "Control-C in a live SSH session still sends ETX without opening the picker")
+    store.close(corrected)
     if missing.exitCode != 127 || !missing.text.contains("exec failed") {
         print("MISSING EXEC DIAGNOSTIC status=\(String(describing: missing.exitCode)) ended=\(missing.ended) text=\(missing.text)")
     }

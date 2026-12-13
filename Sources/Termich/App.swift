@@ -26,6 +26,7 @@ final class TerminalSurface: LocalProcessTerminalView {
     }
     var onFocus: (() -> Void)?
     var onCommandSubmitted: ((String) -> Void)?
+    var onEndedInterrupt: (() -> Bool)?
     var onScrollRequest: ((ScrollRequest) -> Void)?
     var inputSink: ((ArraySlice<UInt8>) -> Void)?
     var highlightingPaused = false
@@ -139,6 +140,7 @@ final class TerminalSurface: LocalProcessTerminalView {
         completion.inputWillChange(event)
         if event.modifierFlags.intersection([.command, .control, .option]) == .control,
            event.charactersIgnoringModifiers?.lowercased() == "c" || event.characters == "\u{3}" {
+            if onEndedInterrupt?() == true { return }
             // Submit ETX before any caret reveal, screen drawing or text services.
             send(source: self, data: [UInt8(3)][...])
             DispatchQueue.main.async { [weak self] in
@@ -300,7 +302,8 @@ final class Store: ObservableObject {
     var lastLinkedPageTimes: [UUID: TimeInterval] = [:]
     var visibleIDs: [UUID] { [selected, secondary].compactMap { $0 } + additionalPanes }
     var visibleSessions: [Session] { visibleIDs.compactMap { id in sessions.first { $0.id == id } } }
-    @Published var showNew = false
+    @Published var showNew = false { didSet { if !showNew { replacementSessionID = nil } } }
+    var replacementSessionID: UUID?
     @Published var showSettings = false
     @Published var showSSH = false
     @Published var showCommandHistory = false
@@ -448,6 +451,7 @@ final class Store: ObservableObject {
     }
     func toggleSplit() { setPaneCount(visibleIDs.count > 1 ? 1 : 2) }
     func open(_ c: Connection) {
+        let replacement = replacementSessionID.flatMap { id in sessions.first { $0.id == id && $0.ended } }
         showCommandHistory = false
         let s = Session(c, theme: theme)
         s.terminal.completion.enabled = { [weak self] in self?.completionMode == "termich" }
@@ -472,6 +476,13 @@ final class Store: ObservableObject {
             guard let self, let s else { return }
             self.commandHistory.record(command, connection: s.connection)
         }
+        s.terminal.onEndedInterrupt = { [weak self, weak s] in
+            guard let self, let s, s.ended, s.connection.kind == "ssh" else { return false }
+            self.focus(s.id)
+            self.replacementSessionID = s.id
+            self.showNew = true
+            return true
+        }
         s.terminal.onFocus = { [weak self, weak s] in
             guard let self, let s else { return }
             self.focus(s.id)
@@ -487,6 +498,7 @@ final class Store: ObservableObject {
             additionalPanes[index] = s.id; self.extraFocus = s.id
         } else if focusedRight && secondary != nil { secondary = s.id } else { selected = s.id }
         showNew = false
+        if let replacement { close(replacement) }
         history.removeAll { $0 == c }; history.insert(c, at: 0); history = Array(history.prefix(100))
         do {
             try FileManager.default.createDirectory(at: historyURL.deletingLastPathComponent(), withIntermediateDirectories: true)
@@ -688,7 +700,13 @@ struct NewConnection: View {
                 store.open(connection)
             }
             HStack { Spacer(); Button("Otevřít spojení") { connect() }.keyboardShortcut(.defaultAction).disabled(matches.isEmpty) }
-        }.padding(24).frame(width: 590, height: 460).onAppear { candidates = store.candidates(); selection = matches.first?.id }
+        }.padding(24).frame(width: 590, height: 460).onAppear {
+            candidates = store.candidates()
+            if let id = store.replacementSessionID, let session = store.sessions.first(where: { $0.id == id }) {
+                query = session.connection.target
+            }
+            selection = matches.first?.id
+        }
             .onChange(of: query) { _ in selection = matches.first?.id }
             .onMoveCommand { direction in
                 if direction == .down { moveSelection(1) }
