@@ -6,6 +6,19 @@
     <description>Termich for macOS</description>
     <language>en</language>
     <item>
+      <title>Termich 0.17.18</title>
+      <pubDate>Sun, 13 Dec 2026 20:04:37 +0000</pubDate>
+      <sparkle:version>63</sparkle:version>
+      <sparkle:shortVersionString>0.17.18</sparkle:shortVersionString>
+      <sparkle:minimumSystemVersion>13.0.0</sparkle:minimumSystemVersion>
+      <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
+      <description sparkle:format="markdown"># Termich 0.17.18
+
+- Limit sidebar search to connection names and SSH aliases. Stop repeatedly scanning terminal output and saved scrollback while filtering connections, avoiding excessive CPU and disk activity.
+</description>
+      <enclosure url="https://github.com/itcontrolcz/termich/releases/download/v0.17.18/Termich-0.17.18-macOS-arm64.zip" sparkle:edSignature="952WolKbKbMbJxeP/jB4EjUI8pxfE/47oeHagVip028M4Fr/KGYsSxtztr8VCMAU1pbMihX0xAHEIyc37cAyAw==" sparkle:os="macos" length="4894888" type="application/octet-stream" />
+    </item>
+    <item>
       <title>Termich 0.17.17</title>
       <pubDate>Sun, 13 Dec 2026 08:46:33 +0000</pubDate>
       <sparkle:version>62</sparkle:version>
