@@ -1,3 +1,3 @@
-# Termich 0.17.15
+# Termich 0.17.16
 
-- Fix overly bright bold white text in MC and other full-screen applications.
+- Keep the active connection visible in the sidebar when switching terminals or reopening the connection list.

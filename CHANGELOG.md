@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.17.16 — 2026-12-13
+
+- Keep the active connection visible in the sidebar when switching terminals or reopening the connection list.
+
 ## 0.17.15 — 2026-12-11
 
 - Fix overly bright bold white text in MC and other full-screen applications.

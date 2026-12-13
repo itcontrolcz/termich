@@ -760,13 +760,23 @@ struct ContentView: View {
                         TextField("Hledat otevřená spojení…", text: $store.query)
                             .textFieldStyle(.roundedBorder).padding(.horizontal, 12)
                             .help("Hledat v názvech, cílech a obsahu otevřených spojení")
-                        ScrollView {
+                        ScrollViewReader { proxy in
+                          ScrollView {
                             LazyVStack(spacing: 1) {
                                 ForEach(filtered) { s in
                                     SessionRow(session: s, selected: !store.showCommandHistory && s.id == store.activeID, select: { store.select(s.id) }, close: { if s.ended { store.close(s) } else { store.pendingClose = s } })
+                                        .id(s.id)
                                 }
                                 if store.historyTabOpen { CommandHistoryTab(store: store) }
                             }
+                          }
+                          .onAppear { if let id = store.activeID { proxy.scrollTo(id) } }
+                          .onChange(of: store.activeID) { id in
+                              if let id { proxy.scrollTo(id) }
+                          }
+                          .onChange(of: filtered.map(\.id)) { _ in
+                              if let id = store.activeID { proxy.scrollTo(id) }
+                          }
                         }
                         Button { store.showNew = true } label: {
                             HStack { Label("Nové spojení", systemImage: "plus"); Spacer(minLength: 0) }

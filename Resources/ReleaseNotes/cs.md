@@ -1,3 +1,3 @@
-# Termich 0.17.15
+# Termich 0.17.16
 
-- Opravená příliš jasná tučná bílá v MC a dalších celoobrazovkových aplikacích.
+- Při přepínání terminálů nebo opětovném otevření seznamu spojení posunout seznam tak, aby bylo aktivní spojení viditelné.
