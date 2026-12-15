@@ -14,6 +14,8 @@ func runChecks() -> Never {
     do {
         try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: dir) }
+        checkInsertLines(check: check)
+        checkMCF4(in: dir.appendingPathComponent("mc-f4"), check: check)
         checkIndependentThemes(in: dir, check: check)
         checkTextBrightness(in: dir, check: check)
         checkCopyAfterResize(check: check)

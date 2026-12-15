@@ -2167,9 +2167,10 @@ open class Terminal {
         if buffer.y < buffer.scrollTop || buffer.y > buffer.scrollBottom {
             return
         }
-        // to prevent a Denial of Service
-        let maxLines = buffer.lines.maxLength * 2
-        var p = min (maxLines, max (pars.count == 0 ? 1 : pars [0], 1))
+        // Only rows from the cursor to the scrolling boundary can be inserted.
+        // Scrollback capacity can be Int.max and must not enter this arithmetic.
+        let maxLines = buffer.scrollBottom - buffer.y + 1
+        let p = min (maxLines, max (pars.count == 0 ? 1 : pars [0], 1))
         let row = buffer.y + buffer.yBase
         
         let scrollBottomRowsOffset = rows - 1 - buffer.scrollBottom
@@ -2179,7 +2180,7 @@ open class Terminal {
         if marginMode {
             if buffer.x >= buffer.marginLeft && buffer.x <= buffer.marginRight {
                 let columnCount = buffer.marginRight-buffer.marginLeft+1
-                let rowCount = buffer.scrollBottom-buffer.scrollTop
+                let rowCount = buffer.scrollBottom-buffer.y
                 for _ in 0..<p {
                     for i in (0..<rowCount).reversed() {
                         let src = buffer.lines [row+i]
@@ -2194,7 +2195,6 @@ open class Terminal {
             }
         } else {
             for _ in 0..<p {
-                p -= 1
                 // test: echo -e '\e[44m\e[1L\e[0m'
                 // blankLine(true) - xterm/linux behavior
                 buffer.lines.splice (start: scrollBottomAbsolute - 1, deleteCount: 1, items: [],

@@ -1,3 +1,3 @@
-# Termich 0.17.18
+# Termich 0.17.19
 
-- Hledání v levém seznamu filtruje pouze názvy spojení a SSH aliasy. Odstraněno opakované prohledávání výstupu a uložené historie terminálů, které způsobovalo vysoké vytížení CPU a disku.
+- Opraven pád aplikace při otevření editoru MC klávesou F4 nebo při vkládání řádků v terminálu s neomezenou historií.

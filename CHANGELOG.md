@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.17.19 — 2026-12-15
+
+- Fix an application crash when opening the MC editor with F4 or inserting terminal lines with unlimited scrollback enabled.
+
 ## 0.17.18 — 2026-12-13
 
 - Limit sidebar search to connection names and SSH aliases. Stop repeatedly scanning terminal output and saved scrollback while filtering connections, avoiding excessive CPU and disk activity.

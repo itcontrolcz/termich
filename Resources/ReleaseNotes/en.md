@@ -1,3 +1,3 @@
-# Termich 0.17.18
+# Termich 0.17.19
 
-- Limit sidebar search to connection names and SSH aliases. Stop repeatedly scanning terminal output and saved scrollback while filtering connections, avoiding excessive CPU and disk activity.
+- Fix an application crash when opening the MC editor with F4 or inserting terminal lines with unlimited scrollback enabled.
