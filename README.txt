@@ -1,4 +1,4 @@
-Termich 0.17.19
+Termich 0.17.20
 
 Native macOS terminal with a searchable left session list, 1–4 live panes,
 SSH suggestions from history and ~/.ssh/config, configurable shell, editable
@@ -103,3 +103,5 @@ In Settings > Keyboard, choose Native shell (default) or Termich suggestions. Te
 Homebrew adds a stable link at `~/Applications/Termich.app`, retained across upgrades. Launch Termich from that folder or Spotlight.
 
 Download the macOS ZIP from GitHub Releases, or install through Homebrew.
+
+Ctrl+R opens searchable command history for the current connection at a recognized single-line shell prompt. Type to filter, use Up/Down to select, Enter or click to insert without running, and Escape to keep the draft. Settings > Keyboard can restore native shell Ctrl+R. The search uses commands recorded locally by Termich, including for SSH sessions.

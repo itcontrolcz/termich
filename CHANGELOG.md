@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.17.20 — 2026-12-16
+
+- Add Ctrl+R command-history search for the current connection, with text filtering, arrow-key selection and insertion without execution. Escape preserves the original draft. Keyboard settings can restore native shell Ctrl+R; full-screen applications keep their own shortcut.
+
 ## 0.17.19 — 2026-12-15
 
 - Fix an application crash when opening the MC editor with F4 or inserting terminal lines with unlimited scrollback enabled.

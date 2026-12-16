@@ -167,10 +167,10 @@ final class HistoryDatabase {
         try execute("INSERT INTO commands(target,command,time,command_folded,target_folded) VALUES(?,?,?,?,?)", values: [target, command, String(Date().timeIntervalSince1970), Self.folded(command), Self.folded(target)])
         cache.removeAllObjects()
     }
-    func page(_ query: String, target: String?, before: Int64?, limit: Int) throws -> [CommandHistory.Entry] {
+    func page(_ query: String, target: String?, before: Int64?, limit: Int, commandsOnly: Bool = false) throws -> [CommandHistory.Entry] {
         let query = Self.folded(query)
         let limit = min(max(limit, 1), 501)
-        let cacheKey = ([query, target.map { "target:" + $0 } ?? "all", before.map(String.init) ?? "", String(limit)] as NSArray).description as NSString
+        let cacheKey = ([query, target.map { "target:" + $0 } ?? "all", before.map(String.init) ?? "", String(limit), commandsOnly ? "commands" : "commands-and-targets"] as NSArray).description as NSString
         if let cached = cache.object(forKey: cacheKey) { return cached.entries }
         let filter = (target == nil ? "" : "c.target=? AND ") + "c.id<? AND NOT EXISTS (SELECT 1 FROM commands newer WHERE newer.target=c.target AND newer.command=c.command AND newer.id>c.id)"
         let filterValues: [String?] = (target.map { [$0] } ?? []) + [String(before ?? Int64.max), String(limit)]
@@ -180,9 +180,11 @@ final class HistoryDatabase {
             let glob = "*" + query.map { char -> String in
                 switch char { case "[": return "[[]"; case "*": return "[*]"; case "?": return "[?]"; default: return String(char) }
             }.joined() + "*"
-            rows = try entries(sql: "WITH hits AS (SELECT rowid FROM command_index WHERE command_folded GLOB ? UNION SELECT rowid FROM command_index WHERE target_folded GLOB ?) SELECT \(columns) FROM commands c JOIN hits ON hits.rowid=c.id WHERE \(filter) ORDER BY c.id DESC LIMIT ?", values: [glob, glob] + filterValues)
+            let hits = commandsOnly ? "SELECT rowid FROM command_index WHERE command_folded GLOB ?" : "SELECT rowid FROM command_index WHERE command_folded GLOB ? UNION SELECT rowid FROM command_index WHERE target_folded GLOB ?"
+            rows = try entries(sql: "WITH hits AS (\(hits)) SELECT \(columns) FROM commands c JOIN hits ON hits.rowid=c.id WHERE \(filter) ORDER BY c.id DESC LIMIT ?", values: (commandsOnly ? [glob] : [glob, glob]) + filterValues)
         } else {
-            rows = try entries(sql: "SELECT \(columns) FROM commands c WHERE (instr(c.command_folded,?)>0 OR instr(c.target_folded,?)>0) AND \(filter) ORDER BY c.id DESC LIMIT ?", values: [query, query] + filterValues)
+            let match = commandsOnly ? "instr(c.command_folded,?)>0" : "(instr(c.command_folded,?)>0 OR instr(c.target_folded,?)>0)"
+            rows = try entries(sql: "SELECT \(columns) FROM commands c WHERE \(match) AND \(filter) ORDER BY c.id DESC LIMIT ?", values: (commandsOnly ? [query] : [query, query]) + filterValues)
         }
         cache.setObject(CachedPage(rows), forKey: cacheKey, cost: rows.reduce(0) { $0 + $1.command.utf8.count + $1.target.utf8.count + 128 })
         return rows

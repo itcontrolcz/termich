@@ -429,3 +429,13 @@
 "The connection could not be started. The output remains below." = "Spojení se nepodařilo spustit. Výstup zůstává níže.";
 
 "Reconnect" = "Připojit znovu";
+
+"Search command history · current connection" = "Hledat příkaz · aktuální spojení";
+"Search commands…" = "Hledat příkazy…";
+"Load older commands" = "Načíst starší příkazy";
+"No matching commands" = "Žádné odpovídající příkazy";
+"↑ ↓: select    Enter or click: insert    Esc: close" = "↑ ↓: vybrat    Enter / klik: vložit    Esc: zavřít";
+"The terminal input changed. Close search and try again." = "Vstup terminálu se změnil. Zavřete hledání a zkuste to znovu.";
+"Ctrl+R command history" = "Ctrl+R: historie příkazů";
+"Termich history search" = "Hledání v historii Termichu";
+"Search recorded commands for the current connection. Enter inserts without running; Escape keeps the original draft." = "Hledá v zaznamenaných příkazech aktuálního spojení. Enter vloží příkaz bez spuštění; Escape zachová rozepsaný řádek.";

@@ -20,6 +20,7 @@ func runChecks() -> Never {
         checkTextBrightness(in: dir, check: check)
         checkCopyAfterResize(check: check)
         checkCompletion(in: dir, check: check)
+        checkTerminalHistorySearch(in: dir, check: check)
         checkSSHConfiguration(in: dir, check: check)
         checkSessionPresentation(in: dir, check: check)
         checkSessionFailures(in: dir, check: check)

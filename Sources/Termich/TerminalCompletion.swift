@@ -90,14 +90,15 @@ final class TerminalCompletion: ObservableObject {
     private var previousDraft: String?
     private var suggestedDraft: String?
     init(terminal: TerminalSurface) { self.terminal = terminal }
-    static func draft(_ line: String) -> String? {
+    static func draft(_ line: String, allowEmpty: Bool = false) -> String? {
         // Accepted prompt syntax only: no guessing at passwords or arbitrary program input.
         guard line.utf8.count < 4096,
               let regex = try? NSRegularExpression(pattern: #"^(?:\[[^\]\r\n]*[A-Za-z0-9_.-]+@[^\]\r\n]+\]|[A-Za-z0-9_.-]+@[^\s]+(?:\s+[^#$%❯>\r\n]*)?)\s*[#$%❯>] (.*)$"#),
               let match = regex.firstMatch(in: line, range: NSRange(line.startIndex..., in: line)),
               let range = Range(match.range(at: 1), in: line) else { return nil }
         let value = String(line[range])
-        guard !value.isEmpty, value.first?.isWhitespace == false, CommandSuggestion.safe(value) else { return nil }
+        if value.isEmpty { return allowEmpty ? "" : nil }
+        guard value.first?.isWhitespace == false, CommandSuggestion.safe(value) else { return nil }
         return value
     }
     private func draft(requireFocus: Bool = true) -> String? {

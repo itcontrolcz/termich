@@ -4,7 +4,7 @@
 
 A fast, native terminal by **ITcontrol**, built for working with several local and SSH sessions side by side.
 
-**Current source/Homebrew version: 0.17.19 · macOS 13+ · Apple Silicon build verified.** Windows and Linux are planned, not implemented. End users do not need Node.js, Java, Python, Homebrew, or Rust to run the macOS app.
+**Current source/Homebrew version: 0.17.20 · macOS 13+ · Apple Silicon build verified.** Windows and Linux are planned, not implemented. End users do not need Node.js, Java, Python, Homebrew, or Rust to run the macOS app.
 
 [Česky](docs/README.cs.md) · [User guide](docs/USAGE.md) · [Build](docs/BUILD.md) · [Architecture](docs/ARCHITECTURE.md) · [Roadmap](docs/ROADMAP.md)
 
@@ -164,3 +164,5 @@ Option+Left/Right navigate by words. ⌘T opens the connection picker with the d
 In Settings > Keyboard, choose Native shell (default) or Termich suggestions. Termich completes local executable names and SSH aliases. In SSH sessions it suggests common command names and this connection's recorded history; it does not inspect remote executables or files. Suggestions require a recognized single-line prompt and the cursor at the end. Down enters suggestions at the first row; Up/Down navigate. Enter inserts the selected row without executing; a mouse click selects and inserts in one action. A subsequent Enter runs the command. Tab stays with the native shell; Escape closes suggestions. Password prompts and leading-space private commands are excluded.
 
 Homebrew adds a stable link at `~/Applications/Termich.app`, retained across upgrades. Launch Termich from that folder or Spotlight.
+
+Ctrl+R opens searchable command history for the current connection at a recognized single-line shell prompt. Type to filter, use Up/Down to select, Enter or click to insert without running, and Escape to keep the draft. Settings > Keyboard can restore native shell Ctrl+R. The search uses commands recorded locally by Termich, including for SSH sessions.

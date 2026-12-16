@@ -13,6 +13,7 @@ struct Connection: Identifiable, Codable, Hashable {
 
 final class TerminalSurface: LocalProcessTerminalView {
     lazy var completion = TerminalCompletion(terminal: self)
+    lazy var historySearch = TerminalHistorySearch(terminal: self)
     var onPromptObserved: ((String) -> Void)?
     private var promptObservationPending = false
     private func observePromptAfterOutput() {
@@ -136,6 +137,9 @@ final class TerminalSurface: LocalProcessTerminalView {
         cancelSelectionScrolling()
         if clipboardShortcut(event) { return }
         if event.modifierFlags.contains(.command) { return }
+        if event.modifierFlags.intersection([.command, .control, .option, .shift]) == .control,
+           event.charactersIgnoringModifiers?.lowercased() == "r" || event.characters == "\u{12}",
+           historySearch.begin() { return }
         if completion.handle(event) { return }
         completion.inputWillChange(event)
         if event.modifierFlags.intersection([.command, .control, .option]) == .control,
@@ -325,6 +329,12 @@ final class Store: ObservableObject {
     @Published var highlightingPaused = false {
         didSet { sessions.forEach { $0.terminal.highlightingPaused = highlightingPaused; $0.terminal.needsDisplay = true } }
     }
+    @Published var historySearchMode: String {
+        didSet {
+            preferences.set(historySearchMode, forKey: "historySearchMode")
+            sessions.forEach { if $0.terminal.historySearch.shown { $0.terminal.historySearch.dismiss() } }
+        }
+    }
     @Published var completionMode: String {
         didSet {
             preferences.set(completionMode, forKey: "completionMode")
@@ -381,6 +391,7 @@ final class Store: ObservableObject {
         self.preferences = preferences
         self.commandHistory = commandHistory
         self.historyResults = HistoryResults(history: commandHistory)
+        self.historySearchMode = preferences.string(forKey: "historySearchMode") == "shell" ? "shell" : "termich"
         self.completionMode = preferences.string(forKey: "completionMode") == "termich" ? "termich" : "shell"
         self.optionMetaMode = OptionMetaMode(rawValue: preferences.string(forKey: "optionMetaMode") ?? "none") ?? .none
         self.languageChoice = preferences.string(forKey: "appLanguage") ?? ""
@@ -458,6 +469,9 @@ final class Store: ObservableObject {
         s.terminal.completion.isLocal = { [weak s] in s?.connection.kind == "shell" && s?.context.reportsRemoteHost == false }
         s.terminal.completion.history = commandHistory
         s.terminal.completion.target = c.id
+        s.terminal.historySearch.history = commandHistory
+        s.terminal.historySearch.target = c.id
+        s.terminal.historySearch.enabled = { [weak self, weak s] in self?.historySearchMode == "termich" && s?.ended == false }
         s.promptStyle = promptStyle
         s.terminal.optionMetaMode = optionMetaMode
         s.terminal.highlightingPaused = highlightingPaused
@@ -617,6 +631,7 @@ struct TerminalPane: View {
             }
             TerminalHost(session: session, initiallyFocused: focused).id(session.id)
                 .overlay(alignment: .bottomLeading) { CompletionPopup(model: session.terminal.completion) }
+                .overlay { TerminalHistorySearchPopup(model: session.terminal.historySearch) }
                 .padding(.horizontal, 12).padding(.top, 6).padding(.bottom, 10)
                 .background(terminalContentTheme.backgroundColor)
         }.frame(minWidth: 200, maxWidth: .infinity, maxHeight: .infinity)
@@ -891,6 +906,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         if CommandLine.arguments.contains("--mc-selection-check") { runMCSelectionChecks() }
         if CommandLine.arguments.contains("--application-color-check") { runApplicationColorChecks() }
         if CommandLine.arguments.contains("--insert-lines-check") { runInsertLineChecks() }
+        if CommandLine.arguments.contains("--history-search-check") { runTerminalHistorySearchChecks() }
         if CommandLine.arguments.contains("--self-test") { runChecks() }
     }
     var body: some Scene {

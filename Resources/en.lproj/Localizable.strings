@@ -429,3 +429,13 @@
 "The connection could not be started. The output remains below." = "The connection could not be started. The output remains below.";
 
 "Reconnect" = "Reconnect";
+
+"Search command history · current connection" = "Search command history · current connection";
+"Search commands…" = "Search commands…";
+"Load older commands" = "Load older commands";
+"No matching commands" = "No matching commands";
+"↑ ↓: select    Enter or click: insert    Esc: close" = "↑ ↓: select    Enter or click: insert    Esc: close";
+"The terminal input changed. Close search and try again." = "The terminal input changed. Close search and try again.";
+"Ctrl+R command history" = "Ctrl+R command history";
+"Termich history search" = "Termich history search";
+"Search recorded commands for the current connection. Enter inserts without running; Escape keeps the original draft." = "Search recorded commands for the current connection. Enter inserts without running; Escape keeps the original draft.";

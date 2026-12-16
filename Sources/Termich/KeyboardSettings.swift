@@ -44,6 +44,12 @@ struct KeyboardSettings: View {
                 .font(.caption).foregroundStyle(.secondary)
             Text("SSH sessions use this connection's command history and common command names. Remote files and installed programs are completed by the native shell.")
                 .font(.caption).foregroundStyle(.secondary)
+            Divider()
+            Picker(tr("Ctrl+R command history"), selection: $store.historySearchMode) {
+                Text(tr("Termich history search")).tag("termich")
+                Text(tr("Native shell")).tag("shell")
+            }
+            Text(tr("Search recorded commands for the current connection. Enter inserts without running; Escape keeps the original draft.")).font(.caption).foregroundStyle(.secondary)
             Spacer()
         }.padding(20).frame(maxWidth: .infinity, alignment: .leading)
     }

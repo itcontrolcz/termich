@@ -77,9 +77,9 @@ final class CommandHistory: ObservableObject {
         queue.sync { (try? backend.page(query, target: connection?.id, before: nil, limit: limit)) ?? [] }
     }
     @discardableResult
-    func loadPage(_ query: String, target: String?, before: Int64?, completion: @escaping (Result<[Entry], Error>) -> Void) -> DispatchWorkItem {
+    func loadPage(_ query: String, target: String?, before: Int64?, commandsOnly: Bool = false, completion: @escaping (Result<[Entry], Error>) -> Void) -> DispatchWorkItem {
         let item = DispatchWorkItem { [self] in
-            let result = Result { try backend.page(query, target: target, before: before, limit: 201) }
+            let result = Result { try backend.page(query, target: target, before: before, limit: 201, commandsOnly: commandsOnly) }
             DispatchQueue.main.async { completion(result) }
         }
         queue.async(execute: item)

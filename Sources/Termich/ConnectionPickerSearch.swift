@@ -21,6 +21,7 @@ struct ConnectionPickerSearch: NSViewRepresentable {
     let onMove: (Int) -> Void
     let onSubmit: () -> Void
     let onCancel: () -> Void
+    var placeholder = "Hledat shell, SSH alias nebo user@host…"
 
     func makeCoordinator() -> Coordinator { Coordinator(self) }
     func makeNSView(context: Context) -> ConnectionPickerSearchField {
@@ -32,12 +33,12 @@ struct ConnectionPickerSearch: NSViewRepresentable {
         field.font = .systemFont(ofSize: NSFont.systemFontSize)
         field.delegate = context.coordinator
         field.setContentHuggingPriority(.defaultLow, for: .horizontal)
-        field.setAccessibilityLabel(tr("Hledat shell, SSH alias nebo user@host…"))
+        field.setAccessibilityLabel(tr(placeholder))
         return field
     }
     func updateNSView(_ field: ConnectionPickerSearchField, context: Context) {
         context.coordinator.parent = self
-        field.placeholderString = tr("Hledat shell, SSH alias nebo user@host…")
+        field.placeholderString = tr(placeholder)
         if field.stringValue != text { field.stringValue = text }
     }
     final class Coordinator: NSObject, NSTextFieldDelegate {

@@ -1,3 +1,3 @@
-# Termich 0.17.19
+# Termich 0.17.20
 
-- Fix an application crash when opening the MC editor with F4 or inserting terminal lines with unlimited scrollback enabled.
+- Add Ctrl+R command-history search for the current connection, with text filtering, arrow-key selection and insertion without execution. Escape preserves the original draft. Keyboard settings can restore native shell Ctrl+R; full-screen applications keep their own shortcut.
