@@ -6,6 +6,19 @@
     <description>Termich for macOS</description>
     <language>en</language>
     <item>
+      <title>Termich 0.17.20</title>
+      <pubDate>Wed, 16 Dec 2026 12:18:30 +0000</pubDate>
+      <sparkle:version>65</sparkle:version>
+      <sparkle:shortVersionString>0.17.20</sparkle:shortVersionString>
+      <sparkle:minimumSystemVersion>13.0.0</sparkle:minimumSystemVersion>
+      <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
+      <description sparkle:format="markdown"># Termich 0.17.20
+
+- Add Ctrl+R command-history search for the current connection, with text filtering, arrow-key selection and insertion without execution. Escape preserves the original draft. Keyboard settings can restore native shell Ctrl+R; full-screen applications keep their own shortcut.
+</description>
+      <enclosure url="https://github.com/itcontrolcz/termich/releases/download/v0.17.20/Termich-0.17.20-macOS-arm64.zip" sparkle:edSignature="+xB2v2c5G10jMZvjdaA/V1ty3iNMYs/Fc0wq+ZGjFFX2HUFY2A10hpL/xdE+RDIGjLL9r4cl2vDeyGj9Gh1GDA==" sparkle:os="macos" length="4944338" type="application/octet-stream" />
+    </item>
+    <item>
       <title>Termich 0.17.19</title>
       <pubDate>Tue, 15 Dec 2026 15:49:33 +0000</pubDate>
       <sparkle:version>64</sparkle:version>
