@@ -578,7 +578,7 @@ open class TerminalView: NSView, NSTextInputClient, NSUserInterfaceValidations, 
             
             if let payload = getPayload(for: event) as? String {
                 previewUrl (payload: payload)
-            }
+            } else { removePreviewUrl() }
         } else {
             turnOffUrlPreview ()
         }
@@ -1062,10 +1062,19 @@ open class TerminalView: NSView, NSTextInputClient, NSUserInterfaceValidations, 
     public var selectionMouseButtons: () -> Int = { NSEvent.pressedMouseButtons }
     public func cancelSelectionScrolling() { stopSelectionAutoScroll() }
     private var localSelectionGesture = false
+    private var commandLinkStart: String?
+    /// Optional application handler; otherwise links go to the terminal delegate.
+    public var linkActivated: ((String, [String:String]) -> Void)?
+    private static let plainLinkPattern = try! NSRegularExpression(pattern: #"https?://[^\s<>"'\p{Cc}]+"#, options: .caseInsensitive)
     open override func mouseDown(with event: NSEvent) {
         stopSelectionAutoScroll()
         alternateSelectionCapture = nil
         didSelectionDrag = false
+        commandLinkStart = nil
+        if event.modifierFlags.contains(.command), let payload = getPayload(for: event) as? String {
+            commandLinkStart = payload
+            return
+        }
         // Fn selects terminal text on macOS, including inside mouse-aware applications.
         localSelectionGesture = event.modifierFlags.contains(.function) || mouseModifierFlags().contains(.function) || functionKeyHeld || !allowMouseReporting || !terminal.mouseMode.sendButtonPress()
         if !localSelectionGesture && allowMouseReporting && terminal.mouseMode.sendButtonPress() {
@@ -1102,8 +1111,37 @@ open class TerminalView: NSView, NSTextInputClient, NSUserInterfaceValidations, 
     func getPayload (for event: NSEvent) -> Any?
     {
         let hit = calculateMouseHit(with: event).grid
-        let cd = terminal.buffer.lines [terminal.buffer.yDisp+hit.row][hit.col]
-        return cd.getPayload()
+        guard hit.row >= 0, hit.row < terminal.rows else { return nil }
+        let row = terminal.buffer.yDisp + hit.row
+        guard row >= 0, row < terminal.buffer.lines.count else { return nil }
+        let cd = terminal.buffer.lines[row][hit.col]
+        if let payload = cd.getPayload() { return payload }
+        var first = row, last = row
+        while first > 0 && row - first < 32 && terminal.buffer.lines[first].isWrapped { first -= 1 }
+        while last + 1 < terminal.buffer.lines.count && last - first < 32 && terminal.buffer.lines[last + 1].isWrapped { last += 1 }
+        var text = "", offset = 0
+        for index in first...last {
+            let line = terminal.buffer.lines[index]
+            if index < row { offset += line.translateToString().utf16.count }
+            if index == row { offset += line.translateToString(startCol: 0, endCol: hit.col).utf16.count }
+            text += line.translateToString()
+            if text.utf16.count > 16_384 { return nil }
+        }
+        let ns = text as NSString
+        for match in Self.plainLinkPattern.matches(in: text, range: NSRange(location: 0, length: ns.length)) {
+            var value = ns.substring(with: match.range)
+            while let c = value.last {
+                if c == "." || c == "," { value.removeLast(); continue }
+                let pairs: [Character: Character] = [")": "(", "]": "[", "}": "{"]
+                if let opening = pairs[c], value.filter({ $0 == c }).count > value.filter({ $0 == opening }).count { value.removeLast(); continue }
+                break
+            }
+            if offset >= match.range.location && offset < match.range.location + value.utf16.count,
+               let url = URL(string: value), url.host?.isEmpty == false {
+                return ";" + value
+            }
+        }
+        return nil
     }
     
     var didSelectionDrag: Bool = false
@@ -1111,12 +1149,15 @@ open class TerminalView: NSView, NSTextInputClient, NSUserInterfaceValidations, 
     public override func mouseUp(with event: NSEvent) {
         stopSelectionAutoScroll()
         finishAlternateSelection(at: convert(event.locationInWindow, from: nil))
-        if event.modifierFlags.contains(.command){
-            if let payload = getPayload(for: event) as? String {
-                if let (url, params) = urlAndParamsFrom(payload: payload) {
-                    terminalDelegate?.requestOpenLink(source: self, link: url, params: params)
-                }
+        if let payload = commandLinkStart {
+            commandLinkStart = nil
+            if !didSelectionDrag, event.modifierFlags.contains(.command), getPayload(for: event) as? String == payload,
+               let (url, params) = urlAndParamsFrom(payload: payload) {
+                if let linkActivated { linkActivated(url, params) }
+                else { terminalDelegate?.requestOpenLink(source: self, link: url, params: params) }
             }
+            localSelectionGesture = false
+            return
         }
         defer { localSelectionGesture = false }
         if !localSelectionGesture && allowMouseReporting && terminal.mouseMode.sendButtonRelease() {
@@ -1133,6 +1174,7 @@ open class TerminalView: NSView, NSTextInputClient, NSUserInterfaceValidations, 
     }
     
     public override func mouseDragged(with event: NSEvent) {
+        if commandLinkStart != nil { didSelectionDrag = true; return }
         let mouseHit = calculateMouseHit(with: event)
         let hit = mouseHit.grid
         if !localSelectionGesture && allowMouseReporting {
@@ -1176,7 +1218,7 @@ open class TerminalView: NSView, NSTextInputClient, NSUserInterfaceValidations, 
     // the input might be ill-formed, so we might return nil in that case
     func urlAndParamsFrom (payload: String) -> (String, [String:String])?
     {
-        let split = payload.split(separator: ";", maxSplits: Int.max, omittingEmptySubsequences: false)
+        let split = payload.split(separator: ";", maxSplits: 1, omittingEmptySubsequences: false)
         if split.count > 1 {
             let pairs = split [0].split (separator: ":")
             var params: [String:String] = [:]
@@ -1195,6 +1237,7 @@ open class TerminalView: NSView, NSTextInputClient, NSUserInterfaceValidations, 
     func previewUrl (payload: String)
     {
         if let (url, _) = urlAndParamsFrom(payload: payload) {
+            NSCursor.pointingHand.set()
             if let up = urlPreview {
                 up.stringValue = url
                 up.sizeToFit()
@@ -1222,6 +1265,7 @@ open class TerminalView: NSView, NSTextInputClient, NSUserInterfaceValidations, 
         if let urlPreview = self.urlPreview {
             urlPreview.removeFromSuperview()
             self.urlPreview = nil
+            NSCursor.iBeam.set()
         }
     }
     
@@ -1230,7 +1274,7 @@ open class TerminalView: NSView, NSTextInputClient, NSUserInterfaceValidations, 
         if commandActive {
             if let payload = getPayload(for: event) as? String {
                 previewUrl (payload: payload)
-            }
+            } else { removePreviewUrl() }
         }
         
         if terminal.mouseMode.sendMotionEvent() {

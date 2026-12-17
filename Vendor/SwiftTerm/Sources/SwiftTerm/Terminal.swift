@@ -349,7 +349,6 @@ open class Terminal {
     var refreshEnd = -1
     var scrollInvariantRefreshStart = Int.max
     var scrollInvariantRefreshEnd = -1
-    var userScrolling = false
     var lineFeedMode = false
     
     // We do not implement smooth scrolling here, dubious value, but
@@ -4760,6 +4759,8 @@ open class Terminal {
     public func scroll (isWrapped: Bool = false)
     {
         let buffer = self.buffer
+        // Keep a historical viewport anchored until the user returns to the end.
+        let userScrolling = buffer.yDisp < buffer.yBase
         var newLine = blankLine
         if newLine.count != cols || newLine [0].attribute != eraseAttr () {
             newLine = buffer.getBlankLine (attribute: eraseAttr (), isWrapped: isWrapped)

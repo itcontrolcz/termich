@@ -230,6 +230,10 @@ final class Session: NSObject, ObservableObject, Identifiable, LocalProcessTermi
         terminal.font = .monospacedSystemFont(ofSize: 14, weight: .regular)
         applyTheme(theme)
         terminal.processDelegate = self
+        terminal.linkActivated = { link, _ in
+            guard let url = URL(string: link), url.scheme != nil else { return }
+            NSWorkspace.shared.open(url)
+        }
         terminal.onPromptObserved = { [weak self] line in
             guard let self else { return }
             self.context.updatePrompt(line)
@@ -907,6 +911,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         if CommandLine.arguments.contains("--application-color-check") { runApplicationColorChecks() }
         if CommandLine.arguments.contains("--insert-lines-check") { runInsertLineChecks() }
         if CommandLine.arguments.contains("--history-search-check") { runTerminalHistorySearchChecks() }
+        if CommandLine.arguments.contains("--links-scroll-check") { runLinksAndScrollChecks() }
         if CommandLine.arguments.contains("--self-test") { runChecks() }
     }
     var body: some Scene {
