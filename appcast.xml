@@ -6,6 +6,19 @@
     <description>Termich for macOS</description>
     <language>en</language>
     <item>
+      <title>Termich 0.17.21</title>
+      <pubDate>Thu, 17 Dec 2026 13:02:45 +0000</pubDate>
+      <sparkle:version>66</sparkle:version>
+      <sparkle:shortVersionString>0.17.21</sparkle:shortVersionString>
+      <sparkle:minimumSystemVersion>13.0.0</sparkle:minimumSystemVersion>
+      <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
+      <description sparkle:format="markdown"># Termich 0.17.21
+
+- Fix Homebrew installation with recent macOS SDKs on Macs that have standalone Command Line Tools instead of the full Xcode application.
+</description>
+      <enclosure url="https://github.com/itcontrolcz/termich/releases/download/v0.17.21/Termich-0.17.21-macOS-arm64.zip" sparkle:edSignature="WrnPVngBt3PnMhtUzj1oQBIg9BWTzxRXfEwAEetwAtvGBT6e35H00dN5jlwgeB+Xwv+YazhQEH6rQQmgNJs9DA==" sparkle:os="macos" length="4944516" type="application/octet-stream" />
+    </item>
+    <item>
       <title>Termich 0.17.20</title>
       <pubDate>Wed, 16 Dec 2026 12:18:30 +0000</pubDate>
       <sparkle:version>65</sparkle:version>
