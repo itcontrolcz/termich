@@ -6,8 +6,8 @@ struct TerminalSplit: View {
     @Environment(\.applicationTheme) private var theme
     private var green: SwiftUI.Color { theme.accentColor }
     @ObservedObject var store: Store
-    @State private var ratio: CGFloat = 0.5
-    @State private var dragOrigin: CGFloat?
+    @ViewState private var ratio: CGFloat = 0.5
+    @ViewState private var dragOrigin: CGFloat?
     private func constrained(_ value: CGFloat, width: CGFloat) -> CGFloat {
         let minimum = min(200 / max(width, 1), 0.5)
         return min(max(value, minimum), 1 - minimum)

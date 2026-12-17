@@ -161,7 +161,7 @@ final class HomebrewUpdates: ObservableObject {
 struct HomebrewUpdateView: View {
     @ObservedObject var updates: HomebrewUpdates
     @ObservedObject private var packages: HomebrewPackages
-    @State private var follow = true
+    @ViewState private var follow = true
     init(updates: HomebrewUpdates) { self.updates = updates; self.packages = updates.packages }
     private var status: String {
         switch updates.phase {

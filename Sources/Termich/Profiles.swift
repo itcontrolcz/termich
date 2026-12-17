@@ -54,8 +54,8 @@ extension Store {
 struct ProfileEditor: View {
     @ObservedObject var store: Store
     @Environment(\.dismiss) private var dismiss
-    @State private var draft: TerminalTheme
-    @State private var error: String?
+    @ViewState private var draft: TerminalTheme
+    @ViewState private var error: String?
     init(store: Store) {
         self.store = store
         _draft = State(initialValue: store.makeProfileDraft())

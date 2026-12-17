@@ -193,9 +193,9 @@ struct CommandHistoryView: View {
     @ObservedObject private var history: CommandHistory
     @Environment(\.applicationTheme) private var theme
     @ObservedObject private var browser: HistoryResults
-    @State private var confirmClear = false
-    @State private var exporting = false
-    @State private var exportMessage: String?
+    @ViewState private var confirmClear = false
+    @ViewState private var exporting = false
+    @ViewState private var exportMessage: String?
     private func exportHistory() {
         let query = store.historyQuery
         let target = store.historyAllConnections ? nil : (store.active?.connection.id ?? "")

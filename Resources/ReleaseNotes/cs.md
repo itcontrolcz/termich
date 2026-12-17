@@ -1,3 +1,3 @@
-# Termich 0.17.20
+# Termich 0.17.21
 
-- Přidáno hledání v historii aktuálního spojení přes Ctrl+R: filtrování textem, výběr šipkami a vložení bez spuštění. Escape zachová rozepsaný řádek. V nastavení klávesnice lze vrátit nativní Ctrl+R shellu; celoobrazovkové aplikace si ponechávají vlastní zkratku.
+- Opravena instalace přes Homebrew s novými macOS SDK na počítačích, kde jsou nainstalované pouze Command Line Tools bez plného Xcode.

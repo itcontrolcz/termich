@@ -211,7 +211,7 @@ enum CompletionLayout {
 
 struct CompletionPopup: View {
     @ObservedObject var model: TerminalCompletion
-    @State private var hovered: Int?
+    @ViewState private var hovered: Int?
     var body: some View {
         GeometryReader { geometry in
           if !model.rows.isEmpty,

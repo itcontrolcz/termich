@@ -680,9 +680,9 @@ struct SessionRow: View {
 struct NewConnection: View {
     @ObservedObject var store: Store
     @Environment(\.dismiss) var dismiss
-    @State private var query = ""
-    @State private var selection: String?
-    @State private var candidates: [Connection] = []
+    @ViewState private var query = ""
+    @ViewState private var selection: String?
+    @ViewState private var candidates: [Connection] = []
     var matches: [Connection] {
         let q = query.trimmingCharacters(in: .whitespacesAndNewlines)
         var list = candidates.filter { q.isEmpty || $0.label.localizedCaseInsensitiveContains(q) || $0.detail.localizedCaseInsensitiveContains(q) }
@@ -736,9 +736,9 @@ struct ContentView: View {
     private var ink: SwiftUI.Color { theme.sidebarColor }
     @ObservedObject var store: Store
     @AppStorage("sidebarMode") var mode = "Trvale"
-    @State private var expanded = true
+    @ViewState private var expanded = true
     @FocusState private var searchFocused: Bool
-    @State private var revision = 0
+    @ViewState private var revision = 0
     private let ticker = Timer.publish(every: 1, on: .main, in: .common).autoconnect()
     var visible: Bool { mode == "Trvale" || expanded }
     var filtered: [Session] {

@@ -32,9 +32,9 @@ enum ShellCatalog {
 struct ShellSettings: View {
     @ObservedObject var store: Store
     @Environment(\.dismiss) private var dismiss
-    @State private var importError: String?
-    @State private var showEditor = false
-    @State private var showSSH = false
+    @ViewState private var importError: String?
+    @ViewState private var showEditor = false
+    @ViewState private var showSSH = false
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
             HStack {

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.17.21 — 2026-12-17
+
+- Fix Homebrew installation with recent macOS SDKs on Macs that have standalone Command Line Tools instead of the full Xcode application.
+
 ## 0.17.20 — 2026-12-16
 
 - Add Ctrl+R command-history search for the current connection, with text filtering, arrow-key selection and insertion without execution. Escape preserves the original draft. Keyboard settings can restore native shell Ctrl+R; full-screen applications keep their own shortcut.

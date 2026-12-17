@@ -4,18 +4,18 @@ import AppKit
 struct SSHConfigEditor: View {
     @Environment(\.dismiss) private var dismiss
     var root = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent(".ssh/config")
-    @State private var files: [SSHConfiguration.File] = []
-    @State private var selected = ""
-    @State private var text = ""
-    @State private var warnings: [String] = []
-    @State private var error: String?
-    @State private var confirmClose = false
-    @State private var query = ""
-    @State private var findRequest = 0
+    @ViewState private var files: [SSHConfiguration.File] = []
+    @ViewState private var selected = ""
+    @ViewState private var text = ""
+    @ViewState private var warnings: [String] = []
+    @ViewState private var error: String?
+    @ViewState private var confirmClose = false
+    @ViewState private var query = ""
+    @ViewState private var findRequest = 0
     @FocusState private var searchFocused: Bool
-    @State private var activeHitID: String?
-    @State private var pendingHit: SSHSearch.Hit?
-    @State private var revealRange: NSRange?
+    @ViewState private var activeHitID: String?
+    @ViewState private var pendingHit: SSHSearch.Hit?
+    @ViewState private var revealRange: NSRange?
     var initialQuery = ""
     private var hits: [SSHSearch.Hit] { SSHSearch.hits(in: files, query: query, editedFile: selected, editedText: text) }
     private func close() { pendingHit = nil; if dirty { confirmClose = true } else { dismiss() } }
