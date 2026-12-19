@@ -1,4 +1,4 @@
-Termich 0.17.22
+Termich 0.17.23
 
 Native macOS terminal with a searchable left session list, 1–4 live panes,
 SSH suggestions from history and ~/.ssh/config, configurable shell, editable
@@ -107,3 +107,5 @@ Download the macOS ZIP from GitHub Releases, or install through Homebrew.
 Ctrl+R opens searchable command history for the current connection at a recognized single-line shell prompt. Type to filter, use Up/Down to select, Enter or click to insert without running, and Escape to keep the draft. Settings > Keyboard can restore native shell Ctrl+R. The search uses commands recorded locally by Termich, including for SSH sessions.
 
 Command-click opens HTTP/HTTPS links in terminal output, including localhost addresses and soft-wrapped URLs. Scrolling up pauses following new output; scroll to the bottom to resume.
+
+With exactly two terminal panes visible, Diff colors matching and differing visible text directly in both panes, aligning content across inserted and deleted lines. It compares current viewports, not entire remote files, and does not send editing commands. The arrow beside Diff provides the color legend and Ignore whitespace. Ctrl+R also offers a manual This connection / All Termich scope switch; reopening search resets it to the current connection.

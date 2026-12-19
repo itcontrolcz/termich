@@ -503,6 +503,11 @@ extension TerminalView {
             }
         }
         #endif
+        #if os(macOS)
+        if let style = comparisonStyles[row - terminal.buffer.yDisp] {
+            res.addAttributes([.foregroundColor: style.foreground, .backgroundColor: style.background], range: NSRange(location: 0, length: res.length))
+        }
+        #endif
         updateSelectionAttributesIfNeeded(attributedLine: res, row: row, cols: cols)
         // This gives us a large chunk of our performance back, from 7.5 to 5.5 seconds on
         // time for x in 1 2 3 4 5 6; do cat UTF-8-demo.txt; done

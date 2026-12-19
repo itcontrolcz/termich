@@ -1,4 +1,4 @@
-# Termich 0.17.22
+# Termich 0.17.23
 
-- Webové odkazy včetně localhost adres a zalomených URL lze otevřít přes Command+klik. Běžné kliknutí dál slouží k výběru textu.
-- Nový výstup neposouvá čtené místo ve starších řádcích. Sledování nového výstupu se obnoví po návratu dolů.
+- Přidáno tlačítko Diff pro viditelné výřezy dvou terminálů. Porovnání zarovná text i přes vložené nebo odstraněné řádky, obarví shody a rozdíly a umožňuje ignorovat mezery. Stavové lišty prohlížeče a editoru MC se neporovnávají.
+- Hledání historie přes Ctrl+R má ruční přepínač „Toto spojení / Celý Termich“. Globální výsledky ukazují zdrojové spojení; nové hledání vždy začíná u aktuálního spojení.

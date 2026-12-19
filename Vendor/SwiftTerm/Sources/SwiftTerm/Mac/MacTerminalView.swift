@@ -98,6 +98,7 @@ open class TerminalView: NSView, NSTextInputClient, NSUserInterfaceValidations, 
     /// Display-only highlights in UTF-16 ranges. Original SGR attributes remain authoritative.
     public var alternateScreenPalette: [Color]? { didSet { resetCaches(); needsDisplay = true } }
     var renderedWithAlternatePalette = false
+    public var comparisonStyles: [Int: (foreground: NSColor, background: NSColor)] = [:] { didSet { needsDisplay = true } }
     public var outputHighlights: ((String) -> [(NSRange, NSColor)])?
     var selection: SelectionService!
     private var scroller: NSScroller!

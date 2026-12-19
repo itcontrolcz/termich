@@ -8,6 +8,7 @@ final class TerminalHistorySearch: ObservableObject {
     var target = ""
     var enabled: () -> Bool = { false }
     @Published private(set) var shown = false
+    @Published var allConnections = false { didSet { if shown { refresh(debounce: false) } } }
     @Published var query = "" { didSet { if shown { refresh() } } }
     @Published private(set) var rows: [CommandHistory.Entry] = []
     @Published private(set) var selected = 0
@@ -25,6 +26,7 @@ final class TerminalHistorySearch: ObservableObject {
               let line = terminal.getTerminal().inputLineAtCursor(),
               let draft = TerminalCompletion.draft(line, allowEmpty: true) else { return false }
         terminal.completion.dismiss()
+        allConnections = false
         originalLine = line; originalDraft = draft
         query = draft; shown = true
         refresh(debounce: false)
@@ -46,7 +48,7 @@ final class TerminalHistorySearch: ObservableObject {
         let query = self.query
         let item = DispatchWorkItem { [weak self, weak history] in
             guard let self, let history, self.shown, self.generation == token else { return }
-            history.loadPage(query, target: self.target, before: before, commandsOnly: true) { [weak self] result in
+            history.loadPage(query, target: self.allConnections ? nil : self.target, before: before, commandsOnly: true) { [weak self] result in
                 guard let self, self.shown, self.generation == token else { return }
                 self.loading = false
                 switch result {
@@ -61,6 +63,11 @@ final class TerminalHistorySearch: ObservableObject {
         }
         work = item
         DispatchQueue.main.asyncAfter(deadline: .now() + (debounce ? 0.12 : 0), execute: item)
+    }
+    static func originLabel(_ target: String) -> String {
+        if target.hasPrefix("ssh:") { return String(target.dropFirst(4)) }
+        if target.hasPrefix("shell:") { return tr("Místní shell") + " · " + URL(fileURLWithPath: String(target.dropFirst(6))).lastPathComponent }
+        return target
     }
     func move(_ offset: Int) {
         guard !rows.isEmpty else { return }
@@ -92,19 +99,27 @@ struct TerminalHistorySearchPopup: View {
             if model.shown {
                 VStack(alignment: .leading, spacing: 8) {
                     HStack {
-                        Text(tr("Search command history · current connection")).font(.headline)
+                        Text(tr(model.allConnections ? "Search command history · all connections" : "Search command history · current connection")).font(.headline)
                         Spacer()
                         Button { model.dismiss() } label: { Image(systemName: "xmark") }.buttonStyle(.plain).help(tr("Close"))
                     }
                     ConnectionPickerSearch(text: $model.query, onMove: model.move, onSubmit: { model.accept() }, onCancel: { model.dismiss() }, placeholder: "Search commands…")
                         .frame(height: 24)
+                    Picker(tr("History scope"), selection: $model.allConnections) {
+                        Text(tr("This connection")).tag(false)
+                        Text(tr("All Termich")).tag(true)
+                    }.pickerStyle(.segmented).frame(maxWidth: 320)
                     if let error = model.error { Text(error).font(.caption).foregroundStyle(.red) }
                     ScrollViewReader { proxy in
                         ScrollView {
                             LazyVStack(alignment: .leading, spacing: 2) {
                                 ForEach(Array(model.rows.enumerated()), id: \.element.id) { index, entry in
                                     Button { model.accept(index) } label: {
-                                        Text(entry.command).font(.system(.body, design: .monospaced)).lineLimit(2)
+                                        HStack {
+                                            Text(entry.command).font(.system(.body, design: .monospaced)).lineLimit(2)
+                                            Spacer(minLength: 6)
+                                            if model.allConnections { Text(TerminalHistorySearch.originLabel(entry.target)).font(.caption).foregroundStyle(.secondary).lineLimit(1) }
+                                        }
                                             .frame(maxWidth: .infinity, alignment: .leading).padding(6)
                                             .background(index == model.selected ? theme.accentColor.opacity(0.25) : .clear).contentShape(Rectangle())
                                     }.buttonStyle(.plain).focusable(false).id(index)

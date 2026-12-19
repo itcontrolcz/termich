@@ -439,3 +439,15 @@
 "Ctrl+R command history" = "Ctrl+R: historie příkazů";
 "Termich history search" = "Hledání v historii Termichu";
 "Search recorded commands for the current connection. Enter inserts without running; Escape keeps the original draft." = "Hledá v zaznamenaných příkazech aktuálního spojení. Enter vloží příkaz bez spuštění; Escape zachová rozepsaný řádek.";
+
+"Compare the visible contents of two terminal panes by text, not row position." = "Porovnat viditelný obsah dvou panelů podle textu, ne podle čísla řádku.";
+"Diff · visible contents" = "Diff · viditelné výřezy";
+"Green: match · Yellow: changed · Red: left only · Cyan: right only" = "Zelená: shoda · Žlutá: změna · Červená: jen vlevo · Tyrkysová: jen vpravo";
+"Ignore whitespace" = "Ignorovat mezery";
+"Close Diff" = "Vypnout porovnání";
+"Diff options and legend" = "Volby a legenda porovnání";
+"Too many visible rows to compare. Reduce the window size." = "Příliš velký výřez pro porovnání. Zmenšete okno.";
+"Search command history · all connections" = "Hledat příkaz · celý Termich";
+"History scope" = "Rozsah historie";
+"This connection" = "Toto spojení";
+"All Termich" = "Celý Termich";

@@ -439,3 +439,15 @@
 "Ctrl+R command history" = "Ctrl+R command history";
 "Termich history search" = "Termich history search";
 "Search recorded commands for the current connection. Enter inserts without running; Escape keeps the original draft." = "Search recorded commands for the current connection. Enter inserts without running; Escape keeps the original draft.";
+
+"Compare the visible contents of two terminal panes by text, not row position." = "Compare the visible contents of two terminal panes by text, not row position.";
+"Diff · visible contents" = "Diff · visible contents";
+"Green: match · Yellow: changed · Red: left only · Cyan: right only" = "Green: match · Yellow: changed · Red: left only · Cyan: right only";
+"Ignore whitespace" = "Ignore whitespace";
+"Close Diff" = "Close Diff";
+"Diff options and legend" = "Diff options and legend";
+"Too many visible rows to compare. Reduce the window size." = "Too many visible rows to compare. Reduce the window size.";
+"Search command history · all connections" = "Search command history · all connections";
+"History scope" = "History scope";
+"This connection" = "This connection";
+"All Termich" = "All Termich";

@@ -30,15 +30,20 @@ final class TerminalSurface: LocalProcessTerminalView {
     var onEndedInterrupt: (() -> Bool)?
     var onScrollRequest: ((ScrollRequest) -> Void)?
     var inputSink: ((ArraySlice<UInt8>) -> Void)?
+    var comparisonDidChange: (() -> Void)?
     var highlightingPaused = false
     var outputTimingProbe: ((Int, Double) -> Void)?
     var renderTimingProbe: ((Double) -> Void)?
     override func dataReceived(slice: ArraySlice<UInt8>) {
-        defer { completion.outputChanged(); observePromptAfterOutput(); selectionOutputReceived() }
+        defer { completion.outputChanged(); observePromptAfterOutput(); selectionOutputReceived(); comparisonDidChange?() }
         guard let probe = outputTimingProbe else { super.dataReceived(slice: slice); return }
         let start = ProcessInfo.processInfo.systemUptime
         super.dataReceived(slice: slice)
         probe(slice.count, ProcessInfo.processInfo.systemUptime - start)
+    }
+    override func setFrameSize(_ newSize: NSSize) {
+        super.setFrameSize(newSize)
+        comparisonDidChange?()
     }
     override func draw(_ dirtyRect: NSRect) {
         guard let probe = renderTimingProbe else { super.draw(dirtyRect); return }
@@ -301,10 +306,11 @@ final class Session: NSObject, ObservableObject, Identifiable, LocalProcessTermi
 
 final class Store: ObservableObject {
     @Published var sessions: [Session] = []
-    @Published var selected: UUID?
-    @Published var secondary: UUID?
+    let comparison = PanelComparison()
+    @Published var selected: UUID? { didSet { comparison.invalidate() } }
+    @Published var secondary: UUID? { didSet { comparison.invalidate() } }
     @Published var focusedRight = false
-    @Published var additionalPanes: [UUID] = []
+    @Published var additionalPanes: [UUID] = [] { didSet { comparison.invalidate() } }
     @Published var extraFocus: UUID?
     @Published var linkedScrollIDs: Set<UUID> = [] { didSet { lastLinkedPageTimes.removeAll() } }
     var lastLinkedPageTimes: [UUID: TimeInterval] = [:]
@@ -314,7 +320,7 @@ final class Store: ObservableObject {
     var replacementSessionID: UUID?
     @Published var showSettings = false
     @Published var showSSH = false
-    @Published var showCommandHistory = false
+    @Published var showCommandHistory = false { didSet { comparison.invalidate() } }
     @Published var historyTabOpen = false
     @Published var historyQuery = ""
     @Published var historyFindRequest = 0
@@ -412,6 +418,7 @@ final class Store: ObservableObject {
         historyURL = historyLocation ?? dir.appendingPathComponent("connections.json")
         if let data = try? Data(contentsOf: historyURL), let saved = try? JSONDecoder().decode([Connection].self, from: data) { history = saved }
         if !applicationThemeID.isEmpty && !themes.contains(where: { $0.id == applicationThemeID }) { applicationThemeID = "" }
+        self.comparison.store = self
         if startInitial, !restoreUpdateWorkspace(build: Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "") { openDefaultShell() }
     }
     var matchingSessions: [Session] {
@@ -471,6 +478,7 @@ final class Store: ObservableObject {
         let s = Session(c, theme: theme)
         s.terminal.completion.enabled = { [weak self] in self?.completionMode == "termich" }
         s.terminal.completion.isLocal = { [weak s] in s?.connection.kind == "shell" && s?.context.reportsRemoteHost == false }
+        s.terminal.comparisonDidChange = { [weak self] in self?.comparison.invalidate() }
         s.terminal.completion.history = commandHistory
         s.terminal.completion.target = c.id
         s.terminal.historySearch.history = commandHistory
@@ -509,7 +517,7 @@ final class Store: ObservableObject {
             guard let self, let s else { return }; self.handleScroll(from: s, request: request)
         }
         s.terminal.userScrollbarScrolled = { [weak self, weak s] delta in
-            guard let self, let s else { return }; self.handleScrollbar(from: s, delta: delta)
+            guard let self, let s else { return }; self.handleScrollbar(from: s, delta: delta); self.comparison.invalidate()
         }
         sessions.append(s)
         if let extraFocus, let index = additionalPanes.firstIndex(of: extraFocus) {
@@ -764,6 +772,7 @@ struct ContentView: View {
                     Image(systemName: "highlighter").opacity(store.highlightingPaused ? 0.4 : 1)
                 }.help("Pozastavit nebo obnovit automatické zvýrazňování (⌘⇧H).")
                 LinkedScrollMenu(store: store)
+                PanelDiffButton(store: store, model: store.comparison)
                 Menu {
                     ForEach(1...4, id: \.self) { count in
                         Button(paneLabel(count) + (count == 4 ? " · 2×2" : "")) { store.setPaneCount(count) }
@@ -912,6 +921,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         if CommandLine.arguments.contains("--insert-lines-check") { runInsertLineChecks() }
         if CommandLine.arguments.contains("--history-search-check") { runTerminalHistorySearchChecks() }
         if CommandLine.arguments.contains("--links-scroll-check") { runLinksAndScrollChecks() }
+        if CommandLine.arguments.contains("--comparison-check") { runPanelComparisonChecks() }
         if CommandLine.arguments.contains("--self-test") { runChecks() }
     }
     var body: some Scene {

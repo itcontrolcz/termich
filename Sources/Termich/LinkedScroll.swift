@@ -20,6 +20,7 @@ extension TerminalSurface {
     var needsPageScrolling: Bool { getTerminal().isCurrentBufferAlternate && getTerminal().mouseMode == .off }
     func performScroll(_ request: ScrollRequest, pageLines: Int? = nil) {
         guard request.amount != 0 else { return }
+        defer { comparisonDidChange?() }
         let terminal = getTerminal()
         if let boundary = request.boundary {
             if applicationHandlesScroll {

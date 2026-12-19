@@ -21,6 +21,7 @@ public final class BufferLine: CustomDebugStringConvertible {
         /// Renders the bottom of a character, using two cells
         case doubledDown
     }
+    @_spi(TermichInput) public var isSoftWrapped: Bool { isWrapped }
     var isWrapped: Bool
     var renderMode: RenderLineMode = .single
     private var residentData: [CharData] = []
