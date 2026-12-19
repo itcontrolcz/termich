@@ -999,6 +999,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             Thread.sleep(forTimeInterval: 0.6)
             close(fd); exit(0)
         }
+        if CommandLine.arguments.contains("--launcher-check") {
+            let directory = FileManager.default.temporaryDirectory.appendingPathComponent("termich-launcher-" + UUID().uuidString)
+            try! FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+            var failures = 0
+            checkSingleInstance(in: directory) { ok, label in print("\(ok ? "PASS" : "FAIL") \(label)"); if !ok { failures += 1 } }
+            try? FileManager.default.removeItem(at: directory)
+            exit(failures == 0 ? 0 : 1)
+        }
         if CommandLine.arguments.contains("--repair-launcher") { LauncherLinks.repair(pinIfMissing: CommandLine.arguments.contains("--pin-dock")); exit(0) }
         // App-local AppKit setting, in milliseconds; keep native accessible help tags.
         UserDefaults.standard.set(200, forKey: "NSInitialToolTipDelay")

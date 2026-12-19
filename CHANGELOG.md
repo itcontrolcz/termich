@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.17.26 — 2026-12-19
+
+- Fix Homebrew Dock shortcuts appearing as a separate alias icon beside the running application.
+
 ## 0.17.25 — 2026-12-19
 
 - Open a searchable command list with Ctrl+R for the current connection; repeated Ctrl+R switches between this connection and all Termich commands, including while typing in the search field.

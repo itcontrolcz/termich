@@ -27,6 +27,10 @@ func checkSingleInstance(in directory: URL, check: (Bool, String) -> Void) {
         else { check(false, "Instance lock releases after process termination") }
     } catch { check(false, "Instance subprocess checks: \(error)") }
     let canonical = URL(fileURLWithPath: "/Users/example/Applications/Termich.app", isDirectory: true)
+    check(LauncherLinks.launcher(application: canonical, homebrewPrefix: "/opt/homebrew").path == "/opt/homebrew/opt/termich/Termich.app"
+          && LauncherLinks.launcher(application: canonical, homebrewPrefix: "/usr/local").path == "/usr/local/opt/termich/Termich.app"
+          && LauncherLinks.launcher(application: canonical, homebrewPrefix: nil) == canonical,
+          "Homebrew Dock launchers use a direct app bundle, while standalone installations retain their application path")
     let unrelated: [String: Any] = ["tile-data": ["bundle-identifier": "org.example.other", "file-label": "Termich", "book": Data([9])]]
     let old: [String: Any] = ["tile-data": ["bundle-identifier": SingleInstance.identifier, "book": Data([1]), "file-data": ["_CFURLString": "file:///opt/homebrew/Cellar/termich/0.17.19/Termich.app/"]]]
     let result = LauncherLinks.tiles([unrelated, old, old], canonical: canonical, recent: false)

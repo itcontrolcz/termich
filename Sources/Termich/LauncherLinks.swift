@@ -2,6 +2,12 @@ import AppKit
 
 /// Repairs only Termich tiles; all other Dock entries and their order survive.
 enum LauncherLinks {
+    // The final .app path must be a bundle, not a symlink: Dock treats a
+    // symlink as a separate alias tile instead of the running application.
+    static func launcher(application: URL, homebrewPrefix: String?) -> URL {
+        guard let prefix = homebrewPrefix, ["/opt/homebrew", "/usr/local"].contains(prefix) else { return application }
+        return URL(fileURLWithPath: prefix + "/opt/termich/Termich.app", isDirectory: true)
+    }
     static func tiles(_ input: [[String: Any]], canonical: URL, recent: Bool, pinIfMissing: Bool = false) -> [[String: Any]] {
         var found = false
         var result = input.compactMap { tile -> [String: Any]? in
@@ -12,6 +18,7 @@ enum LauncherLinks {
             var result = tile
             data["file-data"] = ["_CFURLString": canonical.absoluteString, "_CFURLStringType": 15]
             data["file-label"] = "Termich"
+            data["file-type"] = 41
             // Dock bookmarks resolve the old Cellar inode even after opt changes.
             data.removeValue(forKey: "book")
             result["tile-data"] = data
@@ -23,7 +30,9 @@ enum LauncherLinks {
         return result
     }
     static func repair(pinIfMissing: Bool = false) {
-        let canonical = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Applications/Termich.app", isDirectory: true)
+        let application = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Applications/Termich.app", isDirectory: true)
+        guard let bundle = Bundle(url: application), bundle.bundleIdentifier == SingleInstance.identifier else { return }
+        let canonical = launcher(application: application, homebrewPrefix: bundle.object(forInfoDictionaryKey: "TermichHomebrewPrefix") as? String)
         guard Bundle(url: canonical)?.bundleIdentifier == SingleInstance.identifier else { return }
         let current = canonical.resolvingSymlinksInPath()
         let running = Set(NSRunningApplication.runningApplications(withBundleIdentifier: SingleInstance.identifier).compactMap { $0.bundleURL?.resolvingSymlinksInPath() })
