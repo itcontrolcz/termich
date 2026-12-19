@@ -442,7 +442,7 @@
 
 "Compare the visible contents of two terminal panes by text, not row position." = "Porovnat viditelný obsah dvou panelů podle textu, ne podle čísla řádku.";
 "Diff · visible contents" = "Diff · viditelné výřezy";
-"Green: match · Yellow: changed · Red: left only · Cyan: right only" = "Zelená: shoda · Žlutá: změna · Červená: jen vlevo · Tyrkysová: jen vpravo";
+"Original colors: match · Yellow: changed · Red: left only · Cyan: right only" = "Původní barvy: shoda · Žlutá: změna · Červená: jen vlevo · Tyrkysová: jen vpravo";
 "Ignore whitespace" = "Ignorovat mezery";
 "Close Diff" = "Vypnout porovnání";
 "Diff options and legend" = "Volby a legenda porovnání";
@@ -451,3 +451,10 @@
 "History scope" = "Rozsah historie";
 "This connection" = "Toto spojení";
 "All Termich" = "Celý Termich";
+
+"Shell history (Ctrl+R)" = "Historie shellu (Ctrl+R)";
+
+"Shell / Termich history" = "Historie shellu / Termichu";
+"Ctrl+R starts shell history. Press again to switch to Termich history, and again to return. Enter inserts without running; Escape keeps the original draft." = "Ctrl+R otevře historii shellu. Další stisk přepne do historie Termichu a následující zpět. Enter vloží příkaz bez spuštění; Escape zachová původní rozepsaný příkaz.";
+"The shell prompt is not recognized. Use Shell history to continue in the terminal." = "Prompt shellu nebyl rozpoznán. Pokračujte v terminálu tlačítkem Historie shellu.";
+"Waiting for the shell input to be restored before insertion." = "Před vložením čekám na obnovení vstupu shellu.";

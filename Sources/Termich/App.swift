@@ -35,7 +35,7 @@ final class TerminalSurface: LocalProcessTerminalView {
     var outputTimingProbe: ((Int, Double) -> Void)?
     var renderTimingProbe: ((Double) -> Void)?
     override func dataReceived(slice: ArraySlice<UInt8>) {
-        defer { completion.outputChanged(); observePromptAfterOutput(); selectionOutputReceived(); comparisonDidChange?() }
+        defer { completion.outputChanged(); historySearch.outputChanged(); observePromptAfterOutput(); selectionOutputReceived(); comparisonDidChange?() }
         guard let probe = outputTimingProbe else { super.dataReceived(slice: slice); return }
         let start = ProcessInfo.processInfo.systemUptime
         super.dataReceived(slice: slice)
@@ -144,9 +144,12 @@ final class TerminalSurface: LocalProcessTerminalView {
         if event.modifierFlags.contains(.command) { return }
         if event.modifierFlags.intersection([.command, .control, .option, .shift]) == .control,
            event.charactersIgnoringModifiers?.lowercased() == "r" || event.characters == "\u{12}",
-           historySearch.begin() { return }
-        if completion.handle(event) { return }
-        completion.inputWillChange(event)
+           historySearch.handleControlR() { return }
+        historySearch.inputWillChange(event)
+        if !historySearch.shellSearchActive {
+            if completion.handle(event) { return }
+            completion.inputWillChange(event)
+        }
         if event.modifierFlags.intersection([.command, .control, .option]) == .control,
            event.charactersIgnoringModifiers?.lowercased() == "c" || event.characters == "\u{3}" {
             if onEndedInterrupt?() == true { return }
@@ -872,6 +875,12 @@ struct ContentView: View {
 }
 
 final class AppDelegate: NSObject, NSApplicationDelegate {
+    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
+        sender.unhide(nil)
+        sender.windows.first(where: { $0.canBecomeMain })?.makeKeyAndOrderFront(nil)
+        sender.activate(ignoringOtherApps: true)
+        return true
+    }
     func applicationDidFinishLaunching(_ notification: Notification) {
         AppUpdates.shared.start()
         NSApp.setActivationPolicy(.regular)
@@ -909,6 +918,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     @NSApplicationDelegateAdaptor(AppDelegate.self) var delegate
     @StateObject private var store = Store()
     init() {
+        if let index = CommandLine.arguments.firstIndex(of: "--instance-lock-probe"), CommandLine.arguments.count > index + 1 {
+            guard let fd = SingleInstance.acquire(CommandLine.arguments[index + 1]) else { exit(2) }
+            print("locked"); fflush(stdout)
+            Thread.sleep(forTimeInterval: 0.6)
+            close(fd); exit(0)
+        }
+        if CommandLine.arguments.contains("--repair-launcher") { LauncherLinks.repair(); exit(0) }
         // App-local AppKit setting, in milliseconds; keep native accessible help tags.
         UserDefaults.standard.set(200, forKey: "NSInitialToolTipDelay")
         if let index = CommandLine.arguments.firstIndex(of: "--export-screenshots"), CommandLine.arguments.count > index + 1 { exportScreenshots(to: CommandLine.arguments[index + 1]) }
@@ -923,6 +939,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         if CommandLine.arguments.contains("--links-scroll-check") { runLinksAndScrollChecks() }
         if CommandLine.arguments.contains("--comparison-check") { runPanelComparisonChecks() }
         if CommandLine.arguments.contains("--self-test") { runChecks() }
+        SingleInstance.enforce()
     }
     var body: some Scene {
         Window("Termich", id: "main") { ContentView(store: store).onAppear {

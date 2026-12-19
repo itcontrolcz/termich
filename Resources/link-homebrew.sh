@@ -17,3 +17,6 @@ elif [ -e "$link" ]; then
 fi
 /bin/ln -s "$target" "$link"
 /System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister -f "$link" || true
+
+# Normalize Termich Dock bookmarks after the opt symlink moves to a new keg.
+"$app_path/Contents/MacOS/Termich" --repair-launcher

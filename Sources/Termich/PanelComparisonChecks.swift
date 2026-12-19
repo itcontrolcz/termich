@@ -44,7 +44,7 @@ func checkPanelComparison(in directory: URL, screenshot: String? = nil, check: (
         let t = session.terminal.getTerminal()
         session.terminal.feed(text: "\u{1b}[?1049h\u{1b}[?25l\u{1b}[37;44m\u{1b}[2J\u{1b}[H/etc/\(session.connection.target).conf   status")
         for (i, text) in values.enumerated() { session.terminal.feed(text: "\u{1b}[\(i + 2);1H" + text) }
-        session.terminal.feed(text: "\u{1b}[\(t.rows);1H1Help 2UnWrap 3Quit 10Quit")
+        session.terminal.feed(text: "\u{1b}[\(t.rows);1H1Help 2UnWrap 3Quit 4Hex 5Goto 6 7Search 8Raw 9Format")
     }
     let leftText = ["# Configuration", "workers=4", "", "listen=127.0.0.1:8080", "enabled=yes"]
     let rightText = ["# Configuration", "# inserted comment", "workers=8", "", "listen=127.0.0.1:8080", "enabled=yes"]
@@ -70,8 +70,7 @@ func checkPanelComparison(in directory: URL, screenshot: String? = nil, check: (
     let colored = wait { !left.terminal.comparisonStyles.isEmpty && !right.terminal.comparisonStyles.isEmpty }
     check(colored && store.comparison.matches == 4 && store.comparison.differences == 2, "Diff button compares the two visible MC content panes and counts real edits")
     check(left.terminal.comparisonStyles[0] == nil && left.terminal.comparisonStyles[left.terminal.getTerminal().rows - 1] == nil, "MC filename/status and function-key bars are excluded from comparison")
-    let color = left.terminal.comparisonStyles[4]?.background
-    check(color == PanelComparison.style(.same).background && right.terminal.comparisonStyles[5]?.background == color, "Matching lines stay green even at different screen row numbers")
+    check(left.terminal.comparisonStyles[4] == nil && right.terminal.comparisonStyles[5] == nil, "Matching lines retain their original colors at different screen row numbers")
     check(pixels(left.terminal).0 != baseline, "Native terminal rendering visibly applies diff colors")
     left.terminal.selectAll(); check(left.terminal.getSelection() == copied, "Diff colors leave copied text unchanged"); left.terminal.selectNone()
     check(sent.isEmpty, "Comparing panes sends no commands or editing keys to either server")
@@ -90,7 +89,7 @@ func checkPanelComparison(in directory: URL, screenshot: String? = nil, check: (
     store.comparison.stop()
     check(left.terminal.comparisonStyles.isEmpty && pixels(left.terminal).0 == baseline, "Closing Diff restores the original terminal colors exactly")
     feed(right, leftText); store.comparison.toggle()
-    check(wait { store.comparison.differences == 0 && !left.terminal.comparisonStyles.isEmpty }, "Diff detects identical content with different MC status headers")
+    check(wait { store.comparison.differences == 0 && left.terminal.comparisonStyles.isEmpty && store.comparison.matches > 0 }, "Diff detects identical content with different MC status headers")
     let change = "\u{1b}[3;1Hworkers=9"
     right.terminal.dataReceived(slice: Array(change.utf8)[...])
     check(wait { store.comparison.differences > 0 }, "Active Diff refreshes when visible terminal content changes")

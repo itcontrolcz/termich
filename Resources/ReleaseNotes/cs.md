@@ -1,4 +1,5 @@
-# Termich 0.17.23
+# Termich 0.17.24
 
-- Přidáno tlačítko Diff pro viditelné výřezy dvou terminálů. Porovnání zarovná text i přes vložené nebo odstraněné řádky, obarví shody a rozdíly a umožňuje ignorovat mezery. Stavové lišty prohlížeče a editoru MC se neporovnávají.
-- Hledání historie přes Ctrl+R má ruční přepínač „Toto spojení / Celý Termich“. Globální výsledky ukazují zdrojové spojení; nové hledání vždy začíná u aktuálního spojení.
+- Termich běží v jediné instanci i při otevření jiné kopie aplikace. Další spuštění aktivuje stávající okno; odkazy Homebrew v Docku míří na aktuální instalaci.
+- Ctrl+R otevře hledání v historii připojeného shellu. Opakované stisky přepínají mezi historií shellu a uloženou historií Termichu napříč spojeními. Podporovány jsou i jednoduché vzdálené prompty; před vložením vybraného příkazu se obnoví původní rozepsaný vstup.
+- Diff ponechává shodné řádky v původních barvách. Lišty prohlížeče MC se neporovnávají ani tehdy, když se do panelu nevejde F10.

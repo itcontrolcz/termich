@@ -5,8 +5,25 @@ import SwiftUI
 // Route those editing commands to the picker while retaining the typing focus.
 final class ConnectionPickerSearchField: NSTextField {
     private var requestedFocus = false
+    var onReverseSearch: (() -> Void)?
+    private var reverseSearchMonitor: Any?
+    deinit { if let reverseSearchMonitor { NSEvent.removeMonitor(reverseSearchMonitor) } }
+    func handleReverseSearch(_ event: NSEvent) -> Bool {
+        guard event.modifierFlags.intersection([.command, .control, .option, .shift]) == .control,
+              event.charactersIgnoringModifiers?.lowercased() == "r" || event.characters == "\u{12}",
+              let onReverseSearch else { return false }
+        onReverseSearch(); return true
+    }
     override func viewDidMoveToWindow() {
         super.viewDidMoveToWindow()
+        if let reverseSearchMonitor { NSEvent.removeMonitor(reverseSearchMonitor); self.reverseSearchMonitor = nil }
+        if window != nil {
+            reverseSearchMonitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak self] event in
+                guard let self, let window = self.window, event.window === window,
+                      let editor = self.currentEditor(), window.firstResponder === editor else { return event }
+                return self.handleReverseSearch(event) ? nil : event
+            }
+        }
         guard window != nil, !requestedFocus else { return }
         requestedFocus = true
         DispatchQueue.main.async { [weak self] in
@@ -22,6 +39,7 @@ struct ConnectionPickerSearch: NSViewRepresentable {
     let onSubmit: () -> Void
     let onCancel: () -> Void
     var placeholder = "Hledat shell, SSH alias nebo user@host…"
+    var onReverseSearch: (() -> Void)? = nil
 
     func makeCoordinator() -> Coordinator { Coordinator(self) }
     func makeNSView(context: Context) -> ConnectionPickerSearchField {
@@ -38,6 +56,7 @@ struct ConnectionPickerSearch: NSViewRepresentable {
     }
     func updateNSView(_ field: ConnectionPickerSearchField, context: Context) {
         context.coordinator.parent = self
+        field.onReverseSearch = onReverseSearch
         field.placeholderString = tr(placeholder)
         if field.stringValue != text { field.stringValue = text }
     }

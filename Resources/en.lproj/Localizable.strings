@@ -442,7 +442,7 @@
 
 "Compare the visible contents of two terminal panes by text, not row position." = "Compare the visible contents of two terminal panes by text, not row position.";
 "Diff · visible contents" = "Diff · visible contents";
-"Green: match · Yellow: changed · Red: left only · Cyan: right only" = "Green: match · Yellow: changed · Red: left only · Cyan: right only";
+"Original colors: match · Yellow: changed · Red: left only · Cyan: right only" = "Original colors: match · Yellow: changed · Red: left only · Cyan: right only";
 "Ignore whitespace" = "Ignore whitespace";
 "Close Diff" = "Close Diff";
 "Diff options and legend" = "Diff options and legend";
@@ -451,3 +451,10 @@
 "History scope" = "History scope";
 "This connection" = "This connection";
 "All Termich" = "All Termich";
+
+"Shell history (Ctrl+R)" = "Shell history (Ctrl+R)";
+
+"Shell / Termich history" = "Shell / Termich history";
+"Ctrl+R starts shell history. Press again to switch to Termich history, and again to return. Enter inserts without running; Escape keeps the original draft." = "Ctrl+R starts shell history. Press again to switch to Termich history, and again to return. Enter inserts without running; Escape keeps the original draft.";
+"The shell prompt is not recognized. Use Shell history to continue in the terminal." = "The shell prompt is not recognized. Use Shell history to continue in the terminal.";
+"Waiting for the shell input to be restored before insertion." = "Waiting for the shell input to be restored before insertion.";

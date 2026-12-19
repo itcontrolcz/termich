@@ -101,7 +101,9 @@ func checkCompletionMouse(check: (Bool, String) -> Void) {
     host.layoutSubtreeIfNeeded(); pump(0.1); window.makeFirstResponder(terminal)
     terminal.feed(text: "me@host ~ % ss")
     model.present([.init(value: "ssh ", detail: "SSH"), .init(value: "sshd ", detail: "SSH daemon")], for: "ss")
+    NSApp.activate(ignoringOtherApps: true)
     pump(0.1)
+    host.layoutSubtreeIfNeeded(); window.makeFirstResponder(terminal)
     guard let rect = CompletionLayout.frame(in: terminal.bounds.size, line: model.cursorLine, count: 2) else { check(false, "Mouse completion popup has a visible frame"); return }
     let localPoint = NSPoint(x: rect.minX + 70, y: terminal.bounds.height - (rect.minY + 10 + 45))
     let point = terminal.convert(localPoint, to: nil)
@@ -110,6 +112,9 @@ func checkCompletionMouse(check: (Bool, String) -> Void) {
         NSApp.postEvent(event, atStart: false)
     }
     pump(0.2)
+    if bytes != Array("hd ".utf8) || !model.rows.isEmpty || window.firstResponder !== terminal {
+        print("COMPLETION_MOUSE bytes=\(bytes) rows=\(model.rows.count) focused=\(window.firstResponder === terminal) key=\(window.isKeyWindow)")
+    }
     check(bytes == Array("hd ".utf8) && model.rows.isEmpty && window.firstResponder === terminal,
           "Actual popup mouse click inserts the clicked row once, without execution or losing terminal focus")
 }

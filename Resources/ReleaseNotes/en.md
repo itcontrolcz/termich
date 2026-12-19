@@ -1,4 +1,5 @@
-# Termich 0.17.23
+# Termich 0.17.24
 
-- Add in-place Diff for the visible contents of two terminal panes. Match text across inserted or deleted lines, color similarities and differences, and optionally ignore whitespace. MC viewer/editor status bars are excluded.
-- Add a manual “This connection / All Termich” scope switch to Ctrl+R history search. Global results show their source connection; each new search defaults to the current connection.
+- Keep one running Termich instance across application copies. Reopening activates the existing window; Homebrew Dock links follow the current installation.
+- Ctrl+R starts the connected shell’s history search. Repeated presses alternate between shell history and recorded Termich history across connections. Simple remote prompts are supported, and the original draft is restored before inserting a selected command.
+- Keep matching Diff lines in their original colors. Exclude MC viewer bars even when F10 does not fit in the pane.

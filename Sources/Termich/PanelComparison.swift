@@ -16,7 +16,7 @@ struct ComparisonSnapshot: Equatable {
         guard t.rows <= 600, t.cols <= 2000 else { return nil }
         // MC's status line and function-key footer are chrome, not file contents.
         let footer = t.getLine(row: t.rows - 1)?.translateToString(trimRight: true) ?? ""
-        let mc = footer.range(of: #"1\s*Help.*3\s*(?:Mark|Quit).*10\s*Quit"#, options: .regularExpression) != nil
+        let mc = footer.range(of: #"1\s*Help\s+2\s*(?:UnWrap|Unwrap|Wrap|Un~ap).*3\s*Quit|1\s*Help.*3\s*Mark.*10\s*Quit"#, options: .regularExpression) != nil
         let bounds = mc ? 1..<(t.rows - 1) : 0..<t.rows
         var lines: [ComparisonLine] = []
         for row in bounds {
@@ -167,8 +167,8 @@ final class PanelComparison: ObservableObject {
                 self.highlighted = sessions.map(\.terminal)
                 self.lastInputs = (a, b, ignore); self.lastIDs = ids
                 self.matches = result.matches; self.differences = result.differences; self.message = ""
-                self.highlighted[0].comparisonStyles = result.left.mapValues(Self.style)
-                self.highlighted[1].comparisonStyles = result.right.mapValues(Self.style)
+                self.highlighted[0].comparisonStyles = result.left.filter { $0.value != .same }.mapValues(Self.style)
+                self.highlighted[1].comparisonStyles = result.right.filter { $0.value != .same }.mapValues(Self.style)
             }
         }
     }
@@ -195,7 +195,7 @@ struct PanelDiffButton: View {
                 Menu {
                     Text(tr("Diff · visible contents"))
                     Text("\(model.matches) =  ·  \(model.differences) ≠")
-                    Text(tr("Green: match · Yellow: changed · Red: left only · Cyan: right only"))
+                    Text(tr("Original colors: match · Yellow: changed · Red: left only · Cyan: right only"))
                     if !model.message.isEmpty { Text(tr(model.message)) }
                     Divider()
                     Toggle(tr("Ignore whitespace"), isOn: $model.ignoreWhitespace)

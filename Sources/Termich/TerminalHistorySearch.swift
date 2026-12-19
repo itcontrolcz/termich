@@ -20,21 +20,69 @@ final class TerminalHistorySearch: ObservableObject {
     private var originalDraft = ""
     private var generation = UUID()
     private var work: DispatchWorkItem?
+    private(set) var shellSearchActive = false
+    private var shellEntryLine: String?
+    private var awaitingShellReturn = false
+    private var canReplaceDraft = true
+    var readyForInsertion: Bool { !awaitingShellReturn && canReplaceDraft }
     init(terminal: TerminalSurface) { self.terminal = terminal }
     @discardableResult func begin() -> Bool {
         guard enabled(), let terminal, terminal.window != nil,
               let line = terminal.getTerminal().inputLineAtCursor(),
-              let draft = TerminalCompletion.draft(line, allowEmpty: true) else { return false }
+              let draft = TerminalCompletion.draft(line, allowEmpty: true, allowSimplePrompt: true) else { return false }
+        present(line: line, draft: draft)
+        return true
+    }
+    private func present(line: String?, draft: String) {
+        guard let terminal else { return }
+        shellSearchActive = false
         terminal.completion.dismiss()
         allConnections = false
         originalLine = line; originalDraft = draft
         query = draft; shown = true
         refresh(debounce: false)
+    }
+    @discardableResult func handleControlR() -> Bool {
+        guard enabled(), let terminal, !terminal.getTerminal().isCurrentBufferAlternate,
+              terminal.getTerminal().mouseMode == .off else { shellSearchActive = false; return false }
+        if shown { return useShellHistory() }
+        if shellSearchActive {
+            let line = shellEntryLine
+            let draft = line.flatMap { TerminalCompletion.draft($0, allowEmpty: true, allowSimplePrompt: true) }
+            shellSearchActive = false
+            awaitingShellReturn = true
+            canReplaceDraft = draft != nil
+            // Abort the shell's incremental search, restoring its original draft.
+            // Wait for that echoed line before allowing any replacement.
+            terminal.send(source: terminal, data: [UInt8(7)][...])
+            present(line: line, draft: draft ?? "")
+            allConnections = true
+            if draft == nil { error = tr("The shell prompt is not recognized. Use Shell history to continue in the terminal.") }
+        } else {
+            terminal.completion.dismiss()
+            shellEntryLine = terminal.getTerminal().inputLineAtCursor()
+            if shellEntryLine?.range(of: #"(?i)(password|passphrase|verification code|otp|token).*:\s*$"#, options: .regularExpression) != nil { return false }
+            shellSearchActive = true
+            terminal.send(source: terminal, data: [UInt8(18)][...])
+        }
         return true
+    }
+    func outputChanged() {
+        if terminal?.getTerminal().isCurrentBufferAlternate == true { shellSearchActive = false }
+        if awaitingShellReturn, let originalLine,
+           terminal?.getTerminal().inputLineAtCursor() == originalLine { awaitingShellReturn = false }
+    }
+    func inputWillChange(_ event: NSEvent) {
+        if !enabled() || [UInt16(36), 76, 53].contains(event.keyCode) || ["\u{3}", "\u{7}"].contains(event.characters ?? "")
+            || (event.modifierFlags.contains(.control) && ["c", "g"].contains(event.charactersIgnoringModifiers?.lowercased() ?? "")) {
+            shellSearchActive = false; shellEntryLine = nil
+        }
     }
     func dismiss() {
         work?.cancel(); work = nil; generation = UUID()
         shown = false; rows = []; loading = false; originalLine = nil
+        shellSearchActive = false
+        awaitingShellReturn = false; canReplaceDraft = true
         terminal?.onFocus?()
         terminal?.window?.makeFirstResponder(terminal)
     }
@@ -73,9 +121,17 @@ final class TerminalHistorySearch: ObservableObject {
         guard !rows.isEmpty else { return }
         selected = min(max(selected + offset, 0), rows.count - 1)
     }
+    @discardableResult func useShellHistory() -> Bool {
+        guard shown, enabled(), let terminal, !terminal.getTerminal().isCurrentBufferAlternate else { return false }
+        let line = originalLine
+        dismiss()
+        shellEntryLine = line; shellSearchActive = true
+        terminal.send(source: terminal, data: [UInt8(18)][...])
+        return true
+    }
     @discardableResult func accept(_ index: Int? = nil) -> Bool {
         let index = index ?? selected
-        guard shown, rows.indices.contains(index), enabled(), let terminal,
+        guard shown, !awaitingShellReturn, canReplaceDraft, rows.indices.contains(index), enabled(), let terminal,
               terminal.getTerminal().inputLineAtCursor() == originalLine else {
             error = tr("The terminal input changed. Close search and try again.")
             return false
@@ -103,13 +159,15 @@ struct TerminalHistorySearchPopup: View {
                         Spacer()
                         Button { model.dismiss() } label: { Image(systemName: "xmark") }.buttonStyle(.plain).help(tr("Close"))
                     }
-                    ConnectionPickerSearch(text: $model.query, onMove: model.move, onSubmit: { model.accept() }, onCancel: { model.dismiss() }, placeholder: "Search commands…")
+                    ConnectionPickerSearch(text: $model.query, onMove: model.move, onSubmit: { model.accept() }, onCancel: { model.dismiss() }, placeholder: "Search commands…", onReverseSearch: { model.useShellHistory() })
                         .frame(height: 24)
                     Picker(tr("History scope"), selection: $model.allConnections) {
                         Text(tr("This connection")).tag(false)
                         Text(tr("All Termich")).tag(true)
                     }.pickerStyle(.segmented).frame(maxWidth: 320)
+                    Button(tr("Shell history (Ctrl+R)")) { model.useShellHistory() }.buttonStyle(.link)
                     if let error = model.error { Text(error).font(.caption).foregroundStyle(.red) }
+                    if !model.readyForInsertion { Text(tr("Waiting for the shell input to be restored before insertion.")).font(.caption).foregroundStyle(.secondary) }
                     ScrollViewReader { proxy in
                         ScrollView {
                             LazyVStack(alignment: .leading, spacing: 2) {
