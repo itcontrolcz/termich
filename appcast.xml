@@ -6,6 +6,22 @@
     <description>Termich for macOS</description>
     <language>en</language>
     <item>
+      <title>Termich 0.17.25</title>
+      <pubDate>Sat, 19 Dec 2026 13:34:47 +0000</pubDate>
+      <sparkle:version>70</sparkle:version>
+      <sparkle:shortVersionString>0.17.25</sparkle:shortVersionString>
+      <sparkle:minimumSystemVersion>13.0.0</sparkle:minimumSystemVersion>
+      <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
+      <description sparkle:format="markdown"># Termich 0.17.25
+
+- Open a searchable command list with Ctrl+R for the current connection; repeated Ctrl+R switches between this connection and all Termich commands, including while typing in the search field.
+- Include live csh/tcsh history and full command pipelines in search and suggestions with the optional shell integration.
+- Exclude internal MC directory changes and shell setup from history and suggestions, including previously recorded entries.
+- Recognize manually started SSH connections, display their server name even with a plain `#` prompt, and restore the local identity after disconnecting.
+</description>
+      <enclosure url="https://github.com/itcontrolcz/termich/releases/download/v0.17.25/Termich-0.17.25-macOS-arm64.zip" sparkle:edSignature="SoMuRdCoZl6ujoNLyS/xPApE92YvIv+TIx67mbl+j5u+l/KvJLzvj2lFm1zS5xWneZA7InRJHy5IV8dN0MiRDg==" sparkle:os="macos" length="5079132" type="application/octet-stream" />
+    </item>
+    <item>
       <title>Termich 0.17.24</title>
       <pubDate>Sat, 19 Dec 2026 11:48:45 +0000</pubDate>
       <sparkle:version>69</sparkle:version>
