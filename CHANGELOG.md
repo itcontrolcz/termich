@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.17.25 — 2026-12-19
+
+- Open a searchable command list with Ctrl+R for the current connection; repeated Ctrl+R switches between this connection and all Termich commands, including while typing in the search field.
+- Include live csh/tcsh history and full command pipelines in search and suggestions with the optional shell integration.
+- Exclude internal MC directory changes and shell setup from history and suggestions, including previously recorded entries.
+- Recognize manually started SSH connections, display their server name even with a plain `#` prompt, and restore the local identity after disconnecting.
+
 ## 0.17.24 — 2026-12-19
 
 - Keep one running Termich instance across application copies. Reopening activates the existing window; Homebrew Dock links follow the current installation.

@@ -458,3 +458,14 @@
 "Ctrl+R starts shell history. Press again to switch to Termich history, and again to return. Enter inserts without running; Escape keeps the original draft." = "Ctrl+R starts shell history. Press again to switch to Termich history, and again to return. Enter inserts without running; Escape keeps the original draft.";
 "The shell prompt is not recognized. Use Shell history to continue in the terminal." = "The shell prompt is not recognized. Use Shell history to continue in the terminal.";
 "Waiting for the shell input to be restored before insertion." = "Waiting for the shell input to be restored before insertion.";
+
+"Shell history" = "Shell history";
+"This connection / All Termich history" = "This connection / All Termich history";
+"Ctrl+R opens this connection’s command list. Press again for all Termich commands, and again to return. The optional csh integration also includes live shell history. Enter inserts without running; Escape keeps the draft." = "Ctrl+R opens this connection’s command list. Press again for all Termich commands, and again to return. The optional csh integration also includes live shell history. Enter inserts without running; Escape keeps the draft.";
+"Loading this shell’s live command history…" = "Loading this shell’s live command history…";
+"Showing this connection’s Termich commands. Add the csh integration to include the shell’s earlier commands without another login." = "Showing this connection’s Termich commands. Add the csh integration to include the shell’s earlier commands without another login.";
+"Live shell history and this connection’s Termich commands. Internal MC navigation is excluded." = "Live shell history and this connection’s Termich commands. Internal MC navigation is excluded.";
+"The csh integration did not return history. Showing this connection’s Termich commands." = "The csh integration did not return history. Showing this connection’s Termich commands.";
+"Copy csh integration setup" = "Copy csh integration setup";
+"This connection (Ctrl+R)" = "This connection (Ctrl+R)";
+"All Termich (Ctrl+R)" = "All Termich (Ctrl+R)";

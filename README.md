@@ -4,7 +4,7 @@
 
 A fast, native terminal by **ITcontrol**, built for working with several local and SSH sessions side by side.
 
-**Current source/Homebrew version: 0.17.24 · macOS 13+ · Apple Silicon build verified.** Windows and Linux are planned, not implemented. End users do not need Node.js, Java, Python, Homebrew, or Rust to run the macOS app.
+**Current source/Homebrew version: 0.17.25 · macOS 13+ · Apple Silicon build verified.** Windows and Linux are planned, not implemented. End users do not need Node.js, Java, Python, Homebrew, or Rust to run the macOS app.
 
 [Česky](docs/README.cs.md) · [User guide](docs/USAGE.md) · [Build](docs/BUILD.md) · [Architecture](docs/ARCHITECTURE.md) · [Roadmap](docs/ROADMAP.md)
 
@@ -165,8 +165,11 @@ In Settings > Keyboard, choose Native shell (default) or Termich suggestions. Te
 
 Homebrew adds a stable link at `~/Applications/Termich.app`, retained across upgrades. Launch Termich from that folder or Spotlight.
 
-Ctrl+R opens searchable command history for the current connection at a recognized single-line shell prompt. Type to filter, use Up/Down to select, Enter or click to insert without running, and Escape to keep the draft. Settings > Keyboard can restore native shell Ctrl+R. The search uses commands recorded locally by Termich, including for SSH sessions.
+With This connection / All Termich history enabled, Ctrl+R opens a searchable list of the current connection's recorded commands. Repeated Ctrl+R switches between this connection and all Termich commands, including from the focused search field. Enter inserts without running; Escape keeps the draft. Native-shell-only mode passes Ctrl+R through unchanged.
+
+To include earlier commands from the running csh/tcsh shell in that list and in suggestions, add the interactive block from docs/csh-history-setup.csh to the server user's ~/.cshrc, then start a new shell (or source the profile at an idle prompt). The history popup also provides Copy csh integration setup. The block reserves Ctrl+X Ctrl+R for transferring live history through the existing terminal; imported commands stay in memory and are not added to global Termich history. It opens no extra SSH connection and stores no SSH password or passphrase. Without the integration, search uses commands already recorded by Termich. Internal MC navigation/setup is excluded; ordinary user cd commands remain.
+
 
 Command-click opens HTTP/HTTPS links in terminal output, including localhost addresses and soft-wrapped URLs. Scrolling up pauses following new output; scroll to the bottom to resume.
 
-With exactly two terminal panes visible, Diff colors matching and differing visible text directly in both panes, aligning content across inserted and deleted lines. It compares current viewports, not entire remote files, and does not send editing commands. The arrow beside Diff provides the color legend and Ignore whitespace. Ctrl+R also offers a manual This connection / All Termich scope switch; reopening search resets it to the current connection.
+With exactly two terminal panes visible, Diff colors matching and differing visible text directly in both panes, aligning content across inserted and deleted lines. It compares current viewports, not entire remote files, and does not send editing commands. The arrow beside Diff provides the color legend and Ignore whitespace. The Termich history popup also offers a manual This connection / All Termich scope switch.

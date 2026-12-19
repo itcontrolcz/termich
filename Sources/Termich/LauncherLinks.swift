@@ -2,9 +2,9 @@ import AppKit
 
 /// Repairs only Termich tiles; all other Dock entries and their order survive.
 enum LauncherLinks {
-    static func tiles(_ input: [[String: Any]], canonical: URL, recent: Bool) -> [[String: Any]] {
+    static func tiles(_ input: [[String: Any]], canonical: URL, recent: Bool, pinIfMissing: Bool = false) -> [[String: Any]] {
         var found = false
-        return input.compactMap { tile in
+        var result = input.compactMap { tile -> [String: Any]? in
             guard var data = tile["tile-data"] as? [String: Any],
                   data["bundle-identifier"] as? String == SingleInstance.identifier else { return tile }
             if recent || found { return nil }
@@ -17,8 +17,12 @@ enum LauncherLinks {
             result["tile-data"] = data
             return result
         }
+        if pinIfMissing && !recent && !found {
+            result.append(["GUID": Int(UInt32.random(in: 1...UInt32.max)), "tile-type": "file-tile", "tile-data": ["bundle-identifier": SingleInstance.identifier, "file-label": "Termich", "file-type": 41, "file-data": ["_CFURLString": canonical.absoluteString, "_CFURLStringType": 15]]])
+        }
+        return result
     }
-    static func repair() {
+    static func repair(pinIfMissing: Bool = false) {
         let canonical = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Applications/Termich.app", isDirectory: true)
         guard Bundle(url: canonical)?.bundleIdentifier == SingleInstance.identifier else { return }
         let current = canonical.resolvingSymlinksInPath()
@@ -38,7 +42,7 @@ enum LauncherLinks {
         var changed = false
         for key in ["persistent-apps", "recent-apps"] {
             guard let before = CFPreferencesCopyAppValue(key as CFString, domain) as? [[String: Any]] else { continue }
-            let after = tiles(before, canonical: canonical, recent: key == "recent-apps")
+            let after = tiles(before, canonical: canonical, recent: key == "recent-apps", pinIfMissing: pinIfMissing)
             if !(before as NSArray).isEqual(to: after) {
                 CFPreferencesSetAppValue(key as CFString, after as CFArray, domain)
                 changed = true

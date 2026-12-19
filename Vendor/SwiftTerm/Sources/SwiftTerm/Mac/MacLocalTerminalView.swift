@@ -67,6 +67,7 @@ public protocol LocalProcessTerminalViewDelegate: AnyObject {
 open class LocalProcessTerminalView: TerminalView, TerminalViewDelegate, LocalProcessDelegate {
     
     var process: LocalProcess!
+    @_spi(TermichInput) public var localProcessDescriptor: Int32 { process.childfd }
     
     public override init (frame: CGRect)
     {

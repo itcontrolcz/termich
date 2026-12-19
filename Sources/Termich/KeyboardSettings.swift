@@ -46,10 +46,10 @@ struct KeyboardSettings: View {
                 .font(.caption).foregroundStyle(.secondary)
             Divider()
             Picker(tr("Ctrl+R command history"), selection: $store.historySearchMode) {
-                Text(tr("Shell / Termich history")).tag("termich")
+                Text(tr("This connection / All Termich history")).tag("termich")
                 Text(tr("Native shell")).tag("shell")
             }
-            Text(tr("Ctrl+R starts shell history. Press again to switch to Termich history, and again to return. Enter inserts without running; Escape keeps the original draft.")).font(.caption).foregroundStyle(.secondary)
+            Text(tr("Ctrl+R opens this connection’s command list. Press again for all Termich commands, and again to return. The optional csh integration also includes live shell history. Enter inserts without running; Escape keeps the draft.")).font(.caption).foregroundStyle(.secondary)
             Spacer()
         }.padding(20).frame(maxWidth: .infinity, alignment: .leading)
     }

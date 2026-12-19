@@ -1,5 +1,6 @@
-# Termich 0.17.24
+# Termich 0.17.25
 
-- Termich běží v jediné instanci i při otevření jiné kopie aplikace. Další spuštění aktivuje stávající okno; odkazy Homebrew v Docku míří na aktuální instalaci.
-- Ctrl+R otevře hledání v historii připojeného shellu. Opakované stisky přepínají mezi historií shellu a uloženou historií Termichu napříč spojeními. Podporovány jsou i jednoduché vzdálené prompty; před vložením vybraného příkazu se obnoví původní rozepsaný vstup.
-- Diff ponechává shodné řádky v původních barvách. Lišty prohlížeče MC se neporovnávají ani tehdy, když se do panelu nevejde F10.
+- Ctrl+R otevře seznam příkazů aktuálního spojení. Opakovaný stisk přepíná mezi tímto spojením a celým Termichem i při psaní do vyhledávacího pole.
+- Volitelná integrace csh/tcsh doplní do hledání a našeptávače živou historii shellu včetně celých příkazů s rourami.
+- Historie a našeptávač vynechávají interní změny adresáře a nastavení shellu od MC, včetně dříve uložených záznamů.
+- Ručně spuštěné SSH zobrazí název serveru i při jednoduchém promptu `#`. Po odpojení se obnoví místní označení.

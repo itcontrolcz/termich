@@ -29,7 +29,7 @@ struct CommandSuggestion: Identifiable, Equatable {
         var seen = Set<String>()
         return Array(rows.filter { row in
             let lower = row.value.lowercased()
-            return row.value.hasPrefix(prefix) && row.value != prefix && safe(row.value)
+            return row.value.hasPrefix(prefix) && row.value != prefix && safe(row.value) && CommandHistory.isUserCommand(row.value)
                 && !["password", "passwd", "token=", "secret=", "sshpass"].contains(where: lower.contains)
                 && seen.insert(identity(row.value)).inserted
         }.prefix(40))
@@ -83,6 +83,7 @@ final class TerminalCompletion: ObservableObject {
     weak var terminal: TerminalSurface?
     weak var history: CommandHistory?
     var target = ""
+    var shellHistory: [String] = []
     var enabled: () -> Bool = { false }
     var isLocal: () -> Bool = { false }
     private var generation = UUID()
@@ -106,7 +107,7 @@ final class TerminalCompletion: ObservableObject {
     private func draft(requireFocus: Bool = true) -> String? {
         guard let terminal, terminal.window != nil, (!requireFocus || terminal.window?.firstResponder === terminal),
               let line = terminal.getTerminal().inputLineAtCursor() else { return nil }
-        return Self.draft(line)
+        return Self.draft(line, allowSimplePrompt: terminal.shellHistoryBridge.source != nil || !isLocal())
     }
     func dismiss() {
         guard armed || !rows.isEmpty || navigating else { return }
@@ -135,7 +136,7 @@ final class TerminalCompletion: ObservableObject {
                 guard let self, self.generation == token, self.enabled(), self.draft() == current else { return }
                 let publish: ([CommandHistory.Entry]) -> Void = { [weak self] entries in
                     guard let self, self.generation == token, self.draft() == current else { return }
-                    var found: [CommandSuggestion] = []
+                    var found: [CommandSuggestion] = self.shellHistory.filter { $0.hasPrefix(current) }.map { CommandSuggestion(value: $0, detail: "Shell history") }
                     if !current.contains(" ") {
                         found += commands.filter { $0.hasPrefix(current) }.map { CommandSuggestion(value: $0 + " ", detail: CompletionCatalog.details[$0] ?? (self.isLocal() ? "Local command" : "Common command")) }
                     } else if self.isLocal(), current.hasPrefix("ssh "), current.split(separator: " ").count <= 2 {

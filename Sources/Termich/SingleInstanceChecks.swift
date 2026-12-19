@@ -34,5 +34,10 @@ func checkSingleInstance(in directory: URL, check: (Bool, String) -> Void) {
     check(result.count == 2 && (result[0] as NSDictionary).isEqual(to: unrelated)
           && data?["book"] == nil && (data?["file-data"] as? [String: Any])?["_CFURLString"] as? String == canonical.absoluteString,
           "Dock repair deduplicates Termich and removes stale version bookmarks while preserving unrelated tiles")
+    let pinned = LauncherLinks.tiles([unrelated], canonical: canonical, recent: false, pinIfMissing: true)
+    let repinned = LauncherLinks.tiles(pinned, canonical: canonical, recent: false, pinIfMissing: true)
+    check(pinned.count == 2 && repinned.count == 2 && (pinned[0] as NSDictionary).isEqual(to: unrelated)
+          && ((pinned.last?["tile-data"] as? [String: Any])?["file-data"] as? [String: Any])?["_CFURLString"] as? String == canonical.absoluteString,
+          "Explicit Dock pinning adds exactly one stable launcher and preserves other apps")
     check(LauncherLinks.tiles([unrelated, old], canonical: canonical, recent: true).count == 1, "Old Termich recent-app tiles are removed without disturbing other applications")
 }

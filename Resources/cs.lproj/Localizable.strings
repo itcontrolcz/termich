@@ -458,3 +458,14 @@
 "Ctrl+R starts shell history. Press again to switch to Termich history, and again to return. Enter inserts without running; Escape keeps the original draft." = "Ctrl+R otevře historii shellu. Další stisk přepne do historie Termichu a následující zpět. Enter vloží příkaz bez spuštění; Escape zachová původní rozepsaný příkaz.";
 "The shell prompt is not recognized. Use Shell history to continue in the terminal." = "Prompt shellu nebyl rozpoznán. Pokračujte v terminálu tlačítkem Historie shellu.";
 "Waiting for the shell input to be restored before insertion." = "Před vložením čekám na obnovení vstupu shellu.";
+
+"Shell history" = "Historie shellu";
+"This connection / All Termich history" = "Historie tohoto spojení / celého Termichu";
+"Ctrl+R opens this connection’s command list. Press again for all Termich commands, and again to return. The optional csh integration also includes live shell history. Enter inserts without running; Escape keeps the draft." = "Ctrl+R otevře seznam příkazů tohoto spojení. Další stisk přepne na celý Termich a následující zpět. Volitelná integrace csh doplní živou historii shellu. Enter vloží příkaz bez spuštění; Escape zachová rozepsaný příkaz.";
+"Loading this shell’s live command history…" = "Načítám živou historii tohoto shellu…";
+"Showing this connection’s Termich commands. Add the csh integration to include the shell’s earlier commands without another login." = "Zobrazuji příkazy tohoto spojení zaznamenané Termichem. Pro starší příkazy shellu přidejte integraci csh; další přihlášení není potřeba.";
+"Live shell history and this connection’s Termich commands. Internal MC navigation is excluded." = "Živá historie shellu a příkazy tohoto spojení z Termichu. Interní navigace MC je vynechána.";
+"The csh integration did not return history. Showing this connection’s Termich commands." = "Integrace csh nevrátila historii. Zobrazuji příkazy tohoto spojení z Termichu.";
+"Copy csh integration setup" = "Zkopírovat nastavení integrace csh";
+"This connection (Ctrl+R)" = "Toto spojení (Ctrl+R)";
+"All Termich (Ctrl+R)" = "Celý Termich (Ctrl+R)";

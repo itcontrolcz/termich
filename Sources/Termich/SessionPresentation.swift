@@ -32,6 +32,10 @@ struct SessionContext {
         host = hostname
         return true
     }
+    mutating func updateForegroundSSH(_ target: String) {
+        identity = Self.clean(target); host = identity
+        directory = nil; application = nil
+    }
     // Only a complete, idle user@host shell prompt is accepted. Output, typed
     // SSH commands, authentication questions and full-screen programs cannot
     // establish a new endpoint. No shell command or network lookup is needed.
@@ -94,7 +98,7 @@ extension Session {
     var displayName: String { context.identity ?? connection.label }
     var displayDetail: String {
         let parts = [context.directory, context.application].compactMap { $0 }.filter { !$0.isEmpty && $0 != displayName }
-        return parts.isEmpty ? connection.detail : parts.joined(separator: " · ")
+        return parts.isEmpty ? effectiveConnection.detail : parts.joined(separator: " · ")
     }
     var displaySummary: String {
         var lines = [displayName, displayDetail]

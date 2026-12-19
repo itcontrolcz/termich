@@ -1,29 +1,35 @@
 import AppKit
 import SwiftUI
 
+// A dedicated editor also receives shortcuts when AppKit is editing the field.
+// NSEvent monitors are only a fallback for other controls in the popup.
+private final class HistorySearchFieldEditor: NSTextView {
+    weak var owner: ConnectionPickerSearchField?
+    override func keyDown(with event: NSEvent) {
+        if event.modifierFlags.intersection([.command, .control, .option, .shift]) == .control,
+           event.charactersIgnoringModifiers?.lowercased() == "r" || event.characters == "\u{12}" || event.keyCode == 15,
+           let action = owner?.onControlR {
+            action(); return
+        }
+        super.keyDown(with: event)
+    }
+}
+private final class HistorySearchCell: NSTextFieldCell {
+    private let editor = HistorySearchFieldEditor()
+    override func fieldEditor(for controlView: NSView) -> NSTextView? {
+        editor.isFieldEditor = true
+        editor.owner = controlView as? ConnectionPickerSearchField
+        return editor
+    }
+}
+
 // A text field's native editor consumes Up/Down before SwiftUI onMoveCommand.
 // Route those editing commands to the picker while retaining the typing focus.
 final class ConnectionPickerSearchField: NSTextField {
+    var onControlR: (() -> Void)?
     private var requestedFocus = false
-    var onReverseSearch: (() -> Void)?
-    private var reverseSearchMonitor: Any?
-    deinit { if let reverseSearchMonitor { NSEvent.removeMonitor(reverseSearchMonitor) } }
-    func handleReverseSearch(_ event: NSEvent) -> Bool {
-        guard event.modifierFlags.intersection([.command, .control, .option, .shift]) == .control,
-              event.charactersIgnoringModifiers?.lowercased() == "r" || event.characters == "\u{12}",
-              let onReverseSearch else { return false }
-        onReverseSearch(); return true
-    }
     override func viewDidMoveToWindow() {
         super.viewDidMoveToWindow()
-        if let reverseSearchMonitor { NSEvent.removeMonitor(reverseSearchMonitor); self.reverseSearchMonitor = nil }
-        if window != nil {
-            reverseSearchMonitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak self] event in
-                guard let self, let window = self.window, event.window === window,
-                      let editor = self.currentEditor(), window.firstResponder === editor else { return event }
-                return self.handleReverseSearch(event) ? nil : event
-            }
-        }
         guard window != nil, !requestedFocus else { return }
         requestedFocus = true
         DispatchQueue.main.async { [weak self] in
@@ -39,11 +45,13 @@ struct ConnectionPickerSearch: NSViewRepresentable {
     let onSubmit: () -> Void
     let onCancel: () -> Void
     var placeholder = "Hledat shell, SSH alias nebo user@host…"
-    var onReverseSearch: (() -> Void)? = nil
+    var onControlR: (() -> Void)? = nil
 
     func makeCoordinator() -> Coordinator { Coordinator(self) }
     func makeNSView(context: Context) -> ConnectionPickerSearchField {
         let field = ConnectionPickerSearchField()
+        if onControlR != nil { field.cell = HistorySearchCell(textCell: "") }
+        field.onControlR = onControlR
         field.isEditable = true
         field.isSelectable = true
         field.isBezeled = true
@@ -56,7 +64,7 @@ struct ConnectionPickerSearch: NSViewRepresentable {
     }
     func updateNSView(_ field: ConnectionPickerSearchField, context: Context) {
         context.coordinator.parent = self
-        field.onReverseSearch = onReverseSearch
+        field.onControlR = onControlR
         field.placeholderString = tr(placeholder)
         if field.stringValue != text { field.stringValue = text }
     }

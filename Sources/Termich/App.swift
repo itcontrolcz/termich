@@ -14,14 +14,17 @@ struct Connection: Identifiable, Codable, Hashable {
 final class TerminalSurface: LocalProcessTerminalView {
     lazy var completion = TerminalCompletion(terminal: self)
     lazy var historySearch = TerminalHistorySearch(terminal: self)
+    lazy var shellHistoryBridge = ShellHistoryBridge(terminal: self)
     var onPromptObserved: ((String) -> Void)?
+    var onOutputSettled: (() -> Void)?
     private var promptObservationPending = false
     private func observePromptAfterOutput() {
-        guard onPromptObserved != nil, !promptObservationPending else { return }
+        guard onPromptObserved != nil || onOutputSettled != nil, !promptObservationPending else { return }
         promptObservationPending = true
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.12) { [weak self] in
             guard let self else { return }
             self.promptObservationPending = false
+            self.onOutputSettled?()
             if let line = self.getTerminal().inputLineAtCursor() { self.onPromptObserved?(line) }
         }
     }
@@ -35,7 +38,7 @@ final class TerminalSurface: LocalProcessTerminalView {
     var outputTimingProbe: ((Int, Double) -> Void)?
     var renderTimingProbe: ((Double) -> Void)?
     override func dataReceived(slice: ArraySlice<UInt8>) {
-        defer { completion.outputChanged(); historySearch.outputChanged(); observePromptAfterOutput(); selectionOutputReceived(); comparisonDidChange?() }
+        defer { completion.outputChanged(); observePromptAfterOutput(); selectionOutputReceived(); comparisonDidChange?() }
         guard let probe = outputTimingProbe else { super.dataReceived(slice: slice); return }
         let start = ProcessInfo.processInfo.systemUptime
         super.dataReceived(slice: slice)
@@ -145,11 +148,8 @@ final class TerminalSurface: LocalProcessTerminalView {
         if event.modifierFlags.intersection([.command, .control, .option, .shift]) == .control,
            event.charactersIgnoringModifiers?.lowercased() == "r" || event.characters == "\u{12}",
            historySearch.handleControlR() { return }
-        historySearch.inputWillChange(event)
-        if !historySearch.shellSearchActive {
-            if completion.handle(event) { return }
-            completion.inputWillChange(event)
-        }
+        if completion.handle(event) { return }
+        completion.inputWillChange(event)
         if event.modifierFlags.intersection([.command, .control, .option]) == .control,
            event.charactersIgnoringModifiers?.lowercased() == "c" || event.characters == "\u{3}" {
             if onEndedInterrupt?() == true { return }
@@ -194,17 +194,18 @@ final class TerminalSurface: LocalProcessTerminalView {
         if (event.keyCode == 36 || event.keyCode == 76), !applicationHandlesScroll,
            let onCommandSubmitted {
             let row = getTerminal().historyCursorRow
-            observeSubmittedLine(row: row, attempt: 0, record: onCommandSubmitted)
+            let simplePrompt = getTerminal().inputLineAtCursor().flatMap { TerminalCompletion.draft($0, allowEmpty: true, allowSimplePrompt: true) } != nil
+            observeSubmittedLine(row: row, attempt: 0, simplePrompt: simplePrompt, record: onCommandSubmitted)
         }
         super.keyDown(with: event)
     }
-    private func observeSubmittedLine(row: Int, attempt: Int, record: @escaping (String) -> Void) {
+    private func observeSubmittedLine(row: Int, attempt: Int, simplePrompt: Bool, record: @escaping (String) -> Void) {
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) { [weak self] in
             guard let self else { return }
             if let line = self.getTerminal().submittedHistoryLine(at: row) {
-                if let command = CommandHistory.command(in: line) { record(command) }
+                if let command = CommandHistory.command(in: line, allowSimplePrompt: simplePrompt) { record(command) }
             } else if attempt < 59 {
-                self.observeSubmittedLine(row: row, attempt: attempt + 1, record: record)
+                self.observeSubmittedLine(row: row, attempt: attempt + 1, simplePrompt: simplePrompt, record: record)
             }
         }
     }
@@ -231,6 +232,37 @@ final class Session: NSObject, ObservableObject, Identifiable, LocalProcessTermi
     var workingDirectory: String?
     var promptStyle = "system"
     var onTermination: (() -> Void)?
+    private(set) var foregroundSSH: SSHConnectionContext?
+    private var foregroundJob: String?
+    private var localContext: SessionContext?
+    private var initialShellHistory = false
+    var onConnectionContextChanged: ((Connection) -> Void)?
+    var effectiveConnection: Connection { foregroundSSH?.connection ?? connection }
+    func refreshForegroundSSH() {
+        guard connection.kind == "shell", let job = ForegroundSSH.job(fd: terminal.localProcessDescriptor) else { return }
+        let key = "\(job.pid):\(job.path)"
+        guard foregroundJob != key else { return }
+        let invocation: SSHConnectionContext?
+        if URL(fileURLWithPath: job.path).lastPathComponent == "ssh" {
+            guard let arguments = ForegroundSSH.arguments(pid: job.pid) else { return }
+            invocation = SSHConnectionContext.parse(arguments)
+        } else { invocation = nil }
+        foregroundJob = key
+        guard invocation != foregroundSSH else { return }
+        if let invocation {
+            if foregroundSSH == nil { localContext = context }
+            foregroundSSH = invocation
+            context.updateForegroundSSH(invocation.target)
+        } else {
+            foregroundSSH = nil
+            if let localContext { context = localContext }
+            localContext = nil
+        }
+        terminal.shellHistoryBridge.invalidate()
+        terminal.completion.shellHistory = []
+        terminal.historySearch.clearShellHistory()
+        onConnectionContextChanged?(effectiveConnection)
+    }
     init(_ connection: Connection, theme: TerminalTheme = ThemeCatalog.all[0]) {
         self.connection = connection
         title = connection.label
@@ -245,9 +277,35 @@ final class Session: NSObject, ObservableObject, Identifiable, LocalProcessTermi
         terminal.onPromptObserved = { [weak self] line in
             guard let self else { return }
             self.context.updatePrompt(line)
+            if self.initialShellHistory, TerminalCompletion.draft(line, allowEmpty: true, allowSimplePrompt: true) == "", self.terminal.historySearch.enabled() || self.terminal.completion.enabled() {
+                self.initialShellHistory = false; _ = self.requestShellHistory()
+            }
         }
+        terminal.onOutputSettled = { [weak self] in self?.refreshForegroundSSH() }
+        terminal.shellHistoryBridge.onReady = { [weak self] in
+            guard let self else { return }
+            self.refreshForegroundSSH()
+            if let source = self.shellSource { self.terminal.shellHistoryBridge.markReady(source: source); self.initialShellHistory = true }
+        }
+        terminal.shellHistoryBridge.onHistory = { [weak self] commands in
+            guard let self, self.terminal.shellHistoryBridge.source != nil else { return }
+            self.terminal.completion.shellHistory = commands
+            self.terminal.historySearch.setShellHistory(commands)
+        }
+        terminal.shellHistoryBridge.onFailure = { [weak self] in self?.terminal.historySearch.shellHistoryFailed() }
+
         terminal.optionAsMetaKey = false
 
+    }
+    private var shellSource: String? {
+        guard let job = ForegroundSSH.job(fd: terminal.localProcessDescriptor) else { return nil }
+        return "\(job.pid):\(job.path)"
+    }
+    @discardableResult func requestShellHistory() -> Bool {
+        refreshForegroundSSH()
+        guard let source = shellSource else { return false }
+        if terminal.shellHistoryBridge.pending && terminal.shellHistoryBridge.source == source { return true }
+        return terminal.shellHistoryBridge.request(source: source)
     }
     func applyTheme(_ theme: TerminalTheme) {
         terminal.textBrightness = CGFloat(theme.resolvedTextBrightness)
@@ -435,13 +493,18 @@ final class Store: ObservableObject {
     var active: Session? { sessions.first { $0.id == activeID } }
     var primarySession: Session? { sessions.first { $0.id == selected } }
     var secondarySession: Session? { sessions.first { $0.id == secondary } }
+    private func dismissOtherHistory(_ id: UUID) {
+        for session in sessions where session.id != id && session.terminal.historySearch.shown { session.terminal.historySearch.dismiss(restoreFocus: false) }
+    }
     func focus(_ id: UUID) {
         guard visibleIDs.contains(id) else { return }
+        dismissOtherHistory(id)
         extraFocus = additionalPanes.contains(id) ? id : nil
         focusedRight = id == secondary
     }
     func select(_ id: UUID) {
         guard sessions.contains(where: { $0.id == id }) else { return }
+        dismissOtherHistory(id)
         showCommandHistory = false
         if visibleIDs.contains(id) { focus(id) }
         else if let extraFocus, let index = additionalPanes.firstIndex(of: extraFocus) {
@@ -487,6 +550,8 @@ final class Store: ObservableObject {
         s.terminal.historySearch.history = commandHistory
         s.terminal.historySearch.target = c.id
         s.terminal.historySearch.enabled = { [weak self, weak s] in self?.historySearchMode == "termich" && s?.ended == false }
+        s.terminal.historySearch.synchronizeContext = { [weak s] in s?.refreshForegroundSSH() }
+        s.terminal.historySearch.requestShellHistory = { [weak s] in s?.requestShellHistory() ?? false }
         s.promptStyle = promptStyle
         s.terminal.optionMetaMode = optionMetaMode
         s.terminal.highlightingPaused = highlightingPaused
@@ -505,6 +570,15 @@ final class Store: ObservableObject {
             guard let self, let s else { return }
             self.commandHistory.record(command, connection: s.connection)
         }
+        s.onConnectionContextChanged = { [weak self, weak s] connection in
+            guard let self, let s else { return }
+            if s.terminal.historySearch.shown { s.terminal.historySearch.dismiss() }
+            s.terminal.historySearch.target = connection.id
+            s.terminal.completion.target = connection.id
+            // Capture this identity now; a submitted `ssh host` belongs to the
+            // old shell even if its delayed echoed-line callback arrives later.
+            s.terminal.onCommandSubmitted = { [weak self] command in self?.commandHistory.record(command, connection: connection) }
+        }
         s.terminal.onEndedInterrupt = { [weak self, weak s] in
             guard let self, let s, s.ended, s.connection.kind == "ssh" else { return false }
             self.focus(s.id)
@@ -514,6 +588,7 @@ final class Store: ObservableObject {
         }
         s.terminal.onFocus = { [weak self, weak s] in
             guard let self, let s else { return }
+            s.refreshForegroundSSH()
             self.focus(s.id)
         }
         s.terminal.onScrollRequest = { [weak self, weak s] request in
@@ -924,7 +999,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             Thread.sleep(forTimeInterval: 0.6)
             close(fd); exit(0)
         }
-        if CommandLine.arguments.contains("--repair-launcher") { LauncherLinks.repair(); exit(0) }
+        if CommandLine.arguments.contains("--repair-launcher") { LauncherLinks.repair(pinIfMissing: CommandLine.arguments.contains("--pin-dock")); exit(0) }
         // App-local AppKit setting, in milliseconds; keep native accessible help tags.
         UserDefaults.standard.set(200, forKey: "NSInitialToolTipDelay")
         if let index = CommandLine.arguments.firstIndex(of: "--export-screenshots"), CommandLine.arguments.count > index + 1 { exportScreenshots(to: CommandLine.arguments[index + 1]) }

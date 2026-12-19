@@ -3,6 +3,13 @@ import SwiftUI
 import SQLCipher
 
 final class CommandHistory: ObservableObject {
+    private static let mcDirectory = try! NSRegularExpression(pattern: #"^cd\s+\"(?:`(?:/usr/bin/)?printf\s+'%b'\s+'(?=[^'\r\n]*\\0[0-7]{3})[^'\r\n]*'`|\$\((?:/usr/bin/)?printf\s+'%b'\s+'(?=[^'\r\n]*\\0[0-7]{3})[^'\r\n]*'\))\"\s*$"#)
+    static func isUserCommand(_ command: String) -> Bool {
+        if command.contains("termich-history;") { return false }
+        if command.hasPrefix("cd "), mcDirectory.firstMatch(in: command, range: NSRange(command.startIndex..., in: command)) != nil { return false }
+        if command.hasPrefix("set echo_style="), command.contains("alias precmd"), command.contains("mc.pipe."), command.contains("kill -STOP") { return false }
+        return true
+    }
     static let shared: CommandHistory = {
         if (CommandLine.arguments.contains("--self-test") || CommandLine.arguments.contains("--interrupt-check")) {
             let id = UUID().uuidString
@@ -45,7 +52,9 @@ final class CommandHistory: ObservableObject {
         DispatchQueue.main.async { self.error = error.localizedDescription; self.busy = false }
     }
     // Deliberately conservative: read echoed/accepted command lines, never raw keystrokes.
-    static func command(in line: String) -> String? {
+    static func command(in line: String) -> String? { command(in: line, allowSimplePrompt: false) }
+    static func command(in line: String, allowSimplePrompt: Bool) -> String? {
+        if allowSimplePrompt { return TerminalCompletion.draft(line, allowSimplePrompt: true) }
         guard line.utf8.count <= 16_384,
               let regex = try? NSRegularExpression(pattern: #"^(?:\[[^\]\r\n]*[A-Za-z0-9_.-]+@[^\]\r\n]+\]|[A-Za-z0-9_.-]+@[^\s]+(?:\s+[^#$%❯>\r\n]*)?)\s*[#$%❯>] (.*)$"#),
               let match = regex.firstMatch(in: line, range: NSRange(line.startIndex..., in: line)),
@@ -62,7 +71,7 @@ final class CommandHistory: ObservableObject {
         }
     }
     func record(_ command: String, connection: Connection) {
-        guard enabled, error == nil, !command.isEmpty, command.utf8.count <= 16_384 else { return }
+        guard enabled, error == nil, !command.isEmpty, command.utf8.count <= 16_384, Self.isUserCommand(command) else { return }
         let target = connection.id
         queue.async { [self] in
             guard storageReady else { return }
