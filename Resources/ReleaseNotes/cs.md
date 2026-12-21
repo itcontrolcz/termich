@@ -1,3 +1,3 @@
-# Termich 0.17.26
+# Termich 0.17.27
 
-- Opraven zástupce Homebrew instalace v Docku, který se zobrazoval jako samostatná ikona odkazu vedle běžící aplikace.
+- Otevřená spojení lze v levém panelu přetahovat myší nad sebe nebo pod sebe. Čára ukazuje místo vložení; běžící terminály a výběr panelů zůstávají zachovány.

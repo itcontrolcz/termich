@@ -4,7 +4,7 @@
 
 A fast, native terminal by **ITcontrol**, built for working with several local and SSH sessions side by side.
 
-**Current source/Homebrew version: 0.17.26 · macOS 13+ · Apple Silicon build verified.** Windows and Linux are planned, not implemented. End users do not need Node.js, Java, Python, Homebrew, or Rust to run the macOS app.
+**Current source/Homebrew version: 0.17.27 · macOS 13+ · Apple Silicon build verified.** Windows and Linux are planned, not implemented. End users do not need Node.js, Java, Python, Homebrew, or Rust to run the macOS app.
 
 [Česky](docs/README.cs.md) · [User guide](docs/USAGE.md) · [Build](docs/BUILD.md) · [Architecture](docs/ARCHITECTURE.md) · [Roadmap](docs/ROADMAP.md)
 
@@ -15,6 +15,7 @@ A fast, native terminal by **ITcontrol**, built for working with several local a
 - One to four live panes: two side by side, three columns, or a four-pane 2×2 grid.
 - Linked scrolling for selected visible panes, without broadcasting typed commands.
 - Local shells and system OpenSSH; connection suggestions from app history and `~/.ssh/config`.
+- Reorder open connections by dragging them above or below another row in the sidebar.
 - A configurable default shell: sh, bash, zsh, csh, tcsh, and fish when installed.
 - Separate zsh prompt styles: Classic, Git, Two lines, or an installed Oh My Zsh theme.
 - Editable color profiles, font family, size, cursor color, selection, and all 16 ANSI colors.

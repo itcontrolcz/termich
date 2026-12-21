@@ -1,3 +1,3 @@
-# Termich 0.17.26
+# Termich 0.17.27
 
-- Fix Homebrew Dock shortcuts appearing as a separate alias icon beside the running application.
+- Drag open connections above or below one another in the sidebar. An insertion line shows the new position; terminal sessions and pane selection stay unchanged.

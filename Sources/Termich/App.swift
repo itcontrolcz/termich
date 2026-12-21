@@ -825,6 +825,7 @@ struct ContentView: View {
     private var green: SwiftUI.Color { theme.accentColor }
     private var ink: SwiftUI.Color { theme.sidebarColor }
     @ObservedObject var store: Store
+    @StateObject private var sidebarDrag = SidebarSessionDrag()
     @AppStorage("sidebarMode") var mode = "Trvale"
     @ViewState private var expanded = true
     @FocusState private var searchFocused: Bool
@@ -889,6 +890,13 @@ struct ContentView: View {
                             LazyVStack(spacing: 1) {
                                 ForEach(filtered) { s in
                                     SessionRow(session: s, selected: !store.showCommandHistory && s.id == store.activeID, select: { store.select(s.id) }, close: { if s.ended { store.close(s) } else { store.pendingClose = s } })
+                                        .overlay(alignment: sidebarDrag.after ? .bottom : .top) {
+                                            if sidebarDrag.target == s.id {
+                                                Rectangle().fill(green).frame(height: 2).padding(.horizontal, 12).allowsHitTesting(false)
+                                            }
+                                        }
+                                        .onDrag { sidebarDrag.begin(s.id) }
+                                        .onDrop(of: [SidebarSessionDrag.type], delegate: SidebarSessionDrop(store: store, row: s.id, drag: sidebarDrag))
                                         .id(s.id)
                                 }
                                 if store.historyTabOpen { CommandHistoryTab(store: store) }
@@ -898,7 +906,7 @@ struct ContentView: View {
                           .onChange(of: store.activeID) { id in
                               if let id { proxy.scrollTo(id) }
                           }
-                          .onChange(of: filtered.map(\.id)) { _ in
+                          .onChange(of: store.query) { _ in
                               if let id = store.activeID { proxy.scrollTo(id) }
                           }
                         }
@@ -999,6 +1007,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             Thread.sleep(forTimeInterval: 0.6)
             close(fd); exit(0)
         }
+        if CommandLine.arguments.contains("--sidebar-order-check") { runSidebarReorderingChecks() }
         if CommandLine.arguments.contains("--launcher-check") {
             let directory = FileManager.default.temporaryDirectory.appendingPathComponent("termich-launcher-" + UUID().uuidString)
             try! FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
