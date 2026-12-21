@@ -96,6 +96,19 @@ struct SessionContext {
 
 extension Session {
     var displayName: String { context.identity ?? connection.label }
+    // Keep the full login identity in headers/tooltips, but spend the narrow
+    // sidebar's space on the server name instead of the username.
+    var sidebarName: String {
+        let name = displayName
+        guard context.identity != nil || effectiveConnection.kind == "ssh" else { return name }
+        if let url = URLComponents(string: name), url.scheme?.lowercased() == "ssh", let host = url.host {
+            return host + (url.port.map { ":" + String($0) } ?? "")
+        }
+        if let at = name.lastIndex(of: "@"), name.index(after: at) < name.endIndex {
+            return String(name[name.index(after: at)...])
+        }
+        return name
+    }
     var displayDetail: String {
         let parts = [context.directory, context.application].compactMap { $0 }.filter { !$0.isEmpty && $0 != displayName }
         return parts.isEmpty ? effectiveConnection.detail : parts.joined(separator: " · ")

@@ -743,7 +743,7 @@ struct SessionRow: View {
                 HStack(spacing: 10) {
                     Circle().fill(session.ended ? Color.gray : green).frame(width: 6, height: 6)
                     VStack(alignment: .leading, spacing: 3) {
-                        Text(session.displayName).lineLimit(1).font(.system(size: 13, weight: .medium, design: .monospaced))
+                        Text(session.sidebarName).lineLimit(1).truncationMode(.middle).font(.system(size: 13, weight: .medium, design: .monospaced))
                         Text(session.ended ? tr("Ukončeno") : session.displayDetail).font(.system(size: 10)).foregroundStyle(.secondary).lineLimit(1).truncationMode(.middle)
                     }
                     Spacer(minLength: 0)
@@ -1007,6 +1007,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             Thread.sleep(forTimeInterval: 0.6)
             close(fd); exit(0)
         }
+        if CommandLine.arguments.contains("--sidebar-label-check") { runSidebarLabelChecks() }
         if CommandLine.arguments.contains("--sidebar-order-check") { runSidebarReorderingChecks() }
         if CommandLine.arguments.contains("--launcher-check") {
             let directory = FileManager.default.temporaryDirectory.appendingPathComponent("termich-launcher-" + UUID().uuidString)

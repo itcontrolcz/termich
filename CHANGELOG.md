@@ -1,6 +1,10 @@
 # Changelog
 
-## 0.17.27 — 2026-12-19
+## 0.17.28 — 2026-12-21
+
+- Show server names in the connections sidebar without the login username. Full user and host details remain available in tooltips and terminal headers; long sidebar labels retain both their beginning and ending.
+
+## 0.17.27 — 2026-12-21
 
 - Drag open connections above or below one another in the sidebar. An insertion line shows the new position; terminal sessions and pane selection stay unchanged.
 

@@ -1,3 +1,3 @@
-# Termich 0.17.27
+# Termich 0.17.28
 
-- Drag open connections above or below one another in the sidebar. An insertion line shows the new position; terminal sessions and pane selection stay unchanged.
+- Show server names in the connections sidebar without the login username. Full user and host details remain available in tooltips and terminal headers; long sidebar labels retain both their beginning and ending.
