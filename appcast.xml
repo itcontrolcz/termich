@@ -6,6 +6,20 @@
     <description>Termich for macOS</description>
     <language>en</language>
     <item>
+      <title>Termich 0.17.29</title>
+      <pubDate>Mon, 21 Dec 2026 16:33:19 +0000</pubDate>
+      <sparkle:version>74</sparkle:version>
+      <sparkle:shortVersionString>0.17.29</sparkle:shortVersionString>
+      <sparkle:minimumSystemVersion>13.0.0</sparkle:minimumSystemVersion>
+      <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
+      <description sparkle:format="markdown"># Termich 0.17.29
+
+- Add a sortable connection memory overview showing estimated terminal-buffer RAM, row-index memory, retained row counts and disk history for each open connection. Show application RAM and its lifetime peak separately.
+- Refresh the overview only while open, using counters without scanning terminal history.
+</description>
+      <enclosure url="https://github.com/itcontrolcz/termich/releases/download/v0.17.29/Termich-0.17.29-macOS-arm64.zip" sparkle:edSignature="rEE6JaZeUUFQMWV4oeRhRWmL0dFQPDPS4LB2LeqJpMBWK9SbdaJLTxG44jtnCEiPLds6u6ksJH2hRVxuJ+KuAQ==" sparkle:os="macos" length="5144872" type="application/octet-stream" />
+    </item>
+    <item>
       <title>Termich 0.17.28</title>
       <pubDate>Mon, 21 Dec 2026 10:29:49 +0000</pubDate>
       <sparkle:version>73</sparkle:version>
