@@ -4,7 +4,7 @@
 
 A fast, native terminal by **ITcontrol**, built for working with several local and SSH sessions side by side.
 
-**Current source/Homebrew version: 0.17.28 · macOS 13+ · Apple Silicon build verified.** Windows and Linux are planned, not implemented. End users do not need Node.js, Java, Python, Homebrew, or Rust to run the macOS app.
+**Current source/Homebrew version: 0.17.29 · macOS 13+ · Apple Silicon build verified.** Windows and Linux are planned, not implemented. End users do not need Node.js, Java, Python, Homebrew, or Rust to run the macOS app.
 
 [Česky](docs/README.cs.md) · [User guide](docs/USAGE.md) · [Build](docs/BUILD.md) · [Architecture](docs/ARCHITECTURE.md) · [Roadmap](docs/ROADMAP.md)
 
@@ -15,6 +15,7 @@ A fast, native terminal by **ITcontrol**, built for working with several local a
 - One to four live panes: two side by side, three columns, or a four-pane 2×2 grid.
 - Linked scrolling for selected visible panes, without broadcasting typed commands.
 - Local shells and system OpenSSH; connection suggestions from app history and `~/.ssh/config`.
+- Inspect per-connection buffer memory estimates, retained rows and disk history with the memory-chip toolbar button or View > Connection memory usage. Process RAM and its peak are shown separately; the overview scans no terminal text.
 - Connection names in the sidebar prioritize the server; full login identities remain in tooltips and terminal headers.
 - Reorder open connections by dragging them above or below another row in the sidebar.
 - A configurable default shell: sh, bash, zsh, csh, tcsh, and fish when installed.

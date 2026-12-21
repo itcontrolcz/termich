@@ -469,3 +469,18 @@
 "Copy csh integration setup" = "Zkopírovat nastavení integrace csh";
 "This connection (Ctrl+R)" = "Toto spojení (Ctrl+R)";
 "All Termich (Ctrl+R)" = "Celý Termich (Ctrl+R)";
+
+"Connection memory usage" = "Paměť spojení";
+"Connection memory usage…" = "Paměť spojení…";
+"Refresh automatically" = "Obnovovat automaticky";
+"Refresh" = "Obnovit";
+"Application RAM" = "RAM aplikace";
+"Peak since launch" = "Špička od spuštění";
+"History on disk" = "Historie na disku";
+"Connection" = "Spojení";
+"History retained in RAM" = "Historie zůstává v RAM";
+"Buffer RAM ≈" = "RAM bufferu ≈";
+"Row index ≈" = "Index řádků ≈";
+"Retained rows" = "Uchované řádky";
+"Buffer RAM is an estimate of terminal cells and the row index. The index is included in Buffer RAM. Images, rendering, fonts and shared application memory are not assigned to connections; the estimates do not add up to application RAM." = "RAM bufferu je odhad paměti buněk terminálu a indexu řádků. Index je již zahrnut v RAM bufferu. Obrázky, vykreslování, fonty a sdílená paměť aplikace nejsou přiřazeny ke spojením; odhady proto nedávají součet celkové RAM aplikace.";
+"Disk history contains internal terminal data, not just plain text. This overview reads counters only and refreshes every two seconds while open and active." = "Historie na disku obsahuje interní data terminálu, nejen prostý text. Přehled čte pouze čítače a obnovuje se každé dvě sekundy, když je otevřený a aplikace aktivní.";

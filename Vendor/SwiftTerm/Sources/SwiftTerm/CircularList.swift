@@ -230,6 +230,14 @@ internal class CircularBufferLineList {
     var storageMetrics: (residentRows: Int, diskBytes: UInt64) {
         (storage.map { $0.residentCount + min(count, liveRows) } ?? count, storage?.diskBytes ?? 0)
     }
+    // Counters only: inspecting memory use never loads archived rows or touches
+    // their cache/LRU state, even for millions of retained lines.
+    var memoryCounts: (rows: Int, resident: Int, indexSlots: Int, cold: Int, cached: Int, disk: UInt64, pagingAvailable: Bool) {
+        let cached = storage?.residentCount ?? 0
+        return (count, storage == nil ? count : min(count, liveRows) + cached,
+                array.capacity, storage == nil ? 0 : max(0, count - liveRows), cached,
+                storage?.diskBytes ?? 0, storage?.pagingAvailable ?? true)
+    }
     private var array: [BufferLine?]
 
     private func ensureCapacity(_ needed: Int) {

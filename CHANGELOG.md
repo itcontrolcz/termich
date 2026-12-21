@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.17.29 — 2026-12-21
+
+- Add a sortable connection memory overview showing estimated terminal-buffer RAM, row-index memory, retained row counts and disk history for each open connection. Show application RAM and its lifetime peak separately.
+- Refresh the overview only while open, using counters without scanning terminal history.
+
 ## 0.17.28 — 2026-12-21
 
 - Show server names in the connections sidebar without the login username. Full user and host details remain available in tooltips and terminal headers; long sidebar labels retain both their beginning and ending.

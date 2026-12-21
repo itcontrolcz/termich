@@ -469,3 +469,18 @@
 "Copy csh integration setup" = "Copy csh integration setup";
 "This connection (Ctrl+R)" = "This connection (Ctrl+R)";
 "All Termich (Ctrl+R)" = "All Termich (Ctrl+R)";
+
+"Connection memory usage" = "Connection memory usage";
+"Connection memory usage…" = "Connection memory usage…";
+"Refresh automatically" = "Refresh automatically";
+"Refresh" = "Refresh";
+"Application RAM" = "Application RAM";
+"Peak since launch" = "Peak since launch";
+"History on disk" = "History on disk";
+"Connection" = "Connection";
+"History retained in RAM" = "History retained in RAM";
+"Buffer RAM ≈" = "Buffer RAM ≈";
+"Row index ≈" = "Row index ≈";
+"Retained rows" = "Retained rows";
+"Buffer RAM is an estimate of terminal cells and the row index. The index is included in Buffer RAM. Images, rendering, fonts and shared application memory are not assigned to connections; the estimates do not add up to application RAM." = "Buffer RAM is an estimate of terminal cells and the row index. The index is included in Buffer RAM. Images, rendering, fonts and shared application memory are not assigned to connections; the estimates do not add up to application RAM.";
+"Disk history contains internal terminal data, not just plain text. This overview reads counters only and refreshes every two seconds while open and active." = "Disk history contains internal terminal data, not just plain text. This overview reads counters only and refreshes every two seconds while open and active.";

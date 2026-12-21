@@ -26,6 +26,7 @@ internal final class ScrollbackStorage {
     private var newest: Entry?
     private(set) var diskBytes: UInt64 = 0
     var residentCount: Int { cached.count }
+    var pagingAvailable: Bool { !failed && file != nil }
     private var failed = false
     // Cell data is bounded; lightweight row objects remain indexed in memory.
     private let residentRows = 256

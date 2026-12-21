@@ -1,3 +1,4 @@
-# Termich 0.17.28
+# Termich 0.17.29
 
-- Show server names in the connections sidebar without the login username. Full user and host details remain available in tooltips and terminal headers; long sidebar labels retain both their beginning and ending.
+- Add a sortable connection memory overview showing estimated terminal-buffer RAM, row-index memory, retained row counts and disk history for each open connection. Show application RAM and its lifetime peak separately.
+- Refresh the overview only while open, using counters without scanning terminal history.

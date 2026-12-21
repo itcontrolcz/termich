@@ -379,6 +379,7 @@ final class Store: ObservableObject {
     var visibleSessions: [Session] { visibleIDs.compactMap { id in sessions.first { $0.id == id } } }
     @Published var showNew = false { didSet { if !showNew { replacementSessionID = nil } } }
     var replacementSessionID: UUID?
+    @Published var showConnectionMemory = false
     @Published var showSettings = false
     @Published var showSSH = false
     @Published var showCommandHistory = false { didSet { comparison.invalidate() } }
@@ -847,6 +848,8 @@ struct ContentView: View {
                 UpdateToolbar()
                 Button { store.openCommandHistory() } label: { Image(systemName: "clock.arrow.circlepath") }
                     .help("Historie příkazů (⌘⇧R)")
+                Button { store.showConnectionMemory = true } label: { Image(systemName: "memorychip") }
+                    .help(tr("Connection memory usage"))
                 Button { store.highlightingPaused.toggle() } label: {
                     Image(systemName: "highlighter").opacity(store.highlightingPaused ? 0.4 : 1)
                 }.help("Pozastavit nebo obnovit automatické zvýrazňování (⌘⇧H).")
@@ -940,6 +943,7 @@ struct ContentView: View {
             }
         }.foregroundStyle(theme.foregroundColor).background(theme.backgroundColor).preferredColorScheme(theme.light ? .light : .dark).frame(minWidth: store.visibleIDs.count == 3 ? 1000 : 800, minHeight: 480)
             .sheet(isPresented: $store.showNew) { NewConnection(store: store) }
+            .sheet(isPresented: $store.showConnectionMemory, onDismiss: { store.focusTerminal() }) { ConnectionMemoryView(store: store) }
             .sheet(isPresented: $store.showSettings, onDismiss: { store.focusTerminal() }) { ShellSettings(store: store) }
             .sheet(isPresented: $store.showSSH, onDismiss: { store.focusTerminal() }) { SSHConfigEditor() }
             .alert("Zavřít běžící spojení?", isPresented: Binding(get: { store.pendingClose != nil }, set: { if !$0 { store.pendingClose = nil } })) {
@@ -1007,6 +1011,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             Thread.sleep(forTimeInterval: 0.6)
             close(fd); exit(0)
         }
+        if CommandLine.arguments.contains("--connection-memory-check") { runConnectionMemoryChecks() }
         if CommandLine.arguments.contains("--sidebar-label-check") { runSidebarLabelChecks() }
         if CommandLine.arguments.contains("--sidebar-order-check") { runSidebarReorderingChecks() }
         if CommandLine.arguments.contains("--launcher-check") {
@@ -1053,6 +1058,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                     Button("Nové spojení") { store.showNew = true }.keyboardShortcut("t", modifiers: .command)
                 }
                 CommandGroup(after: .toolbar) {
+                    Button(tr("Connection memory usage…")) { store.showConnectionMemory = true }
+
                     Toggle("Pozastavit automatické zvýrazňování", isOn: $store.highlightingPaused)
                         .keyboardShortcut("h", modifiers: [.command, .shift])
 
