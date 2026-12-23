@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.17.30 — 2026-12-23
+
+- Group memory and update controls to the right of toolbar search, separated from SSH and application settings.
+
 ## 0.17.29 — 2026-12-21
 
 - Add a sortable connection memory overview showing estimated terminal-buffer RAM, row-index memory, retained row counts and disk history for each open connection. Show application RAM and its lifetime peak separately.

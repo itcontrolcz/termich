@@ -845,11 +845,8 @@ struct ContentView: View {
                     .frame(width: 30, height: 30)
                 Text("TERMICH").font(.system(size: 11, weight: .bold, design: .monospaced)).tracking(3)
                 Spacer()
-                UpdateToolbar()
                 Button { store.openCommandHistory() } label: { Image(systemName: "clock.arrow.circlepath") }
                     .help("Historie příkazů (⌘⇧R)")
-                Button { store.showConnectionMemory = true } label: { Image(systemName: "memorychip") }
-                    .help(tr("Connection memory usage"))
                 Button { store.highlightingPaused.toggle() } label: {
                     Image(systemName: "highlighter").opacity(store.highlightingPaused ? 0.4 : 1)
                 }.help("Pozastavit nebo obnovit automatické zvýrazňování (⌘⇧H).")
@@ -872,6 +869,12 @@ struct ContentView: View {
                             .help("Vymazat hledání")
                     }
                 }.padding(.horizontal, 10).frame(height: 30).background(Color.white.opacity(0.06)).clipShape(RoundedRectangle(cornerRadius: 6))
+                HStack(spacing: 16) {
+                    Button { store.showConnectionMemory = true } label: { Image(systemName: "memorychip") }
+                        .help(tr("Connection memory usage"))
+                    UpdateToolbar()
+                }
+                Rectangle().fill(theme.foregroundColor.opacity(0.15)).frame(width: 1, height: 20)
                 Button { store.showSSH = true } label: {
                     Label("SSH", systemImage: "doc.text").font(.system(size: 12))
                         .padding(.horizontal, 6).frame(minHeight: 30)
