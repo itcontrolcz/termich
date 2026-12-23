@@ -6,6 +6,19 @@
     <description>Termich for macOS</description>
     <language>en</language>
     <item>
+      <title>Termich 0.17.30</title>
+      <pubDate>Wed, 23 Dec 2026 09:21:13 +0000</pubDate>
+      <sparkle:version>75</sparkle:version>
+      <sparkle:shortVersionString>0.17.30</sparkle:shortVersionString>
+      <sparkle:minimumSystemVersion>13.0.0</sparkle:minimumSystemVersion>
+      <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
+      <description sparkle:format="markdown"># Termich 0.17.30
+
+- Group memory and update controls to the right of toolbar search, separated from SSH and application settings.
+</description>
+      <enclosure url="https://github.com/itcontrolcz/termich/releases/download/v0.17.30/Termich-0.17.30-macOS-arm64.zip" sparkle:edSignature="dw0ZctpPNaOutu7pw3etbcSfkprVNBM/8R32N1VRkq9+A3G4v4a7DX+QSsdQL1PU5wRaZdx7NnPmrnMqr5s7DA==" sparkle:os="macos" length="5145434" type="application/octet-stream" />
+    </item>
+    <item>
       <title>Termich 0.17.29</title>
       <pubDate>Mon, 21 Dec 2026 16:33:19 +0000</pubDate>
       <sparkle:version>74</sparkle:version>
