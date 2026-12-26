@@ -68,8 +68,10 @@ Choose either option for macOS 13+ on Apple Silicon:
 
 | Option | How it works |
 | --- | --- |
-| [Download the app ZIP](https://github.com/itcontrolcz/termich/releases/tag/v0.17.4) | Ready to run; no build tools required. **Not Apple-notarized:** macOS can require manual security approval on installation or an update. |
+| [Download the app ZIP](https://github.com/itcontrolcz/termich/releases/tag/v0.17.30) | Ready to run; no build tools required. **Not Apple-notarized:** macOS can require manual security approval on installation or an update. |
 | **Homebrew source build** | Compiles on your Mac. Requires Homebrew and Swift 5.9+ from Xcode/Command Line Tools. Updates from the app run Homebrew in the background. |
+
+[All releases and downloads](https://github.com/itcontrolcz/termich/releases) · [Changelog](CHANGELOG.md)
 
 ```sh
 brew tap itcontrolcz/termich https://github.com/itcontrolcz/termich

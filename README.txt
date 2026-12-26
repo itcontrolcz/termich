@@ -102,7 +102,7 @@ In Settings > Keyboard, choose Native shell (default) or Termich suggestions. Te
 
 Homebrew adds a stable link at `~/Applications/Termich.app`, retained across upgrades. Launch Termich from that folder or Spotlight.
 
-Download the macOS ZIP from GitHub Releases, or install through Homebrew.
+Download the macOS ZIP: https://github.com/itcontrolcz/termich/releases/tag/v0.17.30
 
 With This connection / All Termich history enabled, Ctrl+R opens a searchable list of the current connection's recorded commands. Repeated Ctrl+R switches between this connection and all Termich commands, including from the focused search field. Enter inserts without running; Escape keeps the draft. Native-shell-only mode passes Ctrl+R through unchanged.
 

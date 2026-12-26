@@ -56,7 +56,8 @@ jobs:
           fi
           gh release upload "$RELEASE_TAG" --clobber \
             "release-assets/$RELEASE_TAG/Termich-$version-macOS-arm64.zip" \
-            "release-assets/$RELEASE_TAG/SHA256SUMS.txt"
+            "release-assets/$RELEASE_TAG/SHA256SUMS.txt" \
+            "release-assets/$RELEASE_TAG/Termich-$version-macOS-arm64.zip.sig"
       - name: Check whether this release may advance updates
         id: update_channel
         run: |
@@ -79,7 +80,8 @@ jobs:
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           python3 scripts/update-homebrew-formula.py "$version"
-          git add appcast.xml Formula/termich.rb
+          python3 scripts/update-release-links.py "$version"
+          git add appcast.xml Formula/termich.rb README.md README.txt
           if ! git diff --cached --quiet; then
             git commit -m "Publish update feed for $RELEASE_TAG"
             git push origin HEAD:main

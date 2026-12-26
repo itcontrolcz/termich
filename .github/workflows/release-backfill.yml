@@ -1,17 +1,26 @@
-name: Publish existing signed versions
+name: Reconcile all tagged releases
 on:
   workflow_dispatch:
   push:
-    branches: ['release-backfill-0.17']
+    branches: ['main']
+    paths:
+      - '.github/workflows/release-backfill.yml'
+      - 'scripts/reconcile-releases.py'
 permissions:
-  contents: write
+  contents: read
+concurrency:
+  group: termich-release-reconciliation
+  cancel-in-progress: false
 jobs:
-  publish:
-    strategy:
-      fail-fast: false
-      max-parallel: 3
-      matrix:
-        tag: [v0.17.5, v0.17.6, v0.17.7, v0.17.8, v0.17.9, v0.17.10, v0.17.11, v0.17.12, v0.17.13]
-    uses: ./.github/workflows/release.yml
-    with:
-      tag: ${{ matrix.tag }}
+  reconcile:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          fetch-depth: 0
+      - name: Validate and complete every tagged release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/reconcile-releases.py --apply
