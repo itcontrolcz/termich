@@ -9,6 +9,7 @@ import plistlib
 import re
 import subprocess
 import tempfile
+import time
 import zipfile
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -109,19 +110,22 @@ def main():
         print(f"Validated {len(tags)} tagged application archives; missing releases: {sum(p[2] for p in plans)}", flush=True)
         if not args.apply:
             return
+        def publish(command):
+            subprocess.run(command, check=True, stdout=subprocess.DEVNULL)
+            # Keep bulk backfills below GitHub's content-generation rate limits.
+            time.sleep(1)
         for tag, notes, create, changed_notes, assets, draft in plans:
             base = ["gh", "release"]
             if create:
-                subprocess.run(base + ["create", tag, "--repo", args.repository, "--verify-tag", "--draft", "--prerelease",
-                                       "--latest=false", "--title", f"Termich {tag[1:]} — macOS Preview",
-                                       "--notes-file", str(notes)], check=True, stdout=subprocess.DEVNULL)
+                publish(base + ["create", tag, "--repo", args.repository, "--verify-tag", "--draft", "--prerelease",
+                                "--latest=false", "--title", f"Termich {tag[1:]} — macOS Preview",
+                                "--notes-file", str(notes)])
             elif changed_notes:
-                subprocess.run(base + ["edit", tag, "--repo", args.repository, "--notes-file", str(notes)],
-                               check=True, stdout=subprocess.DEVNULL)
+                publish(base + ["edit", tag, "--repo", args.repository, "--notes-file", str(notes)])
             if assets:
-                subprocess.run(base + ["upload", tag, "--repo", args.repository, *map(str, assets)], check=True)
+                publish(base + ["upload", tag, "--repo", args.repository, *map(str, assets)])
             if create or draft:
-                subprocess.run(base + ["edit", tag, "--repo", args.repository, "--draft=false", "--prerelease", "--latest=false"], check=True, stdout=subprocess.DEVNULL)
+                publish(base + ["edit", tag, "--repo", args.repository, "--draft=false", "--prerelease", "--latest=false"])
         print("All tagged versions have public release notes and verified downloadable assets.", flush=True)
 
 if __name__ == "__main__":
