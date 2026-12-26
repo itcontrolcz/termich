@@ -4,6 +4,8 @@
 
 A fast, native terminal by **ITcontrol**, built for working with several local and SSH sessions side by side.
 
+[Latest macOS preview](https://github.com/itcontrolcz/termich/releases/tag/v0.17.30) · [All releases](https://github.com/itcontrolcz/termich/releases) · [Changelog](CHANGELOG.md)
+
 **Current source/Homebrew version: 0.17.30 · macOS 13+ · Apple Silicon build verified.** Windows and Linux are planned, not implemented. End users do not need Node.js, Java, Python, Homebrew, or Rust to run the macOS app.
 
 [Česky](docs/README.cs.md) · [User guide](docs/USAGE.md) · [Build](docs/BUILD.md) · [Architecture](docs/ARCHITECTURE.md) · [Roadmap](docs/ROADMAP.md)
