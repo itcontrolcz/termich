@@ -34,7 +34,10 @@ enum SingleInstance {
             let latest = URL(fileURLWithPath: prefix + "/opt/termich/Termich.app").resolvingSymlinksInPath()
             if latest != current, Bundle(url: latest)?.bundleIdentifier == identifier, build(latest) > build(current) {
                 NSWorkspace.shared.openApplication(at: latest, configuration: NSWorkspace.OpenConfiguration()) { _, error in
-                    if let error { fail(error.localizedDescription) }; exit(0)
+                    DispatchQueue.main.async {
+                        if let error { fail(error.localizedDescription) }
+                        exit(0)
+                    }
                 }
                 RunLoop.current.run()
                 exit(0)

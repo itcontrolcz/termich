@@ -484,3 +484,6 @@
 "Retained rows" = "Retained rows";
 "Buffer RAM is an estimate of terminal cells and the row index. The index is included in Buffer RAM. Images, rendering, fonts and shared application memory are not assigned to connections; the estimates do not add up to application RAM." = "Buffer RAM is an estimate of terminal cells and the row index. The index is included in Buffer RAM. Images, rendering, fonts and shared application memory are not assigned to connections; the estimates do not add up to application RAM.";
 "Disk history contains internal terminal data, not just plain text. This overview reads counters only and refreshes every two seconds while open and active." = "Disk history contains internal terminal data, not just plain text. This overview reads counters only and refreshes every two seconds while open and active.";
+
+"Close all ended connections (%d)" = "Close all ended connections (%d)";
+"Remove ended sessions from this list without closing running connections." = "Remove ended sessions from this list without closing running connections.";

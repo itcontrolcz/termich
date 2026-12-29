@@ -560,6 +560,7 @@ final class Store: ObservableObject {
         s.onTermination = { [weak self, weak s] in
             guard let self, let s else { return }
             if !s.failed { self.close(s) }
+            else { self.objectWillChange.send() }
         }
         s.onReconnect = { [weak self, weak s] in
             guard let self, let s else { return }
@@ -623,6 +624,26 @@ final class Store: ObservableObject {
         if let previousFocus, ids.contains(previousFocus) { focus(previousFocus) }
         else if let first = ids.first { focus(first) }
         if pendingClose?.id == s.id { pendingClose = nil }
+    }
+    var endedSessionCount: Int { sessions.filter(\.ended).count }
+    func closeEndedSessions() {
+        let ended = Set(sessions.filter(\.ended).map(\.id))
+        guard !ended.isEmpty else { return }
+        let previousFocus = activeID
+        let previousPanes = visibleIDs
+        // Completed processes need no stop signal. Batch the list change so a
+        // large cleanup doesn't repeatedly rebuild the pane layout.
+        sessions.removeAll { ended.contains($0.id) }
+        linkedScrollIDs.subtract(ended)
+        var replacements = sessions.filter { !previousPanes.contains($0.id) }.map(\.id)
+        let panes = previousPanes.compactMap { id -> UUID? in
+            ended.contains(id) ? replacements.popLast() : id
+        }
+        assignPanes(panes)
+        if let previousFocus, panes.contains(previousFocus) { focus(previousFocus) }
+        else if let first = panes.first { focus(first) }
+        if let pendingClose, ended.contains(pendingClose.id) { self.pendingClose = nil }
+        focusTerminal()
     }
     func candidates(configURL: URL? = nil) -> [Connection] {
         var result = [Connection(kind: "shell", target: defaultShell)] + history
@@ -891,6 +912,7 @@ struct ContentView: View {
                         TextField("Hledat otevřená spojení…", text: $store.query)
                             .textFieldStyle(.roundedBorder).padding(.horizontal, 12)
                             .help("Hledat v názvech otevřených spojení")
+                        EndedConnectionsButton(store: store)
                         ScrollViewReader { proxy in
                           ScrollView {
                             LazyVStack(spacing: 1) {
@@ -1014,6 +1036,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             Thread.sleep(forTimeInterval: 0.6)
             close(fd); exit(0)
         }
+        if CommandLine.arguments.contains("--close-ended-check") { runEndedConnectionsChecks() }
         if CommandLine.arguments.contains("--connection-memory-check") { runConnectionMemoryChecks() }
         if CommandLine.arguments.contains("--sidebar-label-check") { runSidebarLabelChecks() }
         if CommandLine.arguments.contains("--sidebar-order-check") { runSidebarReorderingChecks() }

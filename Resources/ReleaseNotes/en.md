@@ -1,3 +1,4 @@
-# Termich 0.17.30
+# Termich 0.17.31
 
-- Group memory and update controls to the right of toolbar search, separated from SSH and application settings.
+- Add a sidebar button to close all ended connections at once. The button appears when ended sessions are present, shows their count, and preserves running connections and command history.
+- Fix an application crash when reporting failure to launch the current installation.
